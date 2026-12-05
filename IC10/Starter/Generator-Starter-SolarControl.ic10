@@ -15,6 +15,8 @@ define basic_1_panel -2045627372 # This is the flat solar panel
 define basic_2_panel -539224550 # This is the standard solar panel kit
 define heavy_1_panel -934345724 #  
 define heavy_2_panel -1545574413 # 
+define solar_panel_dual_5 939649277 # This is the 1X5 solar panel
+
 define growLight -1758710260 # Grow Light 
 
 #calculate horizontal correction
@@ -29,12 +31,14 @@ sub angle_v 90 angle_v
 l angle_h sensor Horizontal
 add angle_h angle_h corr_angle
 
-#sb basic_1_panel Vertical angle_v
+#sb basic_1_panel Vertical angle_vwa
 sb basic_2_panel Vertical angle_v
+sb solar_panel_dual_5 Vertical angle_v
 #sb heavy_1_panel Vertical angle_v
 #sb heavy_2_panel Vertical angle_v
 #sb basic_1_panel Horizontal angle_h
 sb basic_2_panel Horizontal angle_h
+sb solar_panel_dual_5 Horizontal angle_h
 #sb heavy_1_panel Horizontal angle_h
 #sb heavy_2_panel Horizontal angle_h
 

@@ -1,0 +1,53 @@
+# Pin Assignments
+alias RoomSensor d0      # Gas Sensor inside the monitored room
+alias TrunkValve d1      # Digital Valve feeding from main trunk
+alias AlarmLight d2      # Optional: Flashing Light / Klaxon (leave unset if unused)
+
+# Thresholds (Adjust to fit your base)
+define MaxDropPerTick 5  # kPa lost in 0.5s that triggers a breach (e.g., 5 kPa/tick)
+define MinSafePress 85   # Absolute minimum kPa before forcing shutoff
+
+# Registers
+alias LastPress r0
+alias CurrPress r1
+alias PressDrop r2
+
+Init:
+l LastPress RoomSensor Pressure
+s TrunkValve On 1        # Ensure trunk valve starts open
+bdns AlarmLight MainLoop
+s AlarmLight On 0
+
+MainLoop:
+yield                    # Wait 1 tick (0.5 seconds)
+l CurrPress RoomSensor Pressure
+
+# 1. Check for sudden pressure drop (LastPress - CurrPress)
+sub PressDrop LastPress CurrPress
+bgt PressDrop MaxDropPerTick BreachDetected
+
+# 2. Check for slow leak below minimum threshold
+blt CurrPress MinSafePress BreachDetected
+
+# Safe: Update baseline and loop
+move LastPress CurrPress
+j MainLoop
+
+BreachDetected:
+s TrunkValve On 0        # Close valve to isolate main trunk
+bdns AlarmLight BreachLoop
+s AlarmLight On 1        # Turn on warning light/klaxon
+
+BreachLoop:
+# Latch closed until room is repaired and repressurized above MinSafePress
+yield
+l CurrPress RoomSensor Pressure
+bge CurrPress MinSafePress ResetSystem
+j BreachLoop
+
+ResetSystem:
+s TrunkValve On 1
+move LastPress CurrPress
+bdns AlarmLight MainLoop
+s AlarmLight On 0
+j MainLoop

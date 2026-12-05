@@ -1,0 +1,55 @@
+# Place a proximity sensor above the door with a gas sensor 
+# facing in and another facing out.
+# Device Aliases
+alias Door d0
+alias ProxSensor d1
+alias IntGasSensor d2
+alias ExtGasSensor d3
+
+# Register Aliases
+alias rIntPressure r0
+alias rExtPressure r1
+alias rIntSafe r2
+alias rExtSafe r3
+alias rAtmosphereSafe r4
+alias rPlayerNear r5
+alias rShouldOpen r6
+alias rDelayTimer r7
+
+# Constants
+define MinPressure 95
+define SensorRadius 1.5
+define LogicMode 1
+define CloseDelayTicks 6 # 6 ticks * 0.5s per tick = 3 seconds
+
+# Initialization
+s Door Mode LogicMode
+s ProxSensor Setting SensorRadius
+move rDelayTimer 0
+
+Main:
+    yield
+
+    # Read pressures from both gas sensors
+    l rIntPressure IntGasSensor Pressure
+    l rExtPressure ExtGasSensor Pressure
+
+    # Check if both sides are above 95 kPa
+    sgt rIntSafe rIntPressure MinPressure
+    sgt rExtSafe rExtPressure MinPressure
+    and rAtmosphereSafe rIntSafe rExtSafe
+
+    # Check if a player is within range
+    l rPlayerNear ProxSensor Activate
+
+    # Update the delay timer
+    sub rDelayTimer rDelayTimer 1
+    max rDelayTimer rDelayTimer 0 # Prevent timer from dropping below 0
+    select rDelayTimer rPlayerNear CloseDelayTicks rDelayTimer # Reset timer if player is near
+
+    # Keep door open if timer > 0 AND atmosphere is safe
+    sgt rShouldOpen rDelayTimer 0
+    and rShouldOpen rShouldOpen rAtmosphereSafe
+    s Door Open rShouldOpen
+
+    j Main

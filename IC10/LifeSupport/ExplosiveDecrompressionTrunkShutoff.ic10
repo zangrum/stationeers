@@ -1,0 +1,63 @@
+# Explosive Decompression Trunk Shutoff
+# Monitors room pressure each tick (0.5s) and shuts off the trunk supply
+# if pressure drops too fast (breach) or falls below the safe minimum.
+# Latches closed until the room is repaired and repressurized above 85 kPa.
+#
+# Connections:
+# d0: Gas Sensor (inside the monitored room)
+# d1: Trunk Valve / Pressure Regulator (supply line from main trunk)
+# d2: Optional - Flashing Light / Klaxon (or Back Pressure Regulator)
+
+# Pin Assignments
+alias RoomSensor d0      # Gas Sensor inside the monitored room
+alias TrunkValve d1      # Digital Valve or Regulator feeding from main trunk
+alias AlarmLight d2      # Optional: Flashing Light / Klaxon (leave unset if unused)
+
+# Thresholds (Adjust to fit your base)
+define MaxDropPerTick 5  # kPa lost in 0.5s that triggers a breach (use 2-3 for regulators)
+define MinSafePress 50   # Absolute minimum kPa before forcing shutoff
+
+# Registers
+alias LastPress r0
+alias CurrPress r1
+alias PressDrop r2
+
+Init:
+l LastPress RoomSensor Pressure
+s TrunkValve On 1        # Ensure trunk valve/regulator starts open
+bdns AlarmLight MainLoop
+s AlarmLight On 0
+
+MainLoop:
+yield                    # Wait 1 tick (0.5 seconds)
+l CurrPress RoomSensor Pressure
+
+# 1. Check for sudden pressure drop (LastPress - CurrPress)
+sub PressDrop LastPress CurrPress
+bgt PressDrop MaxDropPerTick BreachDetected
+
+# 2. Check for slow leak below minimum threshold
+blt CurrPress MinSafePress BreachDetected
+
+# Safe: Update baseline and loop
+move LastPress CurrPress
+j MainLoop
+
+BreachDetected:
+s TrunkValve On 0        # Close valve/regulator to isolate main trunk
+bdns AlarmLight BreachLoop
+s AlarmLight On 1        # Turn on warning light/klaxon (or shut off if using BPR, swap 1/0)
+
+BreachLoop:
+# Latch closed until room is repaired and repressurized above MinSafePress
+yield
+l CurrPress RoomSensor Pressure
+bge CurrPress MinSafePress ResetSystem
+j BreachLoop
+
+ResetSystem:
+s TrunkValve On 1
+move LastPress CurrPress
+bdns AlarmLight MainLoop
+s AlarmLight On 0
+j MainLoop

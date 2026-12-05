@@ -1,0 +1,60 @@
+alias filter db
+alias run r15
+
+loop:
+  yield
+  move run 0
+
+  # Check Slot 0
+  ls r0 filter 0 FilterType
+  ls r1 filter 0 Quantity
+  jal check_ratio
+  sgt r0 r0 0
+  or run run r0
+
+  # Check Slot 1
+  ls r0 filter 1 FilterType
+  ls r1 filter 1 Quantity
+  jal check_ratio
+  sgt r0 r0 0
+  or run run r0
+
+  s filter Mode run
+  j loop
+
+check_ratio:
+  blez r1 no_gas
+  beq r0 1 gas_o2
+  beq r0 2 gas_n2
+  beq r0 4 gas_co2
+  beq r0 8 gas_vol
+  beq r0 16 gas_pol
+  beq r0 32 gas_h2o
+  beq r0 64 gas_n2o
+  j no_gas
+
+gas_o2:
+  l r0 filter RatioOxygenInput
+  j ra
+gas_n2:
+  l r0 filter RatioNitrogenInput
+  j ra
+gas_co2:
+  l r0 filter RatioCarbonDioxideInput
+  j ra
+gas_vol:
+  l r0 filter RatioVolatilesInput
+  j ra
+gas_pol:
+  l r0 filter RatioPollutantInput
+  j ra
+gas_h2o:
+  l r0 filter RatioWaterInput
+  j ra
+gas_n2o:
+  l r0 filter RatioNitrousOxideInput
+  j ra
+
+no_gas:
+  move r0 0
+  j ra

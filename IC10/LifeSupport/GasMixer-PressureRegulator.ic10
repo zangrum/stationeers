@@ -1,0 +1,12 @@
+alias mixer d0
+alias analyzer d1
+
+define maxPressure 2000 # 2 MPa in kPa
+
+start:
+  yield
+  l r0 analyzer Pressure
+  sgt r1 r0 maxPressure # 1 if pressure > 2000 kPa, else 0
+  seqz r1 r1            # flip: 1 = turn on, 0 = turn off
+  s mixer On r1
+j start

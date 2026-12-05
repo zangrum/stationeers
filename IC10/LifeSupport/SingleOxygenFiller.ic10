@@ -1,0 +1,51 @@
+alias ActiveVent d0
+alias GasSensor d1
+alias Unit db
+
+# IC10 pressure values are in kPa.
+define MinInputPressure 6000
+define MaxInputPressure 8000
+define MaxOutputPressure 2000
+# Keep at least 50 kPa room pressure and 16 kPa oxygen partial pressure.
+define MinRoomPressure 50
+define MinOxygenPartialPressure 16
+
+alias inputPressure r0
+alias outputPressure r1
+alias roomPressure r2
+alias oxygenRatio r3
+alias oxygenPartialPressure r4
+
+s ActiveVent On 0
+s Unit Mode 0
+
+main:
+yield
+
+l inputPressure Unit PressureInput
+l outputPressure Unit PressureOutput
+l roomPressure GasSensor Pressure
+l oxygenRatio GasSensor RatioOxygen
+mul oxygenPartialPressure roomPressure oxygenRatio
+
+bge outputPressure MaxOutputPressure shutdown
+blt roomPressure MinRoomPressure shutdown
+blt oxygenPartialPressure MinOxygenPartialPressure shutdown
+
+s Unit Mode 1
+blt inputPressure MinInputPressure ventOn
+bge inputPressure MaxInputPressure ventOff
+j main
+
+ventOn:
+s ActiveVent On 1
+j main
+
+ventOff:
+s ActiveVent On 0
+j main
+
+shutdown:
+s ActiveVent On 0
+s Unit Mode 0
+j main

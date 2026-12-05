@@ -1,0 +1,18 @@
+alias Unit db
+define PureOxygenRatio 1
+alias oxygenRatio r0
+
+s Unit Mode 1
+
+main:
+yield
+l oxygenRatio Unit RatioOxygenInput
+bge oxygenRatio PureOxygenRatio stop
+j main
+
+stop:
+s Unit Mode 0
+
+done:
+yield
+j done
