@@ -1,0 +1,95 @@
+# Clean Water Purifier & Ice Crusher Controller
+# Controls Water Purifier, Ice Crusher, clean water pump, and gas exhaust pump.
+# Shuts down Ice Crusher and pumps when ice slot is empty AND pressure is ~0.
+# d0: Water Purifier | d1: Dirty Input Analyzer | d2: Ice Crusher
+# d3: Clean Out Analyzer | d4: Clean Water Pump | d5: Gas Exhaust Pump
+# Network Batch (No Pin): Flashing Light (turns on when Charcoal == 0)
+
+alias Purifier d0
+alias DirtyPipe d1
+alias Crusher d2
+alias CleanOutPipe d3
+alias CleanPump d4
+alias GasPump d5
+
+define CRUSHER_TEMP 273.15
+define MIN_MOLES 0.01
+define ZERO_PRESS 0.05
+
+alias DirtyRatio r0
+alias DirtyPipeMoles r1
+alias DirtyMoles r2
+alias CharcoalQty r3
+alias HasDirty r4
+alias HasCharcoal r5
+alias PurifierRun r6
+alias NoCharcoal r7
+alias IceQty r8
+alias CrusherPress r9
+alias HasIce r10
+alias HasPress r11
+alias CrusherRun r12
+alias CleanPipeMoles r13
+alias HasCleanLiquid r14
+alias AnyActive r15
+
+# Turn on pipe analyzers and set Ice Crusher target temp to 0 C (273.15 K)
+bdns DirtyPipe init_clean
+s DirtyPipe On 1
+
+init_clean:
+bdns CleanOutPipe init_crusher
+s CleanOutPipe On 1
+
+init_crusher:
+bdns Crusher loop
+s Crusher Setting CRUSHER_TEMP
+
+loop:
+yield
+move PurifierRun 0
+move CrusherRun 0
+move HasCleanLiquid 0
+
+# 1. Water Purifier: run only when dirty water > 0.01 mol AND charcoal > 0
+bdns Purifier section_crusher
+bdns DirtyPipe section_crusher
+l DirtyRatio DirtyPipe RatioPollutedWater
+l DirtyPipeMoles DirtyPipe TotalMoles
+mul DirtyMoles DirtyRatio DirtyPipeMoles
+sgt HasDirty DirtyMoles MIN_MOLES
+ls CharcoalQty Purifier 0 Quantity
+sgt HasCharcoal CharcoalQty 0
+and PurifierRun HasDirty HasCharcoal
+s Purifier On PurifierRun
+
+# Alert via any Flashing Light on network if charcoal is empty (safe if none exist)
+seq NoCharcoal CharcoalQty 0
+sb HASH("StructureFlashingLight") On NoCharcoal
+
+# 2. Ice Crusher & Gas Exhaust: run while ice is loaded OR internal pressure > 0
+section_crusher:
+bdns Crusher section_pump
+ls IceQty Crusher 0 Quantity
+l CrusherPress Crusher Pressure
+sgt HasIce IceQty 0
+sgt HasPress CrusherPress ZERO_PRESS
+or CrusherRun HasIce HasPress
+s Crusher On CrusherRun
+
+# Gas exhaust pump runs until ice is empty AND internal pressure reaches 0
+bdns GasPump section_pump
+s GasPump On CrusherRun
+
+# 3. Clean Water Output Pump: run if liquid is in output pipe OR machines are active
+section_pump:
+bdns CleanOutPipe check_clean_pump
+l CleanPipeMoles CleanOutPipe TotalMoles
+sgt HasCleanLiquid CleanPipeMoles MIN_MOLES
+
+check_clean_pump:
+bdns CleanPump loop
+or AnyActive PurifierRun CrusherRun
+or r0 HasCleanLiquid AnyActive
+s CleanPump On r0
+j loop

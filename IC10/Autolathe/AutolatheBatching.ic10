@@ -1,0 +1,160 @@
+# ==========================================
+# AUTOLATHE BATCH, MISSING REAGENT & AUTO-EJECT
+# ==========================================
+# d0: Autolathe
+# d1: Stacker
+# d2: Logic Dial / Memory (Target Quantity)
+# d3: Logic Button (Start Print)
+# d4: Logic Button (Cancel / Reset)
+
+alias lathe d0
+alias stacker d1
+alias qtyInput d2
+alias btnStart d3
+alias btnReset d4
+
+# Device Prefab Hashes for sbn
+define LED_HASH -1949054743     # StructureConsoleLED5 (Small LED Display)
+define MEM_HASH -851746783      # StructureLogicMemory
+
+# Named Display Hashes
+define DISP_TARGET HASH("DispTarget")
+define DISP_CRAFTED HASH("DispCrafted")
+define MEM_MISS_1 HASH("MemMiss1")
+define QTY_MISS_1 HASH("MissQty1")
+define MEM_MISS_2 HASH("MemMiss2")
+define QTY_MISS_2 HASH("MissQty2")
+define MEM_MISS_3 HASH("MemMiss3")
+define QTY_MISS_3 HASH("MissQty3")
+
+alias targetQty r10
+alias activeJob r11
+alias recipeHash r12
+alias tmp r13
+alias tmp2 r14
+
+# Initialize displays on boot
+move activeJob 0
+s lathe On 1
+s lathe Open 0
+s stacker On 1
+s stacker Mode 0
+jal clear_missing
+
+main:
+    yield
+
+    # 1. Read & display target quantity from input
+    l targetQty qtyInput Setting
+    max targetQty targetQty 0
+    round targetQty targetQty
+    sbn LED_HASH DISP_TARGET Setting targetQty
+
+    # 2. Check Reset Button
+    l tmp btnReset Activate
+    bgtz tmp reset_job
+
+    # 3. Check Start Button
+    l tmp btnStart Activate
+    bgtz tmp start_job
+
+    # 4. Update Crafted Count & Check Completion
+    l tmp lathe ExportCount
+    sbn LED_HASH DISP_CRAFTED Setting tmp
+
+    beqz activeJob scan_missing
+    blt tmp targetQty scan_missing
+
+    # Job finished: eject leftover ingots & clear displays
+    move activeJob 0
+    s lathe Open 1
+    jal clear_missing
+    j main
+
+start_job:
+    blez targetQty main
+    l recipeHash lathe RecipeHash
+    beqz recipeHash main
+
+    # Close eject hatch, reset counters & set stacker size
+    s lathe Open 0
+    s lathe ClearMemory 1
+    s stacker ClearMemory 1
+    s stacker Setting targetQty
+    move activeJob 1
+
+    # Build ExecuteRecipe instruction:
+    # Bits 0-7: OpCode 2 (ExecuteRecipe)
+    # Bits 8-15: Quantity (max 255 per instruction)
+    # Bits 16-47: RecipeHash
+    move tmp 2
+    min tmp2 targetQty 255
+    ins tmp tmp2 8 8
+    ins tmp recipeHash 16 32
+
+    # Write WaitUntilNextValid (3) at addr 0, ExecuteRecipe at addr 1
+    put lathe 0 3
+    put lathe 1 tmp
+    j main
+
+reset_job:
+    move activeJob 0
+    s lathe ClearMemory 1
+    s stacker ClearMemory 1
+    # Clear stack execution slots 0 and 1
+    put lathe 0 0
+    put lathe 1 0
+    # Eject remaining ingots & clear displays
+    s lathe Open 1
+    jal clear_missing
+    j main
+
+scan_missing:
+    # Read stack addresses 54, 55, 56 for MissingRecipeReagent (OpCode 9)
+    # Slot 1 (Address 54)
+    get r0 lathe 54
+    jal decode_reagent
+    sbn MEM_HASH MEM_MISS_1 Setting r1
+    sbn LED_HASH QTY_MISS_1 Setting r2
+
+    # Slot 2 (Address 55)
+    get r0 lathe 55
+    jal decode_reagent
+    sbn MEM_HASH MEM_MISS_2 Setting r1
+    sbn LED_HASH QTY_MISS_2 Setting r2
+
+    # Slot 3 (Address 56)
+    get r0 lathe 56
+    jal decode_reagent
+    sbn MEM_HASH MEM_MISS_3 Setting r1
+    sbn LED_HASH QTY_MISS_3 Setting r2
+    j main
+
+decode_reagent:
+    # Input: r0 = raw stack value from addr 54..62
+    # Output: r1 = Ingot Prefab Hash (0 if none), r2 = Missing Grams
+    and tmp r0 255              # Extract bits 0-7 (OpCode)
+    bne tmp 9 no_missing        # OpCode 9 = MissingRecipeReagent
+
+    # Extract Quantity (bits 8-15)
+    srl r2 r0 8
+    and r2 r2 255
+
+    # Extract Reagent Hash (bits 16-47) and map to Ingot Hash
+    sra r1 r0 16
+    rmap r1 lathe r1            # Converts reagent hash -> ingot prefab hash
+    j ra
+
+no_missing:
+    move r1 0
+    move r2 0
+    j ra
+
+clear_missing:
+    sbn MEM_HASH MEM_MISS_1 Setting 0
+    sbn LED_HASH QTY_MISS_1 Setting 0
+    sbn MEM_HASH MEM_MISS_2 Setting 0
+    sbn LED_HASH QTY_MISS_2 Setting 0
+    sbn MEM_HASH MEM_MISS_3 Setting 0
+    sbn LED_HASH QTY_MISS_3 Setting 0
+    j ra

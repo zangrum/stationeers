@@ -1,0 +1,96 @@
+# ==============================================================================
+# TITLE: Smart Ice Crusher & Output Pump Controller
+# ==============================================================================
+# DESCRIPTION:
+#   Automates an Ice Crusher and its output pumps to crush ice and evacuate 
+#   remaining gas/liquid without wasting idle power (1,000 W).
+#
+#   - Keeps Crusher and assigned pumps ON while ice is loaded OR internal
+#     moles remain (> 0.01 mol), since the crusher seals its outputs when OFF.
+#   - Automatically shuts down all assigned devices once completely empty.
+#   - Safely skips unassigned optional pins (d1-d3) without throwing errors.
+#   - Includes over-pressure protection with hysteresis if d3 is connected.
+#
+# PIN INPUTS:
+#   d0 : Ice Crusher           [REQUIRED]
+#   d1 : Gas Volume Pump       [OPTIONAL] - Top gas output line
+#   d2 : Liquid Volume Reg.    [OPTIONAL] - Bottom liquid output line
+#   d3 : Gas Pipe Analyzer     [OPTIONAL] - Downstream gas storage line
+# ==============================================================================
+
+alias Crusher d0
+alias GasPump d1
+alias LiqPump d2
+alias StoragePipe d3
+
+define MAX_STORAGE_PRESSURE 10000 # 10 MPa safety cutoff (in kPa)
+define MIN_STORAGE_PRESSURE 8000  # 8 MPa hysteresis restart threshold (in kPa)
+
+alias HasIce r0
+alias InternalMoles r1
+alias StoragePress r2
+alias Pumping r3
+
+# Initialize pump speeds if connected
+bdns GasPump skip_gas_init
+s GasPump Setting 100
+skip_gas_init:
+
+bdns LiqPump skip_liq_init
+s LiqPump Setting 100
+skip_liq_init:
+
+loop:
+yield
+
+# 1. Downstream gas pressure safety check (if d3 is set)
+bdns StoragePipe skip_press_check
+l StoragePress StoragePipe Pressure
+bge StoragePress MAX_STORAGE_PRESSURE emergency_stop
+skip_press_check:
+
+# 2. Check for ice in slot 0 or remaining contents inside the crusher
+ls HasIce Crusher 0 Occupied
+l InternalMoles Crusher TotalMoles
+
+bgtz HasIce run_system
+sgt Pumping InternalMoles 0.01
+bgtz Pumping run_system
+
+# 3. Empty and idle: shut down all assigned devices
+jal turn_all_off
+j loop
+
+run_system:
+s Crusher On 1
+
+bdns GasPump skip_gas_on
+s GasPump On 1
+skip_gas_on:
+
+bdns LiqPump skip_liq_on
+s LiqPump On 1
+skip_liq_on:
+j loop
+
+emergency_stop:
+jal turn_all_off
+wait_pressure:
+yield
+bdns StoragePipe loop
+l StoragePress StoragePipe Pressure
+bgt StoragePress MIN_STORAGE_PRESSURE wait_pressure
+j loop
+
+# Subroutine: Turns off Crusher and any assigned pumps
+turn_all_off:
+s Crusher On 0
+
+bdns GasPump skip_gas_off
+s GasPump On 0
+skip_gas_off:
+
+bdns LiqPump skip_liq_off
+s LiqPump On 0
+skip_liq_off:
+j ra

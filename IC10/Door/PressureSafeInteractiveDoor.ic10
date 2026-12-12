@@ -3,7 +3,8 @@
 # How it works:
 #   Press the door's built-in keypad to open it. The door will
 #   only open if pressure is above MinPressure on both sides,
-#   and it stays open until you step out of range or pressure drops.
+#   holds open for a short grace period while the sensor wakes up,
+#   and stays open until you step out of range or pressure drops.
 #
 # Connections:
 #   d0: Interactive Door (Composite/Glass/Blast Door)
@@ -28,11 +29,13 @@ alias rPlayerNear r5
 alias rDoorSetting r6
 alias rDoorState r7
 alias rPrevOpen r8
+alias rGraceTimer r9
 
 # Constants
 define MinPressure 50
-define SensorRadius 1.5
+define SensorRadius 2.5
 define LogicMode 1
+define GraceTicks 6 # 6 ticks = 3 seconds for sensor delay
 
 # Initialization
 s Door On 1
@@ -40,10 +43,10 @@ s Door Lock 0
 s Door Mode LogicMode
 s Door Open 0
 s Door Setting 0
-s ProxSensor On 1
 s ProxSensor Setting SensorRadius
 move rDoorState 0
 move rPrevOpen 0
+move rGraceTimer 0
 
 Main:
     yield
@@ -61,21 +64,27 @@ Main:
     l rPlayerNear ProxSensor Activate
     l rDoorSetting Door Setting
 
-    # Detect if player pressed keypad to OPEN (Setting=1 while closed)
-    # or pressed keypad to CLOSE (Setting=0 while open)
-    beq rDoorSetting rPrevOpen CheckProximity
+    # Detect keypad press (Setting changed from previous state)
+    beq rDoorSetting rPrevOpen CheckTimer
     move rDoorState rDoorSetting
+    mul rGraceTimer rDoorState GraceTicks # Start grace period if opening
+    j ApplySafety
+
+CheckTimer:
+    # Count down grace period before allowing proximity to close the door
+    blez rGraceTimer CheckProximity
+    sub rGraceTimer rGraceTimer 1
     j ApplySafety
 
 CheckProximity:
-    # If already open, close automatically when player walks away
+    # Close automatically when player leaves proximity
     and rDoorState rDoorState rPlayerNear
 
 ApplySafety:
-    # Only allow open if atmosphere is safe on both sides
+    # Always override and close immediately if pressure drops
     and rDoorState rDoorState rAtmosphereSafe
 
-    # Apply state to Open and sync Setting so next keypad press registers
+    # Apply state to Open and sync Setting
     s Door Open rDoorState
     s Door Setting rDoorState
     move rPrevOpen rDoorState

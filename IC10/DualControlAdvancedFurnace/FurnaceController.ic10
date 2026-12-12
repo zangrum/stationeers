@@ -1,0 +1,195 @@
+# Chip 2: FurnaceControllerIC
+alias Furnace d0
+alias StartBtn d1
+alias AbortSw d2
+alias HotPump d3
+alias ColdPump d4
+alias FuelPump d5
+
+alias TargetTemp r10
+alias TargetPres r11
+alias TargetHash r12
+alias CurTemp r13
+alias CurPres r14
+alias ModeIdx r15
+
+define MAX_SAFE_PRES 56000 # 56 MPa hard cap (allows Waspaloy at 52 MPa)
+
+init:
+s HotPump On 0
+s ColdPump On 0
+s FuelPump On 0
+s Furnace SettingInput 0
+s Furnace SettingOutput 0
+
+idle:
+yield
+l r0 AbortSw Setting
+bnez r0 emergency_purge
+l r0 StartBtn Setting
+beqz r0 idle
+
+l ModeIdx db Setting
+jal load_recipe
+s Furnace Open 0
+s Furnace On 1
+
+smelt_loop:
+yield
+l r0 AbortSw Setting
+bnez r0 emergency_purge
+
+l CurTemp Furnace Temperature
+l CurPres Furnace Pressure
+
+# 1. Hard Explosion Prevention
+bgt CurPres MAX_SAFE_PRES vent_pressure
+
+# 2. Check if Recipe is Ready & Eject
+l r1 Furnace RecipeHash
+beqz ModeIdx check_basic
+beq r1 TargetHash eject_ingot
+j regulate
+
+check_basic:
+bgtz r1 eject_ingot
+
+# 3. Temperature & Pressure Regulation
+regulate:
+blt CurTemp TargetTemp add_heat
+bgt CurTemp TargetTemp add_cool
+blt CurPres TargetPres add_press
+j smelt_loop
+
+add_heat:
+s ColdPump On 0
+bgt CurTemp 1200 use_hot_gas
+s FuelPump Setting 5
+s FuelPump On 1
+s Furnace SettingInput 10
+s Furnace Activate 1
+sleep 1
+s FuelPump On 0
+j smelt_loop
+
+use_hot_gas:
+s HotPump Setting 10
+s HotPump On 1
+s Furnace SettingInput 15
+sleep 1
+s HotPump On 0
+j smelt_loop
+
+add_cool:
+s HotPump On 0
+s FuelPump On 0
+s ColdPump Setting 10
+s ColdPump On 1
+s Furnace SettingInput 15
+sleep 1
+s ColdPump On 0
+j smelt_loop
+
+add_press:
+s HotPump Setting 10
+s HotPump On 1
+s Furnace SettingInput 20
+sleep 1
+s HotPump On 0
+j smelt_loop
+
+vent_pressure:
+s HotPump On 0
+s ColdPump On 0
+s FuelPump On 0
+s Furnace SettingInput 0
+s Furnace SettingOutput 50
+j smelt_loop
+
+eject_ingot:
+s HotPump On 0
+s ColdPump On 0
+s FuelPump On 0
+s Furnace SettingInput 0
+s Furnace Open 1
+sleep 2
+s Furnace Open 0
+j init
+
+emergency_purge:
+s HotPump On 0
+s ColdPump On 0
+s FuelPump On 0
+s Furnace SettingInput 0
+s Furnace SettingOutput 100
+s Furnace Open 1
+j idle
+
+# --- FULL 11-MODE RECIPE TABLE ---
+load_recipe:
+beq ModeIdx 1 r_steel
+beq ModeIdx 2 r_electrum
+beq ModeIdx 3 r_solder
+beq ModeIdx 4 r_const
+beq ModeIdx 5 r_invar
+beq ModeIdx 6 r_stell
+beq ModeIdx 7 r_inconel
+beq ModeIdx 8 r_hast
+beq ModeIdx 9 r_astro
+beq ModeIdx 10 r_wasp
+
+r_basic:
+move TargetTemp 950
+move TargetPres 1000
+move TargetHash 0
+j ra
+r_steel:
+move TargetTemp 1000
+move TargetPres 2000
+move TargetHash HASH("ItemSteelIngot")
+j ra
+r_electrum:
+move TargetTemp 700
+move TargetPres 1500
+move TargetHash HASH("ItemElectrumIngot")
+j ra
+r_solder:
+move TargetTemp 450
+move TargetPres 2000
+move TargetHash HASH("ItemSolderIngot")
+j ra
+r_const:
+move TargetTemp 1100
+move TargetPres 22000
+move TargetHash HASH("ItemConstantanIngot")
+j ra
+r_invar:
+move TargetTemp 1350
+move TargetPres 19000
+move TargetHash HASH("ItemInvarIngot")
+j ra
+r_stell:
+move TargetTemp 1900
+move TargetPres 15000
+move TargetHash HASH("ItemStelliteIngot")
+j ra
+r_inconel:
+move TargetTemp 800
+move TargetPres 23750
+move TargetHash HASH("ItemInconelIngot")
+j ra
+r_hast:
+move TargetTemp 975
+move TargetPres 27500
+move TargetHash HASH("ItemHastelloyIngot")
+j ra
+r_astro:
+move TargetTemp 1200
+move TargetPres 35000
+move TargetHash HASH("ItemAstroloyIngot")
+j ra
+r_wasp:
+move TargetTemp 600
+move TargetPres 52000
+move TargetHash HASH("ItemWaspaloyIngot")
+j ra

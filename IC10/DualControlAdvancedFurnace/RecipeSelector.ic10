@@ -1,0 +1,49 @@
+# Chip 1: RecipeSelectorIC
+alias Dial d0
+alias HashDisplay d1
+alias ControlIC d2
+
+main:
+yield
+l r0 Dial Setting
+round r0 r0
+s ControlIC Setting r0
+
+beq r0 0 h_basic
+beq r0 1 h_steel
+beq r0 2 h_electrum
+beq r0 3 h_solder
+beq r0 4 h_const
+beq r0 5 h_invar
+beq r0 6 h_stell
+beq r0 7 h_inconel
+beq r0 8 h_hast
+beq r0 9 h_astro
+beq r0 10 h_wasp
+j main
+
+h_basic: move r1 HASH("ItemIronIngot")
+j disp
+h_steel: move r1 HASH("ItemSteelIngot")
+j disp
+h_electrum: move r1 HASH("ItemElectrumIngot")
+j disp
+h_solder: move r1 HASH("ItemSolderIngot")
+j disp
+h_const: move r1 HASH("ItemConstantanIngot")
+j disp
+h_invar: move r1 HASH("ItemInvarIngot")
+j disp
+h_stell: move r1 HASH("ItemStelliteIngot")
+j disp
+h_inconel: move r1 HASH("ItemInconelIngot")
+j disp
+h_hast: move r1 HASH("ItemHastelloyIngot")
+j disp
+h_astro: move r1 HASH("ItemAstroloyIngot")
+j disp
+h_wasp: move r1 HASH("ItemWaspaloyIngot")
+
+disp:
+s HashDisplay Setting r1
+j main

@@ -1,0 +1,88 @@
+# Clean Water Purifier & Ice Crusher Controller (Pressurized Liquid Lines)
+# Uses RatioWater * TotalMoles so Nitrogen pressurant gas does not keep pumps on.
+# d0: Water Purifier | d1: Dirty Input Analyzer | d2: Ice Crusher
+# d3: Clean Out Analyzer | d4: Clean Water Pump | d5: Gas Exhaust Pump
+# Network Batch (No Pin): Flashing Light (turns on when Charcoal == 0)
+
+alias Purifier d0
+alias DirtyPipe d1
+alias Crusher d2
+alias CleanOutPipe d3
+alias CleanPump d4
+alias GasPump d5
+
+define CRUSHER_TEMP 273.15
+define DIRTY_MIN_MOLES 0.05
+define CLEAN_MIN_MOLES 0.15
+define ZERO_PRESS 0.05
+
+alias PipeRatio r0
+alias PipeTotalMoles r1
+alias LiquidMoles r2
+alias CharcoalQty r3
+alias HasDirty r4
+alias HasCharcoal r5
+alias PurifierRun r6
+alias NoCharcoal r7
+alias IceQty r8
+alias CrusherPress r9
+alias HasIce r10
+alias HasPress r11
+alias CrusherRun r12
+alias HasCleanLiquid r13
+
+bdns DirtyPipe init_clean
+s DirtyPipe On 1
+init_clean:
+bdns CleanOutPipe init_crusher
+s CleanOutPipe On 1
+init_crusher:
+bdns Crusher loop
+s Crusher Setting CRUSHER_TEMP
+
+loop:
+yield
+move PurifierRun 0
+move CrusherRun 0
+move HasCleanLiquid 0
+
+# 1. Water Purifier: run only when Polluted Water > 0.05 mol AND charcoal > 0
+bdns Purifier section_crusher
+bdns DirtyPipe section_crusher
+l PipeRatio DirtyPipe RatioPollutedWater
+l PipeTotalMoles DirtyPipe TotalMoles
+mul LiquidMoles PipeRatio PipeTotalMoles
+sgt HasDirty LiquidMoles DIRTY_MIN_MOLES
+ls CharcoalQty Purifier 0 Quantity
+sgt HasCharcoal CharcoalQty 0
+and PurifierRun HasDirty HasCharcoal
+s Purifier On PurifierRun
+
+seq NoCharcoal CharcoalQty 0
+sb HASH("StructureFlashingLight") On NoCharcoal
+
+# 2. Ice Crusher & Gas Exhaust: run while ice is loaded OR internal pressure > 0
+section_crusher:
+bdns Crusher section_pump
+ls IceQty Crusher 0 Quantity
+l CrusherPress Crusher Pressure
+sgt HasIce IceQty 0
+sgt HasPress CrusherPress ZERO_PRESS
+or CrusherRun HasIce HasPress
+s Crusher On CrusherRun
+
+bdns GasPump section_pump
+s GasPump On CrusherRun
+
+# 3. Clean Water Output Pump: run ONLY when liquid Water > 0.15 mol
+section_pump:
+bdns CleanOutPipe check_clean_pump
+l PipeRatio CleanOutPipe RatioWater
+l PipeTotalMoles CleanOutPipe TotalMoles
+mul LiquidMoles PipeRatio PipeTotalMoles
+sgt HasCleanLiquid LiquidMoles CLEAN_MIN_MOLES
+
+check_clean_pump:
+bdns CleanPump loop
+s CleanPump On HasCleanLiquid
+j loop

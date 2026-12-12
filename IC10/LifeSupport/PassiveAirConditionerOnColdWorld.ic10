@@ -1,0 +1,32 @@
+# Build with insulated pipes, convection
+# radiator inside the building, pipe length
+# with digital valve, 2X pipe length to outside,
+# pipe length with Pipe Analyzer,
+# pipe length with pipe radiator. A Gas Sensor
+# inside, an IC10 chip to monitor it.
+# Pressurize the loop with Oxygen to 150 kPa  250 kPa
+
+alias RoomSensor d0
+alias Valve d1
+alias OutPipeAnalyzer d2
+
+loop:
+yield
+l r0 RoomSensor Temperature
+l r1 OutPipeAnalyzer Temperature
+
+# Emergency warm-up if outside pipe drops below 120K (-153C)
+blt r1 120 open_valve
+
+# Normal cooling hysteresis (298.15K = 25C, 294.15K = 21C)
+bgt r0 298.15 open_valve
+blt r0 294.15 close_valve
+j loop
+
+open_valve:
+s Valve On 1
+j loop
+
+close_valve:
+s Valve On 0
+j loop

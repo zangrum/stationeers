@@ -1,0 +1,57 @@
+# ==============================================================================
+# TITLE: Water Purifier & Charcoal Alert Controller
+# ==============================================================================
+# DESCRIPTION:
+#   Automates a Water Purifier to conserve power and prevent dry-running.
+#   1. Reads polluted water moles from a Liquid Pipe Analyzer on the input line.
+#   2. Checks slot 0 of the Water Purifier for remaining Charcoal.
+#   3. Turns ON the Water Purifier only when dirty water (> 0.01 mol) AND
+#      Charcoal (> 0) are both present.
+#   4. Turns ON a Flashing Light whenever the Charcoal slot hits 0.
+#      (Safely skipped if d2 is left unassigned.)
+#
+# INPUTS / PIN ASSIGNMENTS:
+#   d0 : Water Purifier
+#   d1 : Liquid Pipe Analyzer (installed on the purifier's input pipe)
+#   d2 : Flashing Light (optional - charcoal empty indicator)
+# ==============================================================================
+
+alias Purifier d0
+alias InputPipe d1
+alias AlertLight d2
+
+alias DirtyRatio r0
+alias TotalMoles r1
+alias DirtyMoles r2
+alias CharcoalQty r3
+alias HasDirty r4
+alias HasCharcoal r5
+alias ShouldRun r6
+alias NoCharcoal r7
+
+# Ensure the Liquid Pipe Analyzer is powered on
+s InputPipe On 1
+
+loop:
+yield
+
+# 1. Calculate polluted water moles in the input pipe
+l DirtyRatio InputPipe RatioPollutedWater
+l TotalMoles InputPipe TotalMoles
+mul DirtyMoles DirtyRatio TotalMoles
+sgt HasDirty DirtyMoles 0.01
+
+# 2. Check charcoal quantity in Purifier slot 0
+ls CharcoalQty Purifier 0 Quantity
+sgt HasCharcoal CharcoalQty 0
+
+# 3. Turn on Purifier only if dirty water AND charcoal are present
+and ShouldRun HasDirty HasCharcoal
+s Purifier On ShouldRun
+
+# 4. Turn on Flashing Light if charcoal is empty (skip if d2 is not set)
+bdns AlertLight loop
+seq NoCharcoal CharcoalQty 0
+s AlertLight On NoCharcoal
+
+j loop

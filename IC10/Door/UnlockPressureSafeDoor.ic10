@@ -1,0 +1,23 @@
+# ==========================================================
+# Unlock PRESSURE-SAFE INTERACTIVE DOOR
+# How it works:
+#   Press the door's built-in keypad to open it. The door will
+#   only open if pressure is above MinPressure on both sides,
+#   holds open for a short grace period while the sensor wakes up,
+#   and stays open until you step out of range or pressure drops.
+#
+# Connections:
+#   d0: Interactive Door (Composite/Glass/Blast Door)
+#   d1: Proximity Sensor (mounted centered above the door)
+#   d2: Interior Gas Sensor
+#   d3: Exterior Gas Sensor
+# ==========================================================
+
+# Device Aliases
+alias Door d0
+alias ProxSensor d1
+alias IntGasSensor d2
+alias ExtGasSensor d3
+
+# Initialization
+s Door Mode 0
