@@ -18,31 +18,31 @@
 ## 3. Pipes, Heaters & Radiators (Main System)
 | Item / Kit | Qty | Purpose |
 | :--- | :---: | :--- |
-| **Insulated Pipes** | ~80–100 | Used on `N2_HOT`, AF exhaust line, `MIX_BUS`, and `AF_IN` manifold to prevent unwanted heat loss or freezing. |
-| **Standard Gas Pipes** | ~90–110 | Used for room-temperature storage tank connections, 7-unit filtration pass-throughs, and general plumbing. |
-| **Pipe Heater** | 1 | `HEATER_BUS` installed on `MIX_BUS` (managed by `Cooler_BusHeater.ic10` to hold `≥ 280 K` / `7 °C`). |
+| **Insulated Pipes** | ~90–110 | Used on `N2_HOT`, AF exhaust line, `MIX_BUS`, `N2O`/`CO2` storage lines, and `AF_IN` manifold to prevent unwanted heat loss or condensation. |
+| **Standard Gas Pipes** | ~90–110 | Used for ambient storage tank connections, 7-unit filtration pass-throughs, overflow vent lines, and general plumbing. |
+| **Pipe Heater** | 3 | 1x `HEATER_BUS` on `MIX_BUS` (`≥ 280 K` / `7 °C`), 1x `HTR_N2O` on the N2O storage line (`≥ 295 K` / `22 °C`), and 1x `HTR_CO2` on the CO2 storage line (`≥ 295 K` / `22 °C`). |
 | **Pipe Radiators** *(or Wall Coolers)* | ~10–15 | Attached to `COOLER`'s **Waste** pipe loop (placed in exterior vacuum) to dump waste heat. |
 
-## 4. Pumps, Regulators & Valves (Main System)
+## 4. Pumps, Regulators, Valves & Vents (Main System)
 | Item / Kit | Qty | Purpose |
 | :--- | :---: | :--- |
-| **Volume Pump** | 2 | 1x on the Advanced Furnace exhaust port (`F_PUMP` feeding `EXH_HOT`); 1x connected to a Passive Vent to evacuate the furnace room. |
-| **Back-Pressure Regulator** | 8 | 1x on `MIX_BUS` (`~500 kPa`) + 7x on pure tank inlets (holds upstream filtration pressure while `Filtration_7Unit.ic10` enforces downstream condensation caps of `1.5 MPa` for N2O/Pol, `5 MPa` for CO2, and `40 MPa` for N2/O2/H2/CH4). |
-| **Pressure Regulator** | 1 | Feeds regulated pressure from `N2_RAW` into `COOLER` (`N2_COLD`). *(Hot N2 feed is handled by the HX Sub-Assembly).* |
+| **Volume Pump** | 9 | 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` keeping filter stubs at `~0 kPa` for peak throughput) + 1x `F_PUMP` on AF exhaust + 1x connected to a Passive Vent to evacuate the furnace room. |
+| **Back-Pressure Regulator** | 8 | 1x `BPR_BUS` (`500 kPa`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`) venting excess gas outdoors so `MIX_BUS` never chokes. |
+| **Pressure Regulator** | 7 | 1x `PR_COOLER` feeding `COOLER` from `N2_RAW` + 6x feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) stepping tank pressure down to `2,000–5,000 kPa` upstream of `AF_IN`. |
 | **Digital Valve** | 6 | Controls gas injection from O2, Methane (CH4), Hydrogen (H2), N2O, Hot N2, and Cold N2 into `AF_IN` *(+1 optional `VALVE_COLD` if isolating `COOLER` feed)*. |
 | **Condensation Valve** | 1 | Installed at the lowest point of `AF_IN` as a liquid drain failsafe if `N2_COLD` temporarily chills `N2O` during mixing. |
-| **Passive Vent** | 1 | Installed inside the vacuum room and connected to the vacuum Volume Pump. |
+| **Passive Vent** | 8 | 1x inside the vacuum room (for room evacuation) + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`). |
 
 ## 5. Sensors, Analyzers, Consoles & Automation (Main System)
 | Item / Kit | Qty | Purpose |
 | :--- | :---: | :--- |
-| **Pipe Analyzer** | 11 | 1x on `AF_IN` (`PA_AF_IN`), 1x on `MIX_BUS` (`PA_MIX_BUS`), 1x on `N2_COLD` (`PA_N2_COLD`), 1x on `N2_RAW` (`PA_N2_RAW`), and 1x on each of the 7 filtered gas tank lines (wired to `d0` of each Filtration Unit). |
+| **Pipe Analyzer** | 4 | 1x `PA_AF_IN` (auto-ignition guard), 1x `PA_MIX_BUS` (bus heater control), 1x `PA_N2_COLD`, and 1x `PA_N2_RAW`. *(Optional: add 7x on storage tanks if you also want telemetry readouts).* |
 | **Gas Sensor** | 1 | Installed inside the furnace room to verify **0 kPa** vacuum and detect accidental gas leaks. |
 | **Kit (Logic I/O) — Logic Dial** | 1 | `DIAL_RECIPE` (`Mode = 9`) wired to `d0` of `AF_Recipe_Controller.ic10` for selecting alloy recipes `0`–`9`. |
 | **Kit (Console) + LED Display (1x1)** | 4 | Telemetry wall displays batch-named `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, and `LED_PRESS`. |
 | **Kit (IC Housing) + IC10 Chip** | 3 | 1x `Cooler_BusHeater.ic10`, 1x `AF_Manifold_Guard.ic10`, and 1x `AF_Recipe_Controller.ic10`. |
-| **IC10 Chip** *(Standalone)* | 7 | Installed directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`). |
-| **Cable Coils (Heavy)** | ~2–3 stacks | Handles high power draw from the Advanced Furnace, 7 Filtration Units, Pipe Heater, and Medium Air Conditioner. |
+| **IC10 Chip** *(Standalone)* | 7 | Installed directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`), each wired to `d0` (`VP_*`). |
+| **Cable Coils (Heavy)** | ~2–3 stacks | Handles high power draw from the Advanced Furnace, 7 Filtration Units, 9 Volume Pumps, Pipe Heaters, and Medium Air Conditioner. |
 
 ---
 
@@ -64,8 +64,7 @@
 ## 7. Complete Repository File & Script Summary
 | File Name | Hardware Target | Role |
 | :--- | :--- | :--- |
-| **`New-Advanced-Furnace.md`** | Master System | Main Mermaid diagram, wiring pinouts, liquefaction caps, `Filtration_7Unit.ic10`, and `AF_Manifold_Guard.ic10`. |
+| **`New-Advanced-Furnace.md`** | Master System | Color-coded Mermaid diagram, storage overflow BPR/vent relief, pinouts, `Filtration_7Unit.ic10`, `Cooler_BusHeater.ic10`, and `AF_Manifold_Guard.ic10`. |
 | **`HeatExhangerSubDiagram.md`** | HX Sub-Assembly | Counterflow HX Mermaid diagram, Labeller setup (`N2_HOT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`), and `HX_Controller.ic10`. |
 | **`AF_Recipe_Controller.md`** | Furnace Smelting | Alloy Dial (`0`–`9`) lookup table, 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`. |
-| **`Cooler_BusHeater.ic10`** | Thermal Conditioning | Standalone IC10 script controlling `COOLER` (`N2_COLD`) and `HEATER_BUS` (`MIX_BUS`). |
-| **`BillOfMaterials.md`** | Full Build | Complete itemized kit, tank, filter, pipe, valve, sensor, console, and IC10 chip count. |
+| **`BillOfMaterials.md`** | Full Build | Complete itemized kit, tank, filter, pipe, pump, regulator, heater, vent, sensor, console, and IC10 chip count. |

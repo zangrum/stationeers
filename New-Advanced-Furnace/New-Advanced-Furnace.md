@@ -1,112 +1,188 @@
 # Stationeers Advanced Furnace & Gas Conditioning System
 
 ## Overview & Purpose
-This system provides closed-loop smelting, thermal conditioning, and seven-gas separation for the **Advanced Furnace** following the **Gases Update (Methane + Hydrogen)** and the **Stationeers Pipe Color Coding Standard**.
+This system provides closed-loop smelting, thermal conditioning, and non-blocking seven-gas separation for the **Advanced Furnace** following the **Gases Update (Methane + Hydrogen)** and the **Stationeers Pipe Color Coding Standard**.
 
 * **Zero-Loss Vacuum Smelting:** Houses the Advanced Furnace inside an evacuated steel frame room (`0 kPa`) to eliminate convective heat loss while transferring ore and ingots via airtight chutes.
-* **Dual-Tank Nitrogen Thermal Battery:** Uses a managed **Counterflow Heat Exchanger** (`HeatExhangerSubDiagram.md`) to capture exhaust heat up to `≥ 2,160 K` in `N2_HOT` (**Black / Red**), paired with a **Medium Air Conditioner** (`COOLER`) chilling `N2_COLD` (`15–20 °C`, **Black / Blue**) for precise furnace temperature control.
-* **Freeze-Protected Bus & Overfill-Capped Storage:** Uses an insulated `MIX_BUS` (**Brown**) with a **Pipe Heater** (`HEATER_BUS ≥ 280 K`) and **Back-Pressure Regulator** (`500 kPa`) upstream, and pairs **Back-Pressure Regulators** + **Pipe Analyzers** on every pure gas tank with `Filtration_7Unit.ic10` to passively enforce safe storage caps (`1.5 MPa` for `N2O`/`X`, `5.0 MPa` for `CO2`, `40 MPa` for `N2`/`O2`/`H2`/`CH4`) without requiring tank heaters.
-* **Manifold Auto-Ignition Protection:** Continuously monitors `AF_IN` (**Orange**) via `AF_Manifold_Guard.ic10` and shuts all fuel/oxidizer valves immediately if `CH4`/`H2` and `O2`/`N2O` coexist above `300 K`.
+* **Non-Blocking Vacuum-Assisted Filtration (`~0 kPa` Output Differential):** Places a dedicated **Volume Pump (`VP_*`)** immediately after every Filtration Unit's filtered output to hold the filter output pipe near `0 kPa` for peak filtration speed.
+* **Tank-Side Overfill & Condensation Relief (`BPR` → `Passive Vent`):** Manages storage pressure on each **Storage Tank** line rather than halting filtration. Once a tank reaches its safe condensation/overfill cap (`1.5 MPa` for $\text{N}_2\text{O}$/Pollutants, `5.0 MPa` for $\text{CO}_2$, `40 MPa` for $\text{N}_2$/$\text{O}_2$/$\text{H}_2$/$\text{CH}_4$), its dedicated **Back-Pressure Regulator** vents excess pure gas outdoors—preventing excess $\text{N}_2\text{O}$, $\text{CO}_2$, or Pollutants from backing up and choking `MIX_BUS` while high-pressure tanks are still filling.
+* **Freeze-Protected Bus & Heated High-Boiling Lines:** `HEATER_BUS` (**Pipe Heater**) warms cold Ice Crusher gas on `MIX_BUS` (`≥ 280 K`), `HTR_N2O` and `HTR_CO2` hold the $\text{N}_2\text{O}$ and $\text{CO}_2$ storage lines at `≥ 295 K` (`22 °C`) via `Cooler_BusHeater.ic10`, and **Pressure Regulators** step `40 MPa` storage down cleanly before feeding `HX`, `COOLER`, and `AF_IN`.
 
 ---
 
-## Master System Diagram (Color-Coded to Pipe Standard)
+## Master System Diagram (Color-Coded Pipes & Tanks)
 
 ```mermaid
 flowchart TD
-    %% Enclosures
-    subgraph VACUUM_ROOM["Vacuum-Sealed Insulated Furnace Room (Steel Walls/Frames)"]
+    %% 1. Vacuum Furnace Room
+    subgraph VACUUM_ROOM["1. Vacuum-Sealed Insulated Furnace Room (Steel Walls/Frames)"]
         AF["<b>Advanced Furnace</b><br/>(In Vacuum = Zero Heat Loss)"]
-        F_PUMP["Volume Pump<br/>(Exhaust Recovery)"]
+        F_PUMP["<b>F_PUMP</b><br/>(Volume Pump - Exhaust Recovery)"]
     end
 
-    subgraph COOLING_LOOP["Nitrogen Thermal Conditioning"]
-        N2_RAW[("N2 Buffer Tank<br/>[Black] Max 40 MPa")]
-        HX["<b>Counterflow Heat Exchanger Sub-Assembly</b><br/>(See HeatExhangerSubDiagram.md)"]
-        PR_COOLER["Pressure Regulator<br/>(Regulated N2 Feed)"]
-        COOLER["<b>Medium Air Conditioner / Cooler</b><br/>(Waste Heat -> Vacuum Radiators)"]
-        N2_COLD[("<b>COLD N2 Tank</b><br/>[Black/Blue] ~15-20°C | 40 MPa")]
-        N2_HOT[("<b>HOT N2 Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
-    end
-
-    subgraph FILTRATION_SPINE["Main Gas Filtration Spine (7x Filtration Units)"]
-        ICE["<b>Ice Crusher</b><br/>(Melts Oxite, Volatiles [CH4+H2], N2 Ice)"]
-        HEATER_BUS["Pipe Heater (HEATER_BUS)<br/>(Holds MIX_BUS ≥ 280 K / 7°C)"]
-        BPR_BUS["Back-Pressure Regulator<br/>(Holds MIX_BUS @ 500 kPa)"]
-        MIX_BUS["Unfiltered Gas Bus (MIX_BUS)<br/>[Brown] Insulated + PA_MIX_BUS"]
+    %% 2. Filtration Spine
+    subgraph FILTRATION_SPINE["2. Main Gas Filtration Spine (7x Filtration Units)"]
+        ICE["<b>Ice Crusher</b><br/>(Oxite, Volatiles [CH4+H2], N2 Ice)"]
+        HEATER_BUS["<b>HEATER_BUS</b><br/>(Pipe Heater ≥ 280 K)"]
+        MIX_BUS["<b>MIX_BUS</b><br/>[Brown] Insulated + PA_MIX_BUS"]
+        BPR_BUS["<b>BPR_BUS</b><br/>(Back-Pressure Reg @ 500 kPa)"]
         
-        F_N2["Filtration 1: N2"]
-        F_O2["Filtration 2: O2"]
-        F_H2["Filtration 3: Hydrogen (H2)"]
-        F_CH4["Filtration 4: Methane (CH4)"]
-        F_N2O["Filtration 5: N2O"]
-        F_CO2["Filtration 6: CO2"]
-        F_POL["Filtration 7: Pollutants (X)"]
+        F_N2["<b>Filtration 1: N2</b>"]
+        F_O2["<b>Filtration 2: O2</b>"]
+        F_H2["<b>Filtration 3: H2</b>"]
+        F_CH4["<b>Filtration 4: CH4</b>"]
+        F_N2O["<b>Filtration 5: N2O</b>"]
+        F_CO2["<b>Filtration 6: CO2</b>"]
+        F_POL["<b>Filtration 7: Pol (X)</b>"]
     end
 
-    subgraph STORAGE_TANKS["Pure Gas Storage (Passive Pressure Caps Against Liquefaction)"]
-        T_O2[("Oxygen (O2)<br/>[White] Cap 40 MPa")]
-        T_H2[("Hydrogen (H2)<br/>[Red/Silver] Cap 40 MPa")]
-        T_CH4[("Methane (CH4)<br/>[Red] Cap 40 MPa")]
-        T_N2O[("Nitrous Oxide (N2O)<br/>[Green] Cap 1.5 MPa")]
-        T_CO2[("Carbon Dioxide (CO2)<br/>[Grey] Cap 5.0 MPa")]
-        T_POL[("Pollutants (X)<br/>[Yellow] Cap 1.5 MPa")]
+    %% 3. Gas Storage System (Volume Pumps, Heaters, Storage Overflow BPRs -> Vents, Tanks & Feed PRs)
+    subgraph STORAGE_TANKS["3. Pure Gas Storage System (Tank-Side Overfill Relief & Regulated Feeds)"]
+        %% N2 Storage Line
+        VP_N2["<b>VP_N2</b> (Volume Pump)"]
+        BPR_N2["<b>BPR_N2</b> (40 MPa) -> Vent"]
+        N2_RAW[("<b>N2_RAW Tank</b><br/>[Black] 40 MPa")]
+
+        %% O2 Storage Line
+        VP_O2["<b>VP_O2</b> (Volume Pump)"]
+        BPR_O2["<b>BPR_O2</b> (40 MPa) -> Vent"]
+        T_O2[("<b>O2 Tank</b><br/>[White] 40 MPa")]
+        PR_O2["<b>PR_O2</b> (Pressure Reg)"]
+
+        %% H2 Storage Line
+        VP_H2["<b>VP_H2</b> (Volume Pump)"]
+        BPR_H2["<b>BPR_H2</b> (40 MPa) -> Vent"]
+        T_H2[("<b>H2 Tank</b><br/>[Red/Silver] 40 MPa")]
+        PR_H2["<b>PR_H2</b> (Pressure Reg)"]
+
+        %% CH4 Storage Line
+        VP_CH4["<b>VP_CH4</b> (Volume Pump)"]
+        BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Vent"]
+        T_CH4[("<b>CH4 Tank</b><br/>[Red] 40 MPa")]
+        PR_CH4["<b>PR_CH4</b> (Pressure Reg)"]
+
+        %% N2O Storage Line (Heater + 1.5 MPa Condensation Relief Vent + Feed PR)
+        VP_N2O["<b>VP_N2O</b> (Volume Pump)"]
+        HTR_N2O["<b>HTR_N2O</b> (Pipe Heater ≥ 295 K)"]
+        BPR_N2O["<b>BPR_N2O</b> (1.5 MPa) -> Vent"]
+        T_N2O[("<b>N2O Tank</b><br/>[Green] 1.5 MPa")]
+        PR_N2O["<b>PR_N2O</b> (Pressure Reg)"]
+
+        %% CO2 Storage Line (Heater + 5.0 MPa Condensation Relief Vent)
+        VP_CO2["<b>VP_CO2</b> (Volume Pump)"]
+        HTR_CO2["<b>HTR_CO2</b> (Pipe Heater ≥ 295 K)"]
+        BPR_CO2["<b>BPR_CO2</b> (5.0 MPa) -> Vent"]
+        T_CO2[("<b>CO2 Tank</b><br/>[Grey] 5.0 MPa")]
+
+        %% Pollutants Storage Line (1.5 MPa Condensation Relief Vent)
+        VP_POL["<b>VP_POL</b> (Volume Pump)"]
+        BPR_POL["<b>BPR_POL</b> (1.5 MPa) -> Vent"]
+        T_POL[("<b>Pol (X) Tank</b><br/>[Yellow] 1.5 MPa")]
     end
 
-    %% 1. Ice Crusher & Exhaust into Anti-Freeze Filtration Spine
-    ICE -- "Cold Mixed Gas [Brown]" --> HEATER_BUS
+    %% 4. Nitrogen Thermal Conditioning
+    subgraph COOLING_LOOP["4. Nitrogen Thermal Conditioning"]
+        HX["<b>Counterflow HX Sub-Assembly</b><br/>(See HeatExhangerSubDiagram.md)"]
+        N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
+        PR_HOT["<b>PR_HOT</b> (Pressure Reg)"]
+
+        PR_COOLER["<b>PR_COOLER</b> (Pressure Reg)"]
+        COOLER["<b>COOLER</b><br/>(Medium Air Conditioner)"]
+        N2_COLD[("<b>N2_COLD Tank</b><br/>[Black/Blue] 15-20°C | 40 MPa")]
+        PR_COLD["<b>PR_COLD</b> (Pressure Reg)"]
+    end
+
+    %% 5. Furnace Input Manifold
+    subgraph MANIFOLD["5. Furnace Injection Manifold"]
+        AF_IN["<b>AF_IN Manifold</b><br/>[Orange] Insulated + PA_AF_IN + Cond. Valve"]
+    end
+
+    %% --- EXPLICIT 1-TO-1 CONNECTIONS (Indexed 0 to 46) ---
+    %% 0-5: Ice Crusher & Exhaust -> MIX_BUS
+    ICE -- "[Brown]" --> HEATER_BUS
     HEATER_BUS -- "[Brown]" --> MIX_BUS
     MIX_BUS -- "[Brown]" --> BPR_BUS
-    AF -- "Hot Exhaust [Purple]" --> F_PUMP
-    F_PUMP -- "Hot Exhaust [Purple]" --> HX
-    HX -- "Cooled Exhaust ≤ 350 K [Brown]" --> MIX_BUS
+    AF -- "[Purple]" --> F_PUMP
+    F_PUMP -- "[Purple]" --> HX
+    HX -- "≤ 350 K [Brown]" --> MIX_BUS
 
-    %% 2. Filtration Spine Routing
+    %% 6-13: Filtration Spine Pass-Throughs
     BPR_BUS -- "[Brown]" --> F_N2
-    F_N2 -- "Filtered N2 [Black]" --> N2_RAW
-    F_N2 -- "Pass-Through [Brown]" --> F_O2
-
-    F_O2 -- "Filtered O2 [White]" --> T_O2
-    F_O2 -- "Pass-Through [Brown]" --> F_H2
-
-    F_H2 -- "Filtered H2 [Red/Silver]" --> T_H2
-    F_H2 -- "Pass-Through [Brown]" --> F_CH4
-
-    F_CH4 -- "Filtered CH4 [Red]" --> T_CH4
-    F_CH4 -- "Pass-Through [Brown]" --> F_N2O
-
-    F_N2O -- "Filtered N2O [Green]" --> T_N2O
-    F_N2O -- "Pass-Through [Brown]" --> F_CO2
-
-    F_CO2 -- "Filtered CO2 [Grey]" --> T_CO2
-    F_CO2 -- "Pass-Through [Brown]" --> F_POL
-
-    F_POL -- "Filtered Pol [Yellow]" --> T_POL
+    F_N2 -- "Pass [Brown]" --> F_O2
+    F_O2 -- "Pass [Brown]" --> F_H2
+    F_H2 -- "Pass [Brown]" --> F_CH4
+    F_CH4 -- "Pass [Brown]" --> F_N2O
+    F_N2O -- "Pass [Brown]" --> F_CO2
+    F_CO2 -- "Pass [Brown]" --> F_POL
     F_POL -- "Residual Waste [Yellow]" --> MIX_BUS
 
-    %% 3. Hot & Cold Nitrogen Generation
-    N2_RAW -- "Ambient N2 [Black]" --> HX
-    HX -- "Hot N2 [Black/Red]" --> N2_HOT
-    N2_RAW -- "Ambient N2 [Black]" --> PR_COOLER
-    PR_COOLER -- "Regulated N2 [Black]" --> COOLER
-    COOLER -- "Cold N2 [Black/Blue]" --> N2_COLD
+    %% 14-16: N2 Storage Line (Black)
+    F_N2 -- "[Black]" --> VP_N2
+    VP_N2 -- "[Black]" --> BPR_N2
+    VP_N2 -- "[Black]" --> N2_RAW
 
-    %% 4. Furnace Fuel & Thermal Injection Manifold
-    T_O2 -- "Digital Valve [White]" --> AF_IN["AF Input Manifold (AF_IN)<br/>[Orange] Insulated + PA_AF_IN + Cond. Valve"]
-    T_CH4 -- "Digital Valve [Red]" --> AF_IN
-    T_H2 -- "Digital Valve [Red/Silver]" --> AF_IN
-    T_N2O -- "Digital Valve [Green]" --> AF_IN
-    N2_HOT -- "Digital Valve [Black/Red]" --> AF_IN
-    N2_COLD -- "Digital Valve [Black/Blue]" --> AF_IN
-    AF_IN -- "Injected Charge [Orange]" --> AF
+    %% 17-20: O2 Storage Line (White)
+    F_O2 -- "[White]" --> VP_O2
+    VP_O2 -- "[White]" --> BPR_O2
+    VP_O2 -- "[White]" --> T_O2
+    T_O2 -- "[White]" --> PR_O2
 
-    %% Subgraph Styling
+    %% 21-24: H2 Storage Line (Red / Silver Alternating)
+    F_H2 -- "[Red/Silver]" --> VP_H2
+    VP_H2 -- "[Red/Silver]" --> BPR_H2
+    VP_H2 -- "[Red/Silver]" --> T_H2
+    T_H2 -- "[Red/Silver]" --> PR_H2
+
+    %% 25-28: CH4 Storage Line (Red)
+    F_CH4 -- "[Red]" --> VP_CH4
+    VP_CH4 -- "[Red]" --> BPR_CH4
+    VP_CH4 -- "[Red]" --> T_CH4
+    T_CH4 -- "[Red]" --> PR_CH4
+
+    %% 29-33: N2O Storage Line (Green)
+    F_N2O -- "[Green]" --> VP_N2O
+    VP_N2O -- "[Green]" --> HTR_N2O
+    HTR_N2O -- "[Green]" --> BPR_N2O
+    HTR_N2O -- "[Green]" --> T_N2O
+    T_N2O -- "[Green]" --> PR_N2O
+
+    %% 34-37: CO2 Storage Line (Grey)
+    F_CO2 -- "[Grey]" --> VP_CO2
+    VP_CO2 -- "[Grey]" --> HTR_CO2
+    HTR_CO2 -- "[Grey]" --> BPR_CO2
+    HTR_CO2 -- "[Grey]" --> T_CO2
+
+    %% 38-40: Pollutants Storage Line (Yellow)
+    F_POL -- "[Yellow]" --> VP_POL
+    VP_POL -- "[Yellow]" --> BPR_POL
+    VP_POL -- "[Yellow]" --> T_POL
+
+    %% 41-46: Nitrogen Thermal Conditioning Loops
+    N2_RAW -- "[Black]" --> HX
+    HX -- "[Black/Red]" --> N2_HOT
+    N2_HOT -- "[Black/Red]" --> PR_HOT
+    N2_RAW -- "[Black]" --> PR_COOLER
+    PR_COOLER -- "[Black]" --> COOLER
+    COOLER -- "[Black/Blue]" --> N2_COLD
+    N2_COLD -- "[Black/Blue]" --> PR_COLD
+
+    %% 47-53: Regulated Feeds -> Digital Valves -> AF_IN -> AF
+    PR_O2 -- "VALVE_O2 [White]" --> AF_IN
+    PR_CH4 -- "VALVE_CH4 [Red]" --> AF_IN
+    PR_H2 -- "VALVE_H2 [Red/Silver]" --> AF_IN
+    PR_N2O -- "VALVE_N2O [Green]" --> AF_IN
+    PR_HOT -- "VALVE_N2_HOT [Black/Red]" --> AF_IN
+    PR_COLD -- "VALVE_N2_COLD [Black/Blue]" --> AF_IN
+    AF_IN -- "[Orange]" --> AF
+
+    %% Subgraph Styles
     style VACUUM_ROOM fill:#1e242b,stroke:#6c7a89,stroke-width:2px,color:#fff
-    style COOLING_LOOP fill:#1b2838,stroke:#3498db,stroke-width:2px,color:#fff
     style FILTRATION_SPINE fill:#25221e,stroke:#e67e22,stroke-width:2px,color:#fff
     style STORAGE_TANKS fill:#1e2b22,stroke:#2ecc71,stroke-width:2px,color:#fff
+    style COOLING_LOOP fill:#1b2838,stroke:#3498db,stroke-width:2px,color:#fff
+    style MANIFOLD fill:#2d1f14,stroke:#e67e22,stroke-width:2px,color:#fff
 
-    %% Tank Node Colors Matching Pipe Standard
+    %% Tank & Manifold Node Colors
     style N2_RAW fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
     style N2_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style N2_COLD fill:#16222f,stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4,color:#fff
@@ -118,58 +194,31 @@ flowchart TD
     style T_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style AF_IN fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
 
-    %% Pipe Link Colors Matching Stationeers Pipe Color Standard
-    %% 0-2: MIX_BUS (Brown)
-    linkStyle 0,1,2 stroke:#a0522d,stroke-width:3px
-    %% 3-4: High-Temp Exhaust (Purple)
+    %% Pipe Line Colors Matching Stationeers Pipe Color Coding Standard
+    %% Brown: MIX_BUS & Unfiltered Spine (0,1,2, 5,6,7,8,9,10,11,12)
+    linkStyle 0,1,2,5,6,7,8,9,10,11,12 stroke:#a0522d,stroke-width:3px
+    %% Purple: High-Temp Furnace Exhaust (3,4)
     linkStyle 3,4 stroke:#9b59b6,stroke-width:3px
-    %% 5: Cooled Exhaust -> MIX_BUS (Brown)
-    linkStyle 5 stroke:#a0522d,stroke-width:3px
-    %% 6: BPR_BUS -> F_N2 (Brown)
-    linkStyle 6 stroke:#a0522d,stroke-width:3px
-    %% 7: Filtered N2 -> N2_RAW (Black/Charcoal)
-    linkStyle 7 stroke:#7f8c8d,stroke-width:3px
-    %% 8: Pass-Through (Brown)
-    linkStyle 8 stroke:#a0522d,stroke-width:3px
-    %% 9: Filtered O2 -> T_O2 (White)
-    linkStyle 9 stroke:#ecf0f1,stroke-width:3px
-    %% 10: Pass-Through (Brown)
-    linkStyle 10 stroke:#a0522d,stroke-width:3px
-    %% 11: Filtered H2 -> T_H2 (Red/Silver Alternating)
-    linkStyle 11 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    %% 12: Pass-Through (Brown)
-    linkStyle 12 stroke:#a0522d,stroke-width:3px
-    %% 13: Filtered CH4 -> T_CH4 (Red)
-    linkStyle 13 stroke:#e74c3c,stroke-width:3px
-    %% 14: Pass-Through (Brown)
-    linkStyle 14 stroke:#a0522d,stroke-width:3px
-    %% 15: Filtered N2O -> T_N2O (Green)
-    linkStyle 15 stroke:#2ecc71,stroke-width:3px
-    %% 16: Pass-Through (Brown)
-    linkStyle 16 stroke:#a0522d,stroke-width:3px
-    %% 17: Filtered CO2 -> T_CO2 (Grey)
-    linkStyle 17 stroke:#95a5a6,stroke-width:3px
-    %% 18: Pass-Through (Brown)
-    linkStyle 18 stroke:#a0522d,stroke-width:3px
-    %% 19-20: Filtered Pol & Residual Waste Loop (Yellow)
-    linkStyle 19,20 stroke:#f1c40f,stroke-width:3px
-    %% 21: N2_RAW -> HX (Black)
-    linkStyle 21 stroke:#7f8c8d,stroke-width:3px
-    %% 22: HX -> N2_HOT (Black/Red Alternating)
-    linkStyle 22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    %% 23-24: N2_RAW -> PR_COOLER -> COOLER (Black)
-    linkStyle 23,24 stroke:#7f8c8d,stroke-width:3px
-    %% 25: COOLER -> N2_COLD (Black/Blue Dashed)
-    linkStyle 25 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
-    %% 26-31: Tank Feed Valves -> AF_IN
-    linkStyle 26 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 27 stroke:#e74c3c,stroke-width:3px
-    linkStyle 28 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 29 stroke:#2ecc71,stroke-width:3px
-    linkStyle 30 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 31 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
-    %% 32: AF_IN -> AF (Orange Fuel/Charge Mix)
-    linkStyle 32 stroke:#e67e22,stroke-width:3px
+    %% Yellow: Pollutants & Residual Waste Loop (13, 38,39,40)
+    linkStyle 13,38,39,40 stroke:#f1c40f,stroke-width:3px
+    %% Black: Ambient Nitrogen (14,15,16, 41, 44,45)
+    linkStyle 14,15,16,41,44,45 stroke:#7f8c8d,stroke-width:3px
+    %% White: Pure Oxygen (17,18,19,20, 48)
+    linkStyle 17,18,19,20,48 stroke:#ecf0f1,stroke-width:3px
+    %% Red / Silver Alternating: Hydrogen (21,22,23,24, 50)
+    linkStyle 21,22,23,24,50 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    %% Red: Methane (25,26,27,28, 49)
+    linkStyle 25,26,27,28,49 stroke:#e74c3c,stroke-width:3px
+    %% Green: Nitrous Oxide (29,30,31,32,33, 51)
+    linkStyle 29,30,31,32,33,51 stroke:#2ecc71,stroke-width:3px
+    %% Grey: Carbon Dioxide (34,35,36,37)
+    linkStyle 34,35,36,37 stroke:#95a5a6,stroke-width:3px
+    %% Black / Red Alternating: Hot Nitrogen (42,43, 52)
+    linkStyle 42,43,52 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    %% Black / Blue Alternating: Cold Nitrogen (46,47, 53)
+    linkStyle 46,47,53 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    %% Orange: Furnace Input Manifold Charge (54)
+    linkStyle 54 stroke:#e67e22,stroke-width:3px
 ```
 
 ---
@@ -195,26 +244,27 @@ flowchart TD
 
 ## Special Setup & Pinout Instructions
 
-### 1. Freeze, Overfill & Liquefaction Protection Architecture
-* **Upstream Freeze Protection (`MIX_BUS` — Brown):** Crushed ices enter `MIX_BUS` (built with **Insulated Pipes**) where `HEATER_BUS` (`Pipe Heater`) warms the stream to `≥ 280 K` (`7 °C`) before it reaches `BPR_BUS` (`500 kPa`), preventing cold $\text{CO}_2$ or $\text{N}_2\text{O}$ from condensing in the manifold.
-* **Passive Tank Overfill & Condensation Caps (BPR + `Pipe Analyzer` + IC10):** Each filtered output line passes through a **Back-Pressure Regulator** (set to `500 kPa` to hold upstream spine pressure) and a dedicated **Pipe Analyzer** wired to `d0` of its Filtration Unit. `Filtration_7Unit.ic10` automatically shuts off filtration before tank pressure exceeds safe room-temperature (`~20 °C`) limits:
-  * **N2, O2, H2, CH4:** `40,000 kPa` (`40 MPa` — safely below the `45 MPa` tank limit)
-  * **CO2:** `5,000 kPa` (`5 MPa` — below its `5.7 MPa` room-temperature condensation point)
-  * **N2O & Pollutants (X):** `1,500 kPa` (`1.5 MPa` — prevents liquefaction at room temperature without requiring tank heaters)
-* **Manifold Failsafe (`AF_IN` — Orange):** A **Condensation Valve** at the lowest point of `AF_IN` drains any transient liquid droplets if `N2_COLD` temporarily chills `N2O` during mixing.
+### 1. Storage Tank Overfill Relief, Heaters & Feed Regulators
+* **Output Volume Pumps (`VP_N2` through `VP_POL`):** Place a single `10 L` pipe segment between each Filtration Unit's **Filtered** port and its `Volume Pump` (dial set to `100 L`). Keeping that short stub near `0 kPa` maximizes the pressure differential across the filter for peak speed.
+* **Storage Overflow Back-Pressure Regulators (`BPR_*` → Exterior Passive Vent):** Install a **Back-Pressure Regulator** on a tee branch between each `VP_*` outlet and its Storage Tank, piping the BPR outlet to an exterior **Passive Vent**:
+  * **`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4`:** Set dial to **`40,000 kPa` (`40 MPa`)** (protects tanks from `45 MPa` burst pressure).
+  * **`BPR_CO2`:** Set dial to **`5,000 kPa` (`5.0 MPa`)** (vents excess $\text{CO}_2$ before its `5.7 MPa` room-temperature condensation point).
+  * **`BPR_N2O` & `BPR_POL`:** Set dial to **`1,500 kPa` (`1.5 MPa`)** (vents excess $\text{N}_2\text{O}$ and Pollutants before room-temperature liquefaction while allowing `MIX_BUS` to keep sorting $\text{O}_2$, $\text{CH}_4$, $\text{H}_2$, and $\text{N}_2$).
+* **Storage Pipe Heaters (`HTR_N2O` & `HTR_CO2`):** Installed on the insulated $\text{N}_2\text{O}$ and $\text{CO}_2$ tank lines and controlled automatically by `Cooler_BusHeater.ic10` via **Labeller** names (`HTR_N2O` and `HTR_CO2`) whenever `MIX_BUS` or ambient temperatures dip below `295 K` (`22 °C`).
+* **Feed Pressure Regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`):** Step storage pressure down to **`2,000–5,000 kPa`** upstream of the Digital Valves so `AF_IN` never experiences `40 MPa` pressure spikes when a valve opens.
 
 ### 2. Filtration Unit Pinout (`Filtration_7Unit.ic10`)
-Install one IC10 chip directly inside **each** of the 7 Filtration Units (`db`). Wire the single external screw pin on each Filtration Unit as follows:
+Install one IC10 chip directly inside **each** of the 7 Filtration Units (`db`). Because tank overfill is handled mechanically by the storage-side `BPR_*` vents, each Filtration Unit only needs **one** external screw pin (`d0`):
 
 | Pin | Device | Role |
 | :--- | :--- | :--- |
 | **`db`** | *(Self)* | Reads installed filter hashes (`Slot 0` & `Slot 1`), remaining filter quantity, and input gas ratio. |
-| **`d0`** | Tank `Pipe Analyzer` | Reads downstream storage tank pressure to enforce gas-specific condensation/overfill caps (`1.5 MPa` / `5 MPa` / `40 MPa`). |
+| **`d0`** | Output `Volume Pump` (`VP_*`) | Powers the line's Volume Pump on/off in lockstep with the Filtration Unit whenever that gas is present in `MIX_BUS`. |
 
-### 3. Cold N₂ & `MIX_BUS` Heater Pinout (`Cooler_BusHeater.ic10`)
-Wire the **IC Housing** for thermal conditioning to the following devices:
+### 3. Thermal Conditioning Pinout (`Cooler_BusHeater.ic10`)
+Wire the **IC Housing** for thermal conditioning to the following devices, and use a **Labeller** on `HTR_N2O` and `HTR_CO2`:
 
-| Pin | Diagram Tag | Device Type | Role |
+| Pin / Name | Diagram Tag | Device Type | Role |
 | :--- | :--- | :--- | :--- |
 | **`d0`** | `PA_N2_COLD` | Pipe Analyzer | Reads `N2_COLD` tank line temperature and pressure (`≤ 40 MPa` cap). |
 | **`d1`** | `COOLER` | Medium Air Conditioner | Chills regulated `N2_RAW` feed into `N2_COLD` (`289–293 K` / `16–20 °C`). |
@@ -222,6 +272,8 @@ Wire the **IC Housing** for thermal conditioning to the following devices:
 | **`d3`** | `PA_MIX_BUS` | Pipe Analyzer | Monitors `MIX_BUS` temperature and pressure downstream of the Ice Crusher. |
 | **`d4`** | `HEATER_BUS` | Pipe Heater | Warms `MIX_BUS` whenever gas is present (`> 5 kPa`) and temperature drops below `280 K`. |
 | **`d5`** | `VALVE_COLD` | Digital Valve *(Optional)* | Optional supply isolation valve feeding `COOLER` (automatically skipped if unwired). |
+| **Label `HTR_N2O`** | `HTR_N2O` | Pipe Heater *(Batch `sbn`)* | Warms `N2O` storage line whenever `MIX_BUS` or ambient temp drops below `295 K` (`22 °C`). |
+| **Label `HTR_CO2`** | `HTR_CO2` | Pipe Heater *(Batch `sbn`)* | Warms `CO2` storage line whenever `MIX_BUS` or ambient temp drops below `295 K` (`22 °C`). |
 
 ### 4. Furnace Manifold Guard Pinout (`AF_Manifold_Guard.ic10`)
 Wire the **IC Housing** for the Advanced Furnace safety controller to the following devices:
@@ -239,33 +291,28 @@ Wire the **IC Housing** for the Advanced Furnace safety controller to the follow
 
 ## Automation Scripts
 
-### 1. Condensation-Safe 7-Unit Filtration Controller (`Filtration_7Unit.ic10`)
+### 1. Non-Blocking 7-Unit Filtration Controller (`Filtration_7Unit.ic10`)
 
 ```ic10
-# Smart 7-Gas Filtration Unit Controller with Condensation & Overfill Pressure Caps
+# Non-Blocking 7-Gas Filtration Unit Controller with Output Volume Pump
 # Install inside each Filtration Unit (db)
+# Storage overfill & condensation caps are enforced mechanically on each tank line
+# via BPR -> Passive Vent (40 MPa N2/O2/H2/CH4, 5 MPa CO2, 1.5 MPa N2O/Pol).
 #
 # Device Pins:
 # db: Filtration Unit (Self)
-# d0: Destination Tank Pipe Analyzer (Monitors tank pressure)
+# d0: Filtered Output Volume Pump (VP_N2, VP_O2, VP_H2, VP_CH4, VP_N2O, VP_CO2, VP_POL)
 
 alias filt      db
-alias paTank    d0
+alias vpOut     d0
 
 alias rSlot     r0
 alias rHash     r1
 alias rQty      r2
 alias rRatio    r3
-alias rMaxPress r4
-alias rCurPress r5
-alias rRun      r6
+alias rRun      r4
 
-define MIN_RATIO     0.001
-
-# Safe Room-Temperature Storage Caps (kPa) to Prevent Liquefaction & Overfill
-define CAP_HIGH_KPA  40000.0   # N2, O2, H2, CH4 (< 45 MPa burst limit)
-define CAP_CO2_KPA   5000.0    # CO2 (Condenses ~5.7 MPa @ 20 C)
-define CAP_LOW_KPA   1500.0    # N2O & Pollutants (Condense ~2.2-5.0 MPa @ 20 C)
+define MIN_RATIO 0.001
 
 # Gas Filter Prefab Hashes (Small / Medium / Heavy)
 define F_O2_S   HASH("ItemGasFilterOxygen")
@@ -299,7 +346,6 @@ define F_H2_L   HASH("ItemGasFilterHydrogenHeavy")
 main:
     yield
     move rRun 0
-    move rMaxPress CAP_HIGH_KPA
 
     move rSlot 0
     jal check_slot
@@ -307,14 +353,9 @@ main:
     move rSlot 1
     jal check_slot
 
-    # Enforce downstream tank pressure cap if d0 Pipe Analyzer is connected
-    bdns paTank apply_state
-    l rCurPress paTank Pressure
-    blt rCurPress rMaxPress apply_state
-    move rRun 0
-
-apply_state:
     s filt On rRun
+    bdns vpOut main
+    s vpOut On rRun
     j main
 
 check_slot:
@@ -325,37 +366,37 @@ check_slot:
     ls rHash filt rSlot OccupantHash
     move rRatio 0
 
-    # Oxygen (40 MPa cap)
+    # Oxygen
     beq rHash F_O2_S read_o2
     beq rHash F_O2_M read_o2
     beq rHash F_O2_L read_o2
 
-    # Nitrogen (40 MPa cap)
+    # Nitrogen
     beq rHash F_N2_S read_n2
     beq rHash F_N2_M read_n2
     beq rHash F_N2_L read_n2
 
-    # Methane (40 MPa cap)
+    # Methane
     beq rHash F_CH4_S read_ch4
     beq rHash F_CH4_M read_ch4
     beq rHash F_CH4_L read_ch4
 
-    # Hydrogen (40 MPa cap)
+    # Hydrogen
     beq rHash F_H2_S read_h2
     beq rHash F_H2_M read_h2
     beq rHash F_H2_L read_h2
 
-    # Carbon Dioxide (5 MPa cap)
+    # Carbon Dioxide
     beq rHash F_CO2_S read_co2
     beq rHash F_CO2_M read_co2
     beq rHash F_CO2_L read_co2
 
-    # Pollutants (1.5 MPa cap)
+    # Pollutants
     beq rHash F_POL_S read_pol
     beq rHash F_POL_M read_pol
     beq rHash F_POL_L read_pol
 
-    # Nitrous Oxide (1.5 MPa cap)
+    # Nitrous Oxide
     beq rHash F_N2O_S read_n2o
     beq rHash F_N2O_M read_n2o
     beq rHash F_N2O_L read_n2o
@@ -363,31 +404,24 @@ check_slot:
 
 read_o2:
     l rRatio filt RatioOxygenInput
-    min rMaxPress rMaxPress CAP_HIGH_KPA
     j eval_ratio
 read_n2:
     l rRatio filt RatioNitrogenInput
-    min rMaxPress rMaxPress CAP_HIGH_KPA
     j eval_ratio
 read_ch4:
     l rRatio filt RatioMethaneInput
-    min rMaxPress rMaxPress CAP_HIGH_KPA
     j eval_ratio
 read_h2:
     l rRatio filt RatioHydrogenInput
-    min rMaxPress rMaxPress CAP_HIGH_KPA
     j eval_ratio
 read_co2:
     l rRatio filt RatioCarbonDioxideInput
-    min rMaxPress rMaxPress CAP_CO2_KPA
     j eval_ratio
 read_pol:
     l rRatio filt RatioPollutantInput
-    min rMaxPress rMaxPress CAP_LOW_KPA
     j eval_ratio
 read_n2o:
     l rRatio filt RatioNitrousOxideInput
-    min rMaxPress rMaxPress CAP_LOW_KPA
     j eval_ratio
 
 eval_ratio:
@@ -396,10 +430,10 @@ eval_ratio:
     j ra
 ```
 
-### 2. Cold N₂ & `MIX_BUS` Anti-Freeze Controller (`Cooler_BusHeater.ic10`)
+### 2. Cold N₂, `MIX_BUS` & Storage Line Heater Controller (`Cooler_BusHeater.ic10`)
 
 ```ic10
-# Cold Nitrogen (N2_COLD) & MIX_BUS Anti-Condensation Controller
+# Cold Nitrogen (N2_COLD), MIX_BUS & N2O/CO2 Storage Line Heater Controller
 #
 # Device Pins:
 # d0: PA_N2_COLD  (Pipe Analyzer on N2_COLD tank line)
@@ -408,6 +442,9 @@ eval_ratio:
 # d3: PA_MIX_BUS  (Pipe Analyzer on MIX_BUS unfiltered spine)
 # d4: HEATER_BUS  (Pipe Heater on MIX_BUS)
 # d5: VALVE_COLD  (Optional Digital Valve feeding COOLER - skips if unwired)
+#
+# Batch-Named Pipe Heaters (sbn):
+# Labelled "HTR_N2O" and "HTR_CO2" on N2O and CO2 storage lines
 
 alias paCold     d0
 alias cooler     d1
@@ -416,13 +453,18 @@ alias paBus      d3
 alias heaterBus  d4
 alias vColdFeed  d5
 
+define HASH_HEATER    HASH("StructurePipeHeater")
+define NAME_HTR_N2O   HASH("HTR_N2O")
+define NAME_HTR_CO2   HASH("HTR_CO2")
+
 define COLD_OFF_K      289.0    # Turn COOLER off at ~16°C
 define COLD_ON_K       293.0    # Turn COOLER on above ~20°C
 define MAX_COLD_KPA    40000.0  # Max safe N2_COLD pressure (< 45 MPa)
 define MIN_RAW_KPA     200.0    # Minimum N2_RAW supply pressure to run COOLER
 
-define BUS_HEAT_ON_K   280.0    # Turn Pipe Heater on below ~7°C
-define BUS_HEAT_OFF_K  285.0    # Turn Pipe Heater off above ~12°C
+define BUS_HEAT_ON_K   280.0    # Turn HEATER_BUS on below ~7°C
+define BUS_HEAT_OFF_K  285.0    # Turn HEATER_BUS off above ~12°C
+define STOR_HEAT_ON_K  295.0    # Warm N2O/CO2 lines when bus/ambient < 22°C
 define MIN_BUS_KPA     5.0      # Do not heat an empty pipe
 
 alias rColdTemp  r0
@@ -464,7 +506,7 @@ apply_cooler:
     bdns vColdFeed check_bus_heater
     s vColdFeed On rCoolState
 
-    # --- 2. MIX_BUS Pipe Heater Control (Hysteresis 280 K - 285 K) ---
+    # --- 2. MIX_BUS & N2O/CO2 Storage Pipe Heater Control ---
 check_bus_heater:
     l rBusTemp  paBus Temperature
     l rBusPress paBus Pressure
@@ -479,6 +521,13 @@ check_bus_press:
     sgt rTmp rBusPress MIN_BUS_KPA
     and rHeatState rHeatState rTmp
     s heaterBus On rHeatState
+
+    # Warm N2O & CO2 storage lines whenever incoming bus gas is below 295 K (22°C)
+    slt rTmp rBusTemp STOR_HEAT_ON_K
+    sgt r7   rBusPress MIN_BUS_KPA
+    and rTmp rTmp r7
+    sbn HASH_HEATER NAME_HTR_N2O On rTmp
+    sbn HASH_HEATER NAME_HTR_CO2 On rTmp
 
     j main
 ```
