@@ -1,0 +1,90 @@
+# Cold Nitrogen (N2_COLD) & MIX_BUS Anti-Condensation Controller
+# Matches New-Advanced-Furnace.md & BillOfMaterials.md
+#
+# Device Pins:
+# d0: PA_N2_COLD  (Pipe Analyzer on N2_COLD tank line)
+# d1: COOLER      (Medium Air Conditioner chilling N2_COLD)
+# d2: PA_N2_RAW   (Pipe Analyzer on N2_RAW buffer line - optional, skips if unwired)
+# d3: PA_MIX_BUS  (Pipe Analyzer on MIX_BUS unfiltered spine)
+# d4: HEATER_BUS  (Pipe Heater on MIX_BUS)
+# d5: VALVE_COLD  (Optional Digital Valve feeding COOLER - skips if unwired)
+
+alias paCold     d0
+alias cooler     d1
+alias paRaw      d2
+alias paBus      d3
+alias heaterBus  d4
+alias vColdFeed  d5
+
+# N2_COLD Temperature & Pressure Thresholds (15°C = 288.15 K, 20°C = 293.15 K)
+define COLD_OFF_K      289.0    # Turn COOLER off at ~16°C
+define COLD_ON_K       293.0    # Turn COOLER on above ~20°C
+define MAX_COLD_KPA    40000.0  # Max safe N2_COLD pressure (< 45 MPa)
+define MIN_RAW_KPA     200.0    # Minimum N2_RAW supply pressure to run COOLER
+
+# MIX_BUS Anti-Condensation Heater Thresholds (7°C = 280.15 K, 12°C = 285.15 K)
+define BUS_HEAT_ON_K   280.0    # Turn Pipe Heater on below ~7°C
+define BUS_HEAT_OFF_K  285.0    # Turn Pipe Heater off above ~12°C
+define MIN_BUS_KPA     5.0      # Do not heat an empty pipe
+
+alias rColdTemp  r0
+alias rColdPress r1
+alias rRawPress  r2
+alias rBusTemp   r3
+alias rBusPress  r4
+alias rCoolState r5
+alias rHeatState r6
+alias rTmp       r7
+
+move rCoolState 0
+move rHeatState 0
+
+main:
+    yield
+
+    # --- 1. N2_COLD Chiller Control (Hysteresis 289 K - 293 K) ---
+    l rColdTemp  paCold Temperature
+    l rColdPress paCold Pressure
+
+    # Update cooling demand latch
+    sgt rTmp rColdTemp COLD_ON_K
+    or  rCoolState rCoolState rTmp
+    sle rTmp rColdTemp COLD_OFF_K
+    beqz rTmp check_cold_limits
+    move rCoolState 0
+
+check_cold_limits:
+    # Safety interlock: disable COOLER if N2_COLD >= 40 MPa
+    slt rTmp rColdPress MAX_COLD_KPA
+    and rCoolState rCoolState rTmp
+
+    # Optional N2_RAW supply check (if d2 is wired)
+    bdns paRaw apply_cooler
+    l rRawPress paRaw Pressure
+    sge rTmp rRawPress MIN_RAW_KPA
+    and rCoolState rCoolState rTmp
+
+apply_cooler:
+    s cooler On rCoolState
+    bdns vColdFeed check_bus_heater
+    s vColdFeed On rCoolState
+
+    # --- 2. MIX_BUS Pipe Heater Control (Hysteresis 280 K - 285 K) ---
+check_bus_heater:
+    l rBusTemp  paBus Temperature
+    l rBusPress paBus Pressure
+
+    # Update heating demand latch
+    slt rTmp rBusTemp BUS_HEAT_ON_K
+    or  rHeatState rHeatState rTmp
+    sge rTmp rBusTemp BUS_HEAT_OFF_K
+    beqz rTmp check_bus_press
+    move rHeatState 0
+
+check_bus_press:
+    # Never energize Pipe Heater when MIX_BUS is empty (< 5 kPa)
+    sgt rTmp rBusPress MIN_BUS_KPA
+    and rHeatState rHeatState rTmp
+    s heaterBus On rHeatState
+
+    j main

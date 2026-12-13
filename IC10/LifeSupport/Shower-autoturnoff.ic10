@@ -1,36 +1,46 @@
-# Auto Powered Shower Controller (with Turn-On Delay)
-# d0: Shower (Powered)
-# d1: Proximity Sensor (mounted directly over shower)
+# Auto Powered Shower Controller
+# d0: Proximity Sensor (StructureProximitySensor)
+# d1: Powered Shower (StructureShowerPowered)
 
-alias Shower d0
-alias Sensor d1
-alias IsPresent r0
+alias Sensor d0
+alias Shower d1
+
+define MAX_TICKS 30 # 30 ticks (15s) = 0% to 150% hygiene
+
+alias Present r0
 alias Timer r1
-alias ShouldRun r2
+alias Done r2
+alias Run r3
 
-# 1 tick = 0.5 seconds (4 ticks = 2.0 second delay)
-define DELAY_TICKS 4
-
-# Set sensor detection radius to 1 meter (covers the shower tile)
-s Sensor Setting 1
 move Timer 0
+move Done 0
 
 loop:
 yield
-l IsPresent Sensor Activate
+l Present Sensor Activate
+beqz Present player_left
 
-# If nobody is present, reset timer and turn off immediately
-beqz IsPresent reset
-
-# Increment timer while someone stands in the stall
+# Player is inside sensor range
+bnez Done shower_off
 add Timer Timer 1
+bgt Timer MAX_TICKS timer_expired
 
-# Turn shower on once Timer >= DELAY_TICKS
-sge ShouldRun Timer DELAY_TICKS
-s Shower On ShouldRun
-j loop
+# Active shower state
+move Run 1
+j apply
 
-reset:
+timer_expired:
+move Done 1
+j shower_off
+
+player_left:
 move Timer 0
-s Shower On 0
+move Done 0
+
+shower_off:
+move Run 0
+
+apply:
+s Shower On Run
+s Shower Open Run
 j loop
