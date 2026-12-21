@@ -1,0 +1,114 @@
+# ==============================================================================
+# File: EmergencyCrossFeed.ic10
+# Housing Label: IC-CrossFeed
+# Purpose: Monitors Bat-Atmos charge reserves and automatically back-feeds
+#          emergency power from secondary banks (Tooling, Furnaces, Trading)
+#          through Small Transformers if Atmospherics drops below 20%.
+#
+# Network Setup (No screw pins d0-d5 required):
+#   - Connect IC10 Housing to the isolated Orange Regular Cable data bus.
+#   - Wire Orange data cable to the SIDE DATA PORTS of all Station Batteries
+#     and all 3 Small Cross-Feed Transformers.
+#
+# Power Wiring Orientation for TX-XFeed-* (Small Transformers):
+#   - Power IN  -> Output bus of Bat-Tooling, Bat-Furnaces, and Bat-Trading
+#   - Power OUT -> Input bus of Bat-Atmos (downstream of TX-Charge-Atmos)
+#
+# Required Labeller Names (Case-Sensitive):
+#   Batteries:    Bat-Atmos, Bat-Tooling, Bat-Furnaces, Bat-Trading
+#   Transformers: TX-XFeed-Tooling, TX-XFeed-Furnaces, TX-XFeed-Trading
+# ==============================================================================
+
+# Prefab Hashes (Verify via F1 Stationpedia)
+define BAT_HASH    -400115994     # StructureBattery (Station Battery)
+define TX_SM_HASH  -1694473495    # StructureTransformerSmall (Small Transformer)
+
+# Battery Group Name Hashes
+define B_ATMOS HASH("Bat-Atmos")
+define B_TOOL  HASH("Bat-Tooling")
+define B_FURN  HASH("Bat-Furnaces")
+define B_TRADE HASH("Bat-Trading")
+
+# Cross-Feed Small Transformer Name Hashes
+define XF_TOOL  HASH("TX-XFeed-Tooling")
+define XF_FURN  HASH("TX-XFeed-Furnaces")
+define XF_TRADE HASH("TX-XFeed-Trading")
+
+# Emergency & Donor Protection Thresholds
+define EMERG_ON     0.20          # Trigger cross-feed if Bat-Atmos < 20%
+define EMERG_OFF    0.40          # Stop cross-feed once Bat-Atmos >= 40%
+define DONOR_MIN    0.30          # Donor bank must be > 30% to start donating
+define DONOR_CUTOFF 0.25          # Donor bank stops donating if it drops < 25%
+define XFEED_WATTS  4950          # Safe max for 5kW Small TX (14,850W combined)
+
+# Register Aliases
+alias rAtmos     r0
+alias rTool      r1
+alias rFurn      r2
+alias rTrade     r3
+alias emergState r4
+alias okTool     r5
+alias okFurn     r6
+alias okTrade    r7
+alias onTool     r8
+alias onFurn     r9
+alias onTrade    r10
+alias tmp        r11
+
+# Initialize Small Transformer wattage caps and ensure all bridges start OFF
+sbn TX_SM_HASH XF_TOOL  Setting XFEED_WATTS
+sbn TX_SM_HASH XF_FURN  Setting XFEED_WATTS
+sbn TX_SM_HASH XF_TRADE Setting XFEED_WATTS
+sbn TX_SM_HASH XF_TOOL  On 0
+sbn TX_SM_HASH XF_FURN  On 0
+sbn TX_SM_HASH XF_TRADE On 0
+
+move emergState 0
+move okTool 0
+move okFurn 0
+move okTrade 0
+
+main:
+yield
+
+# Read average charge ratios (mode 0 = Average)
+lbn rAtmos BAT_HASH B_ATMOS Ratio 0
+lbn rTool  BAT_HASH B_TOOL  Ratio 0
+lbn rFurn  BAT_HASH B_FURN  Ratio 0
+lbn rTrade BAT_HASH B_TRADE Ratio 0
+
+# Emergency latch for Bat-Atmos (ON below 20%, OFF at or above 40%)
+slt tmp rAtmos EMERG_ON
+select emergState tmp 1 emergState
+sge tmp rAtmos EMERG_OFF
+select emergState tmp 0 emergState
+
+# Donor reserve hysteresis for Bat-Tooling (> 30% enables, < 25% disables)
+sgt tmp rTool DONOR_MIN
+select okTool tmp 1 okTool
+slt tmp rTool DONOR_CUTOFF
+select okTool tmp 0 okTool
+
+# Donor reserve hysteresis for Bat-Furnaces (> 30% enables, < 25% disables)
+sgt tmp rFurn DONOR_MIN
+select okFurn tmp 1 okFurn
+slt tmp rFurn DONOR_CUTOFF
+select okFurn tmp 0 okFurn
+
+# Donor reserve hysteresis for Bat-Trading (> 30% enables, < 25% disables)
+sgt tmp rTrade DONOR_MIN
+select okTrade tmp 1 okTrade
+slt tmp rTrade DONOR_CUTOFF
+select okTrade tmp 0 okTrade
+
+# Combine emergency trigger with each donor bank's availability
+and onTool  emergState okTool
+and onFurn  emergState okFurn
+and onTrade emergState okTrade
+
+# Apply states to Small Cross-Feed Transformers
+sbn TX_SM_HASH XF_TOOL  On onTool
+sbn TX_SM_HASH XF_FURN  On onFurn
+sbn TX_SM_HASH XF_TRADE On onTrade
+
+j main

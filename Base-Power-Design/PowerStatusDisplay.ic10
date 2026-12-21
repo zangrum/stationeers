@@ -1,0 +1,160 @@
+# ==============================================================================
+# File: PowerStatusDisplay.ic10
+# Housing Label: IC-DisplayDriver
+# Purpose: Drives 6 Medium LED Displays in Percentage Mode (0-100%) with
+#          dynamic color coding for charge status, active charging, low
+#          reserves, and emergency cross-feed activity.
+#
+# Network Setup (No screw pins d0-d5 required):
+#   - Connect IC10 Housing and all 6 LED Displays to the isolated Orange
+#     Regular Cable data bus.
+#
+# Color Legend (Stationeers Console Color IDs):
+#   - Green  (2): Charged / Healthy (>= 95%)
+#   - Blue   (0): Actively Charging (< 95% and charging gate is ON)
+#   - Yellow (5): Standby / Waiting in Priority Queue (25% - 94%)
+#   - Orange (3): Low Reserve Warning (< 25%)
+#   - Red    (4): Emergency Cross-Feed Active (Bat-Atmos < 20% or active donor)
+#
+# Required Labeller Names (Case-Sensitive):
+#   LEDs:         LED-Atmos, LED-Doors, LED-Greenhouse,
+#                 LED-Tooling, LED-Furnaces, LED-Trading
+#   Batteries:    Bat-Atmos, Bat-Doors, Bat-Greenhouse,
+#                 Bat-Tooling, Bat-Furnaces, Bat-Trading
+#   Transformers: TX-Charge-*, TX-XFeed-Tooling, TX-XFeed-Furnaces, TX-XFeed-Trading
+# ==============================================================================
+
+# Prefab Hashes (Verify via F1 Stationpedia)
+define BAT_HASH   -400115994      # StructureBattery (Station Battery)
+define TX_HASH    757761522       # StructureTransformer (Large Transformer)
+define TX_SM_HASH -1694473495     # StructureTransformerSmall (Small Transformer)
+define LED_HASH   -815193061      # StructureConsoleLED5 (Medium LED Display)
+
+# LED Display Name Hashes
+define L_ATMOS HASH("LED-Atmos")
+define L_DOORS HASH("LED-Doors")
+define L_GREEN HASH("LED-Greenhouse")
+define L_TOOL  HASH("LED-Tooling")
+define L_FURN  HASH("LED-Furnaces")
+define L_TRADE HASH("LED-Trading")
+
+# Battery Group Name Hashes
+define B_ATMOS HASH("Bat-Atmos")
+define B_DOORS HASH("Bat-Doors")
+define B_GREEN HASH("Bat-Greenhouse")
+define B_TOOL  HASH("Bat-Tooling")
+define B_FURN  HASH("Bat-Furnaces")
+define B_TRADE HASH("Bat-Trading")
+
+# Charging Transformer Name Hashes
+define T_ATMOS HASH("TX-Charge-Atmos")
+define T_DOORS HASH("TX-Charge-Doors")
+define T_GREEN HASH("TX-Charge-Greenhouse")
+define T_TOOL  HASH("TX-Charge-Tooling")
+define T_FURN  HASH("TX-Charge-Furnaces")
+define T_TRADE HASH("TX-Charge-Trading")
+
+# Cross-Feed Transformer Name Hashes
+define XF_TOOL  HASH("TX-XFeed-Tooling")
+define XF_FURN  HASH("TX-XFeed-Furnaces")
+define XF_TRADE HASH("TX-XFeed-Trading")
+
+# Display Color IDs & Ratio Thresholds
+define COL_BLUE   0
+define COL_GREEN  2
+define COL_ORANGE 3
+define COL_RED    4
+define COL_YELLOW 5
+
+define FULL_THRESH 0.95           # 95% -> Green
+define LOW_THRESH  0.25           # < 25% -> Orange warning
+define CRIT_THRESH 0.20           # < 20% -> Red emergency
+
+# Register Aliases
+alias ratio   r0
+alias gateOn  r1
+alias xfeedOn r2
+alias color   r3
+alias tmp     r4
+
+# Initialize all 6 LED Displays: Turn On and set Mode = 1 (Percentage)
+sbn LED_HASH L_ATMOS On 1
+sbn LED_HASH L_DOORS On 1
+sbn LED_HASH L_GREEN On 1
+sbn LED_HASH L_TOOL  On 1
+sbn LED_HASH L_FURN  On 1
+sbn LED_HASH L_TRADE On 1
+
+sbn LED_HASH L_ATMOS Mode 1
+sbn LED_HASH L_DOORS Mode 1
+sbn LED_HASH L_GREEN Mode 1
+sbn LED_HASH L_TOOL  Mode 1
+sbn LED_HASH L_FURN  Mode 1
+sbn LED_HASH L_TRADE Mode 1
+
+main:
+yield
+
+# --- 1. Bank 1: Atmospherics ---
+lbn ratio BAT_HASH B_ATMOS Ratio 0
+lbn gateOn TX_HASH T_ATMOS On 0
+move xfeedOn 0
+jal calcColor
+# Override to Red if Bat-Atmos is in critical emergency (< 20%)
+slt tmp ratio CRIT_THRESH
+select color tmp COL_RED color
+sbn LED_HASH L_ATMOS Setting ratio
+sbn LED_HASH L_ATMOS Color color
+
+# --- 2. Bank 2: Doors ---
+lbn ratio BAT_HASH B_DOORS Ratio 0
+lbn gateOn TX_HASH T_DOORS On 0
+move xfeedOn 0
+jal calcColor
+sbn LED_HASH L_DOORS Setting ratio
+sbn LED_HASH L_DOORS Color color
+
+# --- 3. Bank 3: Greenhouse ---
+lbn ratio BAT_HASH B_GREEN Ratio 0
+lbn gateOn TX_HASH T_GREEN On 0
+move xfeedOn 0
+jal calcColor
+sbn LED_HASH L_GREEN Setting ratio
+sbn LED_HASH L_GREEN Color color
+
+# --- 4. Bank 4: Tooling ---
+lbn ratio BAT_HASH B_TOOL Ratio 0
+lbn gateOn TX_HASH T_TOOL On 0
+lbn xfeedOn TX_SM_HASH XF_TOOL On 0
+jal calcColor
+sbn LED_HASH L_TOOL Setting ratio
+sbn LED_HASH L_TOOL Color color
+
+# --- 5. Bank 5: Furnaces ---
+lbn ratio BAT_HASH B_FURN Ratio 0
+lbn gateOn TX_HASH T_FURN On 0
+lbn xfeedOn TX_SM_HASH XF_FURN On 0
+jal calcColor
+sbn LED_HASH L_FURN Setting ratio
+sbn LED_HASH L_FURN Color color
+
+# --- 6. Bank 6: Trading ---
+lbn ratio BAT_HASH B_TRADE Ratio 0
+lbn gateOn TX_HASH T_TRADE On 0
+lbn xfeedOn TX_SM_HASH XF_TRADE On 0
+jal calcColor
+sbn LED_HASH L_TRADE Setting ratio
+sbn LED_HASH L_TRADE Color color
+
+j main
+
+# Subroutine: Determines LED Color from ratio, gateOn, and xfeedOn
+calcColor:
+move color COL_YELLOW             # Default: Standby in queue
+select color gateOn COL_BLUE color
+slt tmp ratio LOW_THRESH
+select color tmp COL_ORANGE color
+sge tmp ratio FULL_THRESH
+select color tmp COL_GREEN color
+select color xfeedOn COL_RED color
+j ra

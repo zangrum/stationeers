@@ -1,0 +1,114 @@
+# ==============================================================================
+# File: ChargePriorityController.ic10
+# Housing Label: IC-ChargePriority
+# Purpose: Cascading priority charge control for 6 Station Battery banks with
+#          hysteresis anti-flicker buffers and secondary wattage throttling.
+#
+# Network Setup (No screw pins d0-d5 required):
+#   - Connect IC10 Housing to the isolated Orange Regular Cable data bus.
+#   - Wire Orange data cable to the SIDE DATA PORTS of all Station Batteries
+#     and all 6 Large Charging Transformers.
+#
+# Required Labeller Names (Case-Sensitive):
+#   Batteries:    Bat-Atmos, Bat-Doors, Bat-Greenhouse,
+#                 Bat-Tooling, Bat-Furnaces, Bat-Trading
+#   Transformers: TX-Charge-Atmos, TX-Charge-Doors, TX-Charge-Greenhouse,
+#                 TX-Charge-Tooling, TX-Charge-Furnaces, TX-Charge-Trading
+# ==============================================================================
+
+# Prefab Hashes (Verify via F1 Stationpedia if using Large Station Batteries)
+define BAT_HASH -400115994        # StructureBattery (Station Battery)
+define TX_HASH 757761522          # StructureTransformer (Large Transformer)
+
+# Battery Group Name Hashes
+define B_ATMOS HASH("Bat-Atmos")
+define B_DOORS HASH("Bat-Doors")
+define B_GREEN HASH("Bat-Greenhouse")
+define B_TOOL  HASH("Bat-Tooling")
+define B_FURN  HASH("Bat-Furnaces")
+define B_TRADE HASH("Bat-Trading")
+
+# Charging Transformer Name Hashes
+define T_ATMOS HASH("TX-Charge-Atmos")
+define T_DOORS HASH("TX-Charge-Doors")
+define T_GREEN HASH("TX-Charge-Greenhouse")
+define T_TOOL  HASH("TX-Charge-Tooling")
+define T_FURN  HASH("TX-Charge-Furnaces")
+define T_TRADE HASH("TX-Charge-Trading")
+
+# Charge Ratio Thresholds (Hysteresis)
+define HIGH_THRESH    0.95        # 95% charge unlocks next priority tier
+define LOW_THRESH     0.92        # 92% charge locks downstream tiers back out
+
+# Transformer Wattage Limits
+define MAX_WATTS_HIGH 49950       # Safe max for 50kW Large TX on Heavy Cable
+define MAX_WATTS_LOW  25000       # Throttled cap for Tiers 4-6 (75kW combined)
+
+# Register Aliases
+alias rAtmos      r0
+alias rDoors      r1
+alias rGreen      r2
+alias okAtmos     r3
+alias okDoors     r4
+alias okGreen     r5
+alias unlockDoors r6
+alias unlockGreen r7
+alias unlockRest  r8
+alias tmp         r9
+
+# Initialize transformer wattage caps and keep Tier 1 (Atmospherics) enabled
+sbn TX_HASH T_ATMOS Setting MAX_WATTS_HIGH
+sbn TX_HASH T_DOORS Setting MAX_WATTS_HIGH
+sbn TX_HASH T_GREEN Setting MAX_WATTS_HIGH
+sbn TX_HASH T_TOOL  Setting MAX_WATTS_LOW
+sbn TX_HASH T_FURN  Setting MAX_WATTS_LOW
+sbn TX_HASH T_TRADE Setting MAX_WATTS_LOW
+sbn TX_HASH T_ATMOS On 1
+
+move okAtmos 0
+move okDoors 0
+move okGreen 0
+
+main:
+yield
+
+# Read average charge ratio (0.0 to 1.0, mode 0 = Average) for Tiers 1-3
+lbn rAtmos BAT_HASH B_ATMOS Ratio 0
+lbn rDoors BAT_HASH B_DOORS Ratio 0
+lbn rGreen BAT_HASH B_GREEN Ratio 0
+
+# Hysteresis latch for Tier 1 (Bat-Atmos)
+sgt tmp rAtmos HIGH_THRESH
+select okAtmos tmp 1 okAtmos
+slt tmp rAtmos LOW_THRESH
+select okAtmos tmp 0 okAtmos
+
+# Hysteresis latch for Tier 2 (Bat-Doors)
+sgt tmp rDoors HIGH_THRESH
+select okDoors tmp 1 okDoors
+slt tmp rDoors LOW_THRESH
+select okDoors tmp 0 okDoors
+
+# Hysteresis latch for Tier 3 (Bat-Greenhouse)
+sgt tmp rGreen HIGH_THRESH
+select okGreen tmp 1 okGreen
+slt tmp rGreen LOW_THRESH
+select okGreen tmp 0 okGreen
+
+# Cascading unlock logic:
+# - Doors unlocks when Atmos > 95%
+# - Greenhouse unlocks when Atmos AND Doors > 95%
+# - Tooling, Furnaces, and Trading unlock together when Tiers 1-3 > 95%
+move unlockDoors okAtmos
+and unlockGreen okAtmos okDoors
+and unlockRest unlockGreen okGreen
+
+# Apply gate states to all 6 charging transformers
+sbn TX_HASH T_ATMOS On 1
+sbn TX_HASH T_DOORS On unlockDoors
+sbn TX_HASH T_GREEN On unlockGreen
+sbn TX_HASH T_TOOL  On unlockRest
+sbn TX_HASH T_FURN  On unlockRest
+sbn TX_HASH T_TRADE On unlockRest
+
+j main
