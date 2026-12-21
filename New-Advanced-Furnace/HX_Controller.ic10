@@ -1,5 +1,5 @@
-# Managed Counterflow Heat Exchanger Controller
-# Matches HeatExhangerSubDiagram.md
+# Managed Counterflow Heat Exchanger Controller (With MIX_BUS Pressure Gate)
+# Matches HeatExhangerSubDiagram.md & New-Advanced-Furnace.md
 #
 # Device Pins:
 # d0: PA_EXH_IN    (Pipe Analyzer - Hot Exhaust Inlet)
@@ -16,17 +16,20 @@ alias vN2Raw     d3
 alias vReheat    d4
 alias vBus       d5
 
-# Device Prefab & Name Hashes for Batch Control (sb / lb)
-define HASH_PUMP   HASH("StructureVolumePump")
-define NAME_N2_OUT HASH("PUMP_N2_OUT")
-define NAME_EX_OUT HASH("PUMP_EXH_OUT")
-define HASH_TANK   HASH("StructureTankInsulated")
-define NAME_N2_HOT HASH("N2_HOT")
+# Batch-Targeted Devices (Use Labeller for exact names)
+define HASH_PUMP     HASH("StructureVolumePump")
+define NAME_N2_OUT   HASH("PUMP_N2_OUT")
+define NAME_EX_OUT   HASH("PUMP_EXH_OUT")
+define HASH_TANK     HASH("StructureTankInsulated")
+define NAME_N2_HOT   HASH("N2_HOT")
+define HASH_PA       HASH("StructurePipeAnalysizer")
+define NAME_PA_BUS   HASH("PA_MIX_BUS")
 
 # Operating Thresholds
 define TARGET_N2_K     2160.0   # Target N2_HOT temperature (K)
 define MAX_N2_KPA      44000.0  # Max safe N2_HOT pressure (< 45 MPa)
 define MAX_BUS_TEMP_K  350.0    # Safety cutoff temperature before MIX_BUS
+define MAX_BUS_KPA     1000.0   # Hold exhaust until MIX_BUS < 1,000 kPa
 define MIN_EXH_KPA     5.0      # Minimum exhaust pressure to run HX
 define MIN_DELTA_T     25.0     # Minimum temperature gradient (T_exh > T_n2 + 25 K)
 
@@ -36,46 +39,45 @@ alias rN2Temp    r2
 alias rN2Press   r3
 alias rOutTemp   r4
 alias rOutPress  r5
-alias rRunHX     r6
+alias rBusPress  r6
 alias rTmp       r7
 
 main:
     yield
 
-    # 1. Read Exhaust Inlet, Cooled Exhaust Outlet, and N2_HOT Tank State
+    # 1. Read Exhaust Inlet, Cooled Exhaust Outlet, N2_HOT, and PA_MIX_BUS
     l rExhTemp  paExhIn  Temperature
     l rExhPress paExhIn  Pressure
     l rOutTemp  paExhOut Temperature
     l rOutPress paExhOut Pressure
 
-    # Batch-read N2_HOT insulated tank temperature & pressure
-    lb rN2Temp  HASH_TANK NAME_N2_HOT Temperature Average
-    lb rN2Press HASH_TANK NAME_N2_HOT Pressure    Average
+    lb rN2Temp   HASH_TANK NAME_N2_HOT Temperature Average
+    lb rN2Press  HASH_TANK NAME_N2_HOT Pressure    Average
+    lb rBusPress HASH_PA   NAME_PA_BUS Pressure    Average
 
-    # 2. Safety Cutoff: VALVE_BUS opens ONLY if cooled exhaust <= 350 K and pressure > 1 kPa
-    sle rTmp rOutTemp MAX_BUS_TEMP_K
+    # 2. Exhaust Transfer Gate:
+    # Open VALVE_BUS & PUMP_EXH_OUT ONLY if:
+    #   PA_EXH_OUT <= 350 K AND PA_EXH_OUT > 1 kPa AND PA_MIX_BUS < 1,000 kPa
+    sle rTmp rOutTemp  MAX_BUS_TEMP_K
     sgt r7   rOutPress 1.0
     and rTmp rTmp r7
-    s vBus On rTmp
+    slt r7   rBusPress MAX_BUS_KPA
+    and rTmp rTmp r7
 
-    # Run PUMP_EXH_OUT whenever exhaust outlet has gas and is safe to pass to MIX_BUS
+    s vBus On rTmp
     sbn HASH_PUMP NAME_EX_OUT On rTmp
 
     # 3. Determine if usable heat is available from EXH_HOT
-    # Must have exhaust pressure >= 5 kPa AND exhaust hotter than N2_HOT + 25 K
-    sgt rRunHX rExhPress MIN_EXH_KPA
-    sub rTmp   rExhTemp rN2Temp
-    sgt r7     rTmp MIN_DELTA_T
-    and rRunHX rRunHX r7
+    sgt r7   rExhPress MIN_EXH_KPA
+    sub rTmp rExhTemp  rN2Temp
+    sgt r6   rTmp      MIN_DELTA_T
+    and r6   r6 r7
 
-    # Abort N2 heating if N2_HOT is already near 45 MPa limit
-    slt r7     rN2Press MAX_N2_KPA
-    and rRunHX rRunHX r7
-
-    beqz rRunHX idle_n2
+    slt r7   rN2Press  MAX_N2_KPA
+    and r6   r6 r7
+    beqz r6 idle_n2
 
     # 4. Select N2 Feed Mode (Reheat Loop vs. Fresh N2_RAW)
-    # If N2_HOT < 2,160 K and has gas (> 500 kPa), recirculate through VALVE_REHEAT
     slt rTmp rN2Temp  TARGET_N2_K
     sgt r7   rN2Press 500.0
     and rTmp rTmp r7

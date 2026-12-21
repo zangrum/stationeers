@@ -120,16 +120,20 @@ flowchart LR
 
 ## Subsystem 2: Main Gas Filtration Spine (7x Filtration Units)
 
-Covers the Ice Crusher, `HEATER_BUS` anti-freeze heating (`≥ 280 K`), `PA_MIX_BUS`, `MIX_BUS` (`500 kPa` via `BPR_BUS`), and sequential separation across all 7 Filtration Units.
+Covers the Ice Crusher, `HEATER_BUS` anti-freeze heating (`≥ 280 K`), `PA_MIX_BUS`, `MIX_BUS` (`500 kPa` via `BPR_BUS`), and sequential separation across all 7 Filtration Units. Includes the MIX_BUS_BUF (Small Insulated Buffer Tank) to absorb Ice Crusher molar spikes, HEATER_BUS (293–295 K) mounted directly on MIX_BUS, COND_BUS (Condensation Valve → Liquid Drain) at the lowest pipe segment, and BPR_BUS (1,500 kPa → Exterior Passive Vent) as an emergency over-pressure relief valve.
 
 ```mermaid
 flowchart TD
-    ICE["<b>Ice Crusher</b><br/>(Oxite, Volatiles [CH4+H2], N2 Ice)"]
-    HEATER_BUS["<b>HEATER_BUS</b><br/>(Pipe Heater ≥ 280 K)"]
-    PA_MIX_BUS["<b>PA_MIX_BUS</b><br/>(Pipe Analyzer)"]
+    ICE["<b>Ice Crusher</b><br/>(Throttled if MIX_BUS > 1,000 kPa or < 285 K)"]
     IN_HX(["From Sub-System 4:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
-    MIX_BUS["<b>MIX_BUS</b><br/>([Brown] Insulated Pipe)"]
-    BPR_BUS["<b>BPR_BUS</b><br/>(Back-Pressure Reg @ 500 kPa)"]
+
+    MIX_BUS["<b>MIX_BUS</b><br/>([Brown] Parallel Insulated Header)"]
+    MIX_BUS_BUF[("<b>MIX_BUS_BUF</b><br/>(Small Insulated Buffer Tank)")]
+    HEATER_BUS["<b>HEATER_BUS</b><br/>(Pipe Heater 293-295 K)"]
+    PA_MIX_BUS["<b>PA_MIX_BUS</b><br/>(Pipe Analyzer)"]
+    COND_BUS["<b>COND_BUS</b><br/>(Condensation Valve -> Liquid Drain)"]
+    BPR_BUS["<b>BPR_BUS</b><br/>(Emergency Relief @ 1,500 kPa -> Vent)"]
+    WASTE_BUS["<b>WASTE_BUS</b><br/>([Yellow] Plain Unfiltered Return Loop)"]
 
     F_N2["<b>Filtration 1: N2</b>"]
     F_O2["<b>Filtration 2: O2</b>"]
@@ -147,24 +151,35 @@ flowchart TD
     OUT_CO2(["To Sub-System 3: CO2 [Grey]"])
     OUT_POL(["To Sub-System 3: Pol [Yellow]"])
 
-    %% Links 0-4: Bus Conditioning
-    ICE -- "[Brown]" --> HEATER_BUS
-    HEATER_BUS -- "[Brown]" --> PA_MIX_BUS
-    PA_MIX_BUS -- "[Brown]" --> MIX_BUS
+    %% Links 0-6: Bus Conditioning, Buffer & Failsafes
+    ICE -- "[Brown]" --> MIX_BUS
     IN_HX -- "[Brown]" --> MIX_BUS
+    MIX_BUS -- "[Brown]" --> MIX_BUS_BUF
+    MIX_BUS -- "[Brown]" --> HEATER_BUS
+    MIX_BUS -- "[Brown]" --> PA_MIX_BUS
+    MIX_BUS -- "[Brown]" --> COND_BUS
     MIX_BUS -- "[Brown]" --> BPR_BUS
 
-    %% Links 5-12: Unfiltered Spine & Waste Loop
-    BPR_BUS -- "[Brown]" --> F_N2
-    F_N2 -- "Pass [Brown]" --> F_O2
-    F_O2 -- "Pass [Brown]" --> F_H2
-    F_H2 -- "Pass [Brown]" --> F_CH4
-    F_CH4 -- "Pass [Brown]" --> F_N2O
-    F_N2O -- "Pass [Brown]" --> F_CO2
-    F_CO2 -- "Pass [Brown]" --> F_POL
-    F_POL -- "Residual Waste [Yellow]" --> MIX_BUS
+    %% Links 7-13: Parallel MIX_BUS Feeds -> All 7 Intakes
+    MIX_BUS -- "[Brown]" --> F_N2
+    MIX_BUS -- "[Brown]" --> F_O2
+    MIX_BUS -- "[Brown]" --> F_H2
+    MIX_BUS -- "[Brown]" --> F_CH4
+    MIX_BUS -- "[Brown]" --> F_N2O
+    MIX_BUS -- "[Brown]" --> F_CO2
+    MIX_BUS -- "[Brown]" --> F_POL
 
-    %% Links 13-19: Filtered Outputs to Storage
+    %% Links 14-21: All 7 Unfiltered Exhausts -> Plain WASTE_BUS -> MIX_BUS
+    F_N2 -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_O2 -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_H2 -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_CH4 -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_N2O -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_CO2 -- "Unfiltered [Yellow]" --> WASTE_BUS
+    F_POL -- "Unfiltered [Yellow]" --> WASTE_BUS
+    WASTE_BUS -- "Direct Loop [Yellow]" --> MIX_BUS
+
+    %% Links 22-28: Filtered Outputs -> Storage Volume Pumps
     F_N2 -- "[Black]" --> OUT_N2
     F_O2 -- "[White]" --> OUT_O2
     F_H2 -- "[Red/Silver]" --> OUT_H2
@@ -176,6 +191,8 @@ flowchart TD
     %% Boundary & Pipe Node Styling
     style IN_HX fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
     style MIX_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
+    style MIX_BUS_BUF fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
+    style WASTE_BUS fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style OUT_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
     style OUT_O2 fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
     style OUT_H2 fill:#382628,stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4,color:#fff
@@ -184,15 +201,16 @@ flowchart TD
     style OUT_CO2 fill:#2c3034,stroke:#95a5a6,stroke-width:3px,color:#fff
     style OUT_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    %% Pipe Link Colors
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#a0522d,stroke-width:3px
-    linkStyle 12,19 stroke:#f1c40f,stroke-width:3px
-    linkStyle 13 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 14 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 15 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 16 stroke:#e74c3c,stroke-width:3px
-    linkStyle 17 stroke:#2ecc71,stroke-width:3px
-    linkStyle 18 stroke:#95a5a6,stroke-width:3px
+    %% Pipe Link Colors (1-to-1 Indexed 0 to 28)
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13 stroke:#a0522d,stroke-width:3px
+    linkStyle 14,15,16,17,18,19,20,21,28 stroke:#f1c40f,stroke-width:3px
+    linkStyle 22 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 23 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 24 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 25 stroke:#e74c3c,stroke-width:3px
+    linkStyle 26 stroke:#2ecc71,stroke-width:3px
+    linkStyle 27 stroke:#95a5a6,stroke-width:3px
+
 ```
 
 ---
