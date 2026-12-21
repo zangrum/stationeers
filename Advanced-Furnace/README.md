@@ -7,7 +7,7 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, and non-bloc
 * **Post-Gases Update 7-Gas Filtration (`~0 kPa` Output Differential):** Separates **Nitrogen (`N2`)**, **Oxygen (`O2`)**, **Hydrogen (`H2`)**, **Methane (`CH4`)**, **Nitrous Oxide (`N2O`)**, **Carbon Dioxide (`CO2`)**, and **Pollutants (`X`)** using a parallel `MIX_BUS` intake header, plain `WASTE_BUS` circulation, and dedicated output **Volume Pumps (`VP_*`)** on every filtered line.
 * **Non-Blocking Overfill & Anti-Liquefaction Protection:** Uses tank-side **Back-Pressure Regulators (`BPR_*` → Exterior Passive Vents)** (`40 MPa` for `N2`/`O2`/`H2`/`CH4`, `5.0 MPa` for `CO2`, `1.5 MPa` for `N2O`/`X`), inline **Pipe Heaters**, **Condensation Valves**, and a **`1,000 kPa` `MIX_BUS` throttle** so full low-pressure tanks never choke the filtration spine or condense in pipes.
 * **Dual-Tank Nitrogen Thermal Battery (`≥ 2,160 K` Hot / `15–20 °C` Cold):** Recovers furnace exhaust heat via a managed **Counterflow Heat Exchanger** into `N2_HOT` and chills `N2_COLD` via a **Medium Air Conditioner**, enabling flameless precision trimming for tight alloy bands (Invar, Inconel, Hastelloy, Waspaloy, Astroloy).
-* **Transformer-Isolated Data Networks (`XFMR_1`–`XFMR_4`):** Separates all four IC10 automation blocks behind dedicated **Small Transformers** with duplicate Pipe Analyzers (`PA_MIX_BUS` + `PA_MIX_BUS_HX`) and color-coded wiring.
+* **Transformer-Isolated Data Networks (`XFMR_1`–`XFMR_4`):** Separates all four IC10 automation blocks behind dedicated **Small Transformers** using a strict **1-color-per-isolation-domain** wiring standard and duplicate Pipe Analyzers (`PA_MIX_BUS` + `PA_MIX_BUS_HX`).
 
 ---
 
@@ -15,11 +15,11 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, and non-bloc
 
 ### 1. Pre-Build Planning & Fabrication
 * **[PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md)** — Complete raw ore mining stacks, ingot smelting list, `3×` insulated pipe (`432`) and heavy cable (`360`) distance breakdowns, and printer-by-printer crafting queues.
-* **[BillOfMaterials.md](./BillOfMaterials.md)** — Consolidated Master Fabrication Totals and itemized in-game `Kit (...)` counts across the main system and Counterflow Heat Exchanger sub-assembly.
+* **[BillOfMaterials.md](./BillOfMaterials.md)** — Consolidated checkable Master Fabrication Totals and itemized in-game `Kit (...)` counts across the main system and Counterflow Heat Exchanger sub-assembly.
 
 ### 2. Piping & Wiring Architecture
 * **[New-Advanced-Furnace.md](./New-Advanced-Furnace.md)** — Master System Overview Diagram, 5 color-coded Subsystem Diagrams (Vacuum Room, Filtration Spine, Pure Gas Storage, Thermal Conditioning, and `AF_IN` Injection Manifold), and pipe color reference.
-* **[New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_4`), gas-matched wire color coding, duplicate Pipe Analyzer layout, and master Labeller checklist.
+* **[New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_4`), domain-based wire color standard, duplicate Pipe Analyzer layout, and master Labeller checklist.
 * **[HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)** — Counterflow Heat Exchanger sub-assembly diagram, reheat loop (`< 2,160 K`), `≤ 350 K` exhaust safety cutoff, and `HX_Controller.ic10`.
 
 ### 3. IC10 Automation Scripts & Pinouts
@@ -30,10 +30,10 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, and non-bloc
 
 ---
 
-## Pipe & Wire Color Legend
-Both insulated pipes and heavy cables are spray-painted to match the **Stationeers Pipe Color Coding Standard** so every line can be traced visually at a glance:
+## Pipe Color Legend (Gas Identification)
+All insulated pipes are spray-painted to match the **Stationeers Pipe Color Coding Standard** so every gas line can be traced visually at a glance:
 
-| Paint Color / Pattern | Assigned Gas / Line Type | System Locations |
+| Pipe Paint Color / Pattern | Assigned Gas / Line Type | System Locations |
 | :--- | :--- | :--- |
 | **Purple** | **High-Temperature Exhaust** | `AF` → `F_PUMP` → `EXH_HOT` → `HX` Hot Inlet (`Top 1`). |
 | **Brown** | **Unfiltered Mixed Gas (`MIX_BUS`)** | `ICE` & cooled `HX` outlet (`≤ 350 K`) → `MIX_BUS` → 7x Filtration Intakes. |
@@ -50,22 +50,36 @@ Both insulated pipes and heavy cables are spray-painted to match the **Stationee
 
 ---
 
+## Wire Color Legend (Electrical & Data Isolation Domains)
+Unlike pipes, wire colors in this build **strictly denote transformer isolation boundaries and signal type** (see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)). Two different solid domain colors must **never** touch:
+
+| Wire Paint Color | Circuit Type | Isolation Domain / Purpose |
+| :--- | :--- | :--- |
+| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_4` (and optional heavy `Power` ports on `Advanced Furnace` / `Ice Crusher`). |
+| **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Volume Pumps. |
+| **Blue** *(Solid)* | **Combined Power + Data** | **`XFMR_2` Domain:** Powers & connects `IC_COOL`, `COOLER`, `HEATER_BUS`, `HTR_N2O`, `HTR_CO2`, and `PA_*` analyzers. |
+| **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `VALVE_*`, and HX `PA_*` analyzers. |
+| **Green** *(Solid)* | **Combined Power + Data** | **`XFMR_4` Domain:** Powers & connects `IC_REC`, `IC_GRD`, `F_PUMP`, 6x manifold `VALVE_*`, `PA_AF_IN`, `DIAL_RECIPE`, and 4x LEDs. |
+| **White** *(Dashed)* | **Data-Only Port** | Dedicated logic-only connections for 2-port machines (`Advanced Furnace` and `Ice Crusher`) that have separate `Power` and `Data` ports. |
+
+---
+
 ## Quick Labeller Reference (Case-Sensitive)
 Every component **<u>underlined</u>** in the diagrams **must** be named with a **Labeller** using these exact strings before powering on the IC housings:
 
-| Transformer Block | Exact Labeller Name | Device Type | Target Script |
+| Isolated Domain | Exact Labeller Name | Device Type | Target Script |
 | :--- | :--- | :--- | :--- |
-| **Block 2 (`XFMR_2`)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 2 (`XFMR_2`)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3`)** | `N2_HOT` | Insulated Tank | `HX_Controller.ic10` (`lb`) |
-| **Block 3 (`XFMR_3`)** | `PUMP_N2_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3`)** | `PUMP_EXH_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3`)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4`)** | `F_PUMP` | Volume Pump | `AF_Recipe_Controller.ic10` (`sbn`) |
-| **Block 4 (`XFMR_4`)** | `LED_RECIPE` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
-| **Block 4 (`XFMR_4`)** | `LED_STATUS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
-| **Block 4 (`XFMR_4`)** | `LED_TEMP` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
-| **Block 4 (`XFMR_4`)** | `LED_PRESS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `N2_HOT` | Insulated Tank *(Passive — no wire)* | `HX_Controller.ic10` (`lb`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | Volume Pump | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `LED_RECIPE` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `LED_STATUS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `LED_PRESS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 
 ---
 

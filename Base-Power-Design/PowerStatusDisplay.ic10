@@ -1,12 +1,12 @@
 # ==============================================================================
 # File: PowerStatusDisplay.ic10
 # Housing Label: IC-DisplayDriver
-# Purpose: Drives 6 Medium LED Displays in Percentage Mode (0-100%) with
+# Purpose: Drives 7 Medium LED Displays in Percentage Mode (0-100%) with
 #          dynamic color coding for charge status, active charging, low
 #          reserves, and emergency cross-feed activity.
 #
 # Network Setup (No screw pins d0-d5 required):
-#   - Connect IC10 Housing and all 6 LED Displays to the isolated Orange
+#   - Connect IC10 Housing and all 7 LED Displays to the isolated Orange
 #     Regular Cable data bus.
 #
 # Color Legend (Stationeers Console Color IDs):
@@ -18,9 +18,9 @@
 #
 # Required Labeller Names (Case-Sensitive):
 #   LEDs:         LED-Atmos, LED-Doors, LED-Greenhouse,
-#                 LED-Tooling, LED-Furnaces, LED-Trading
+#                 LED-Tooling, LED-Lights, LED-Furnaces, LED-Trading
 #   Batteries:    Bat-Atmos, Bat-Doors, Bat-Greenhouse,
-#                 Bat-Tooling, Bat-Furnaces, Bat-Trading
+#                 Bat-Tooling, Bat-Lights, Bat-Furnaces, Bat-Trading
 #   Transformers: TX-Charge-*, TX-XFeed-Tooling, TX-XFeed-Furnaces, TX-XFeed-Trading
 # ==============================================================================
 
@@ -31,30 +31,33 @@ define TX_SM_HASH -1694473495     # StructureTransformerSmall (Small Transformer
 define LED_HASH   -815193061      # StructureConsoleLED5 (Medium LED Display)
 
 # LED Display Name Hashes
-define L_ATMOS HASH("LED-Atmos")
-define L_DOORS HASH("LED-Doors")
-define L_GREEN HASH("LED-Greenhouse")
-define L_TOOL  HASH("LED-Tooling")
-define L_FURN  HASH("LED-Furnaces")
-define L_TRADE HASH("LED-Trading")
+define L_ATMOS  HASH("LED-Atmos")
+define L_DOORS  HASH("LED-Doors")
+define L_GREEN  HASH("LED-Greenhouse")
+define L_TOOL   HASH("LED-Tooling")
+define L_LIGHTS HASH("LED-Lights")
+define L_FURN   HASH("LED-Furnaces")
+define L_TRADE  HASH("LED-Trading")
 
 # Battery Group Name Hashes
-define B_ATMOS HASH("Bat-Atmos")
-define B_DOORS HASH("Bat-Doors")
-define B_GREEN HASH("Bat-Greenhouse")
-define B_TOOL  HASH("Bat-Tooling")
-define B_FURN  HASH("Bat-Furnaces")
-define B_TRADE HASH("Bat-Trading")
+define B_ATMOS  HASH("Bat-Atmos")
+define B_DOORS  HASH("Bat-Doors")
+define B_GREEN  HASH("Bat-Greenhouse")
+define B_TOOL   HASH("Bat-Tooling")
+define B_LIGHTS HASH("Bat-Lights")
+define B_FURN   HASH("Bat-Furnaces")
+define B_TRADE  HASH("Bat-Trading")
 
 # Charging Transformer Name Hashes
-define T_ATMOS HASH("TX-Charge-Atmos")
-define T_DOORS HASH("TX-Charge-Doors")
-define T_GREEN HASH("TX-Charge-Greenhouse")
-define T_TOOL  HASH("TX-Charge-Tooling")
-define T_FURN  HASH("TX-Charge-Furnaces")
-define T_TRADE HASH("TX-Charge-Trading")
+define T_ATMOS  HASH("TX-Charge-Atmos")
+define T_DOORS  HASH("TX-Charge-Doors")
+define T_GREEN  HASH("TX-Charge-Greenhouse")
+define T_TOOL   HASH("TX-Charge-Tooling")
+define T_LIGHTS HASH("TX-Charge-Lights")
+define T_FURN   HASH("TX-Charge-Furnaces")
+define T_TRADE  HASH("TX-Charge-Trading")
 
-# Cross-Feed Transformer Name Hashes
+# Cross-Feed Transformer Name Hashes (Bat-Lights excluded)
 define XF_TOOL  HASH("TX-XFeed-Tooling")
 define XF_FURN  HASH("TX-XFeed-Furnaces")
 define XF_TRADE HASH("TX-XFeed-Trading")
@@ -77,20 +80,22 @@ alias xfeedOn r2
 alias color   r3
 alias tmp     r4
 
-# Initialize all 6 LED Displays: Turn On and set Mode = 1 (Percentage)
-sbn LED_HASH L_ATMOS On 1
-sbn LED_HASH L_DOORS On 1
-sbn LED_HASH L_GREEN On 1
-sbn LED_HASH L_TOOL  On 1
-sbn LED_HASH L_FURN  On 1
-sbn LED_HASH L_TRADE On 1
+# Initialize all 7 LED Displays: Turn On and set Mode = 1 (Percentage)
+sbn LED_HASH L_ATMOS  On 1
+sbn LED_HASH L_DOORS  On 1
+sbn LED_HASH L_GREEN  On 1
+sbn LED_HASH L_TOOL   On 1
+sbn LED_HASH L_LIGHTS On 1
+sbn LED_HASH L_FURN   On 1
+sbn LED_HASH L_TRADE  On 1
 
-sbn LED_HASH L_ATMOS Mode 1
-sbn LED_HASH L_DOORS Mode 1
-sbn LED_HASH L_GREEN Mode 1
-sbn LED_HASH L_TOOL  Mode 1
-sbn LED_HASH L_FURN  Mode 1
-sbn LED_HASH L_TRADE Mode 1
+sbn LED_HASH L_ATMOS  Mode 1
+sbn LED_HASH L_DOORS  Mode 1
+sbn LED_HASH L_GREEN  Mode 1
+sbn LED_HASH L_TOOL   Mode 1
+sbn LED_HASH L_LIGHTS Mode 1
+sbn LED_HASH L_FURN   Mode 1
+sbn LED_HASH L_TRADE  Mode 1
 
 main:
 yield
@@ -130,7 +135,15 @@ jal calcColor
 sbn LED_HASH L_TOOL Setting ratio
 sbn LED_HASH L_TOOL Color color
 
-# --- 5. Bank 5: Furnaces ---
+# --- 5. Bank 5: Lights (Excluded from Cross-Feed) ---
+lbn ratio BAT_HASH B_LIGHTS Ratio 0
+lbn gateOn TX_HASH T_LIGHTS On 0
+move xfeedOn 0
+jal calcColor
+sbn LED_HASH L_LIGHTS Setting ratio
+sbn LED_HASH L_LIGHTS Color color
+
+# --- 6. Bank 6: Furnaces ---
 lbn ratio BAT_HASH B_FURN Ratio 0
 lbn gateOn TX_HASH T_FURN On 0
 lbn xfeedOn TX_SM_HASH XF_FURN On 0
@@ -138,7 +151,7 @@ jal calcColor
 sbn LED_HASH L_FURN Setting ratio
 sbn LED_HASH L_FURN Color color
 
-# --- 6. Bank 6: Trading ---
+# --- 7. Bank 7: Trading ---
 lbn ratio BAT_HASH B_TRADE Ratio 0
 lbn gateOn TX_HASH T_TRADE On 0
 lbn xfeedOn TX_SM_HASH XF_TRADE On 0
