@@ -1,14 +1,14 @@
 # EmergencyCrossFeed.ic10 (IC-CrossFeed)
+# Supports both Station Battery & Large Station Battery (capacity-weighted)
 # Back-feeds Bat-Atmos (< 20% ON, >= 40% OFF) from secondary banks (> 30%)
-# Bat-Lights is excluded from cross-feed donation
 
-define BAT -400115994
-define TXS -1694473495
+define BAT_S HASH("StructureBattery")
+define BAT_L HASH("StructureBatteryLarge")
+define MEM HASH("StructureLogicMemory")
 define EMERG_ON 0.20
 define EMERG_OFF 0.40
 define DONOR_MIN 0.30
 define DONOR_CUT 0.25
-define XFEED_W 4950
 
 alias rAtmos r0
 alias rTool r1
@@ -22,14 +22,15 @@ alias onTool r8
 alias onFurn r9
 alias onTrade r10
 alias tmp r11
+alias nameH r12
+alias ratio r13
+alias cSum r14
+alias mSum r15
 
-# Initialize Small TX caps and ensure bridges start OFF
-sbn TXS HASH("TX-XFeed-Tooling") Setting XFEED_W
-sbn TXS HASH("TX-XFeed-Furnaces") Setting XFEED_W
-sbn TXS HASH("TX-XFeed-Trading") Setting XFEED_W
-sbn TXS HASH("TX-XFeed-Tooling") On 0
-sbn TXS HASH("TX-XFeed-Furnaces") On 0
-sbn TXS HASH("TX-XFeed-Trading") On 0
+# Ensure all cross-feed memory flags start OFF (0)
+sbn MEM HASH("Mem-XFeed-Tooling") Setting 0
+sbn MEM HASH("Mem-XFeed-Furnaces") Setting 0
+sbn MEM HASH("Mem-XFeed-Trading") Setting 0
 
 move emerg 0
 move okTool 0
@@ -39,11 +40,22 @@ move okTrade 0
 main:
 yield
 
-# Read average charge ratios
-lbn rAtmos BAT HASH("Bat-Atmos") Ratio 0
-lbn rTool BAT HASH("Bat-Tooling") Ratio 0
-lbn rFurn BAT HASH("Bat-Furnaces") Ratio 0
-lbn rTrade BAT HASH("Bat-Trading") Ratio 0
+# Read capacity-weighted charge ratios
+move nameH HASH("Bat-Atmos")
+jal getRatio
+move rAtmos ratio
+
+move nameH HASH("Bat-Tooling")
+jal getRatio
+move rTool ratio
+
+move nameH HASH("Bat-Furnaces")
+jal getRatio
+move rFurn ratio
+
+move nameH HASH("Bat-Trading")
+jal getRatio
+move rTrade ratio
 
 # Emergency trigger latch (< 20% ON / >= 40% OFF)
 slt tmp rAtmos EMERG_ON
@@ -67,13 +79,25 @@ select okTrade tmp 1 okTrade
 slt tmp rTrade DONOR_CUT
 select okTrade tmp 0 okTrade
 
-# Apply cross-feed bridge states
+# Write cross-feed states to Logic Memories
 and onTool emerg okTool
 and onFurn emerg okFurn
 and onTrade emerg okTrade
 
-sbn TXS HASH("TX-XFeed-Tooling") On onTool
-sbn TXS HASH("TX-XFeed-Furnaces") On onFurn
-sbn TXS HASH("TX-XFeed-Trading") On onTrade
+sbn MEM HASH("Mem-XFeed-Tooling") Setting onTool
+sbn MEM HASH("Mem-XFeed-Furnaces") Setting onFurn
+sbn MEM HASH("Mem-XFeed-Trading") Setting onTrade
 
 j main
+
+# Subroutine: True capacity-weighted ratio across small & large batteries
+getRatio:
+lbn cSum BAT_S nameH Charge 1
+lbn tmp BAT_L nameH Charge 1
+add cSum cSum tmp
+lbn mSum BAT_S nameH Maximum 1
+lbn tmp BAT_L nameH Maximum 1
+add mSum mSum tmp
+max mSum mSum 1
+div ratio cSum mSum
+j ra

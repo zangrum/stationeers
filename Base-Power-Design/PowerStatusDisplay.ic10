@@ -1,8 +1,9 @@
 # PowerStatusDisplay.ic10 (IC-DisplayDriver)
+# Supports both Station Battery & Large Station Battery (capacity-weighted)
 # Drives 7 Medium LED Displays (% Mode + Status Colors)
-# Colors: 2=Green, 0=Blue, 5=Yellow, 3=Orange, 4=Red
 
-define BAT HASH("StructureBattery")
+define BAT_S HASH("StructureBattery")
+define BAT_L HASH("StructureBatteryLarge")
 define TX HASH("StructureTransformer")
 define MEM HASH("StructureLogicMemory")
 define LED HASH("StructureConsoleLED1x2")
@@ -12,6 +13,9 @@ alias gate r1
 alias xfeed r2
 alias col r3
 alias tmp r4
+alias nameH r5
+alias cSum r6
+alias mSum r7
 
 sb LED On 1
 sb LED Mode 1
@@ -20,7 +24,8 @@ main:
 yield
 
 # Bank 1: Atmospherics
-lbn ratio BAT HASH("Bat-Atmos") Ratio 0
+move nameH HASH("Bat-Atmos")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Atmos") On 0
 move xfeed 0
 jal setCol
@@ -30,7 +35,8 @@ sbn LED HASH("LED-Atmos") Setting ratio
 sbn LED HASH("LED-Atmos") Color col
 
 # Bank 2: Doors
-lbn ratio BAT HASH("Bat-Doors") Ratio 0
+move nameH HASH("Bat-Doors")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Doors") On 0
 move xfeed 0
 jal setCol
@@ -38,7 +44,8 @@ sbn LED HASH("LED-Doors") Setting ratio
 sbn LED HASH("LED-Doors") Color col
 
 # Bank 3: Greenhouse
-lbn ratio BAT HASH("Bat-Greenhouse") Ratio 0
+move nameH HASH("Bat-Greenhouse")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Greenhouse") On 0
 move xfeed 0
 jal setCol
@@ -46,7 +53,8 @@ sbn LED HASH("LED-Greenhouse") Setting ratio
 sbn LED HASH("LED-Greenhouse") Color col
 
 # Bank 4: Tooling
-lbn ratio BAT HASH("Bat-Tooling") Ratio 0
+move nameH HASH("Bat-Tooling")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Tooling") On 0
 lbn xfeed MEM HASH("Mem-XFeed-Tooling") Setting 0
 jal setCol
@@ -54,7 +62,8 @@ sbn LED HASH("LED-Tooling") Setting ratio
 sbn LED HASH("LED-Tooling") Color col
 
 # Bank 5: Lights
-lbn ratio BAT HASH("Bat-Lights") Ratio 0
+move nameH HASH("Bat-Lights")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Lights") On 0
 move xfeed 0
 jal setCol
@@ -62,7 +71,8 @@ sbn LED HASH("LED-Lights") Setting ratio
 sbn LED HASH("LED-Lights") Color col
 
 # Bank 6: Furnaces
-lbn ratio BAT HASH("Bat-Furnaces") Ratio 0
+move nameH HASH("Bat-Furnaces")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Furnaces") On 0
 lbn xfeed MEM HASH("Mem-XFeed-Furnaces") Setting 0
 jal setCol
@@ -70,7 +80,8 @@ sbn LED HASH("LED-Furnaces") Setting ratio
 sbn LED HASH("LED-Furnaces") Color col
 
 # Bank 7: Trading
-lbn ratio BAT HASH("Bat-Trading") Ratio 0
+move nameH HASH("Bat-Trading")
+jal getRatio
 lbn gate TX HASH("TX-Charge-Trading") On 0
 lbn xfeed MEM HASH("Mem-XFeed-Trading") Setting 0
 jal setCol
@@ -78,6 +89,18 @@ sbn LED HASH("LED-Trading") Setting ratio
 sbn LED HASH("LED-Trading") Color col
 
 j main
+
+# Subroutine: True capacity-weighted ratio across small & large batteries
+getRatio:
+lbn cSum BAT_S nameH Charge 1
+lbn tmp BAT_L nameH Charge 1
+add cSum cSum tmp
+lbn mSum BAT_S nameH Maximum 1
+lbn tmp BAT_L nameH Maximum 1
+add mSum mSum tmp
+max mSum mSum 1
+div ratio cSum mSum
+j ra
 
 # Color Subroutine
 setCol:
