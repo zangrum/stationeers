@@ -21,7 +21,7 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 
 ```mermaid
 flowchart TD
-    SYS_1["<b>1. Vacuum Furnace Room</b><br/>(Advanced Furnace + <u>F_PUMP</u>)"]
+    SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER Radiator Loop & <u>F_PUMP</u>)"]
     SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
     SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
     SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Cooler, <u>N2_HOT</u> & N2_COLD)"]
@@ -55,7 +55,7 @@ flowchart TD
     SYS_4 -- "Regulated Hot N2 [Black/Red]" --> SYS_5
     SYS_4 -- "Regulated Cold N2 [Black/Blue]" --> SYS_5
 
-    %% 16: Combined Injection Charge -> Vacuum Furnace Room (Orange)
+    %% 16: Combined Injection Charge -> Furnace Chamber (Orange)
     SYS_5 -- "Injected Charge [Orange]" --> SYS_1
 
     %% Subsystem Block Styling
@@ -87,36 +87,59 @@ flowchart TD
 
 ---
 
-## Subsystem 1: Vacuum-Sealed Insulated Furnace Room
+## Subsystem 1: Actively Cooled `100–105 kPa` Nitrogen Furnace Chamber (Luna)
+
+* **Why `100 kPa` Cooled Nitrogen Protects Chutes & Wires:** In a `0 kPa` vacuum, convection is zero—so chutes and wires inside the cell cannot shed radiant heat absorbed from the `1,900 K` Advanced Furnace. Pressurizing the welded 1-cell steel frame cavity (`8,000 L`) to **`100 kPa` (`~330 mol`) of continuously cooled Nitrogen (`20–40 °C`)** gives chutes and cables active convective heat transfer into the cool Nitrogen blanket, preventing thermal meltdowns indefinitely.
+* **Pressure & Thermal Expansion Regulation (`100–105 kPa` Deadband):**
+  * **Exterior Buffer Tank (`N2_CHAMBER`):** Small Insulated Tank pre-charged to **`2,000–5,000 kPa`** with `20 °C` (`293 K`) Nitrogen (`[Black]`).
+  * **Fill Regulator (`PR_CHAMBER`):** Pressure Regulator set to **`100 kPa`** feeding from `N2_CHAMBER` into `P_VENT_IN`.
+  * **Thermal Relief Regulator (`BPR_CHAMBER`):** Back-Pressure Regulator set to **`105 kPa`** bleeding expanded warm Nitrogen from `P_VENT_OUT` back into `N2_CHAMBER` (`5 kPa` deadband prevents regulator oscillation).
+* **Continuous Active Heat Rejection (`VP_CHAMBER` + `RAD_CHAMBER`):**
+  * **Circulation Pump (`VP_CHAMBER`):** Volume Pump set to **`10–20 L`** (wired to constant power on `Red` or `XFMR_2` `Blue`) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (5–8x `Kit (Pipe Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
+  * **Hardware Hardening:** Mount the **Advanced Furnace** flush against the welded steel frame wall so chutes exit the cell immediately, and use **`Cable Coil (Heavy)`** exclusively inside the cell.
 
 ```mermaid
 flowchart LR
     IN_MANIFOLD(["From Sub-System 5:<br/>Injected Charge [Orange]"])
-    AF["<b>Advanced Furnace</b><br/>(In 0 kPa Vacuum = Zero Heat Loss)"]
+    AF["<b>Advanced Furnace</b><br/>(Inside 1-Cell Welded Steel Frame)"]
     F_PUMP["<b><u>F_PUMP</u></b><br/>(Volume Pump - Exhaust Recovery)"]
     OUT_HX(["To Sub-System 4:<br/>Hot Exhaust [Purple]"])
 
-    P_VENT["<b>Passive Vent</b><br/>(Room Evacuation)"]
-    VP_VAC["<b>VP_VAC</b><br/>(Volume Pump)"]
-    OUT_VAC(["To Exterior / MIX_BUS [Yellow]"])
+    P_VENT_IN["<b>P_VENT_IN</b><br/>(Cool N2 Return Vent)"]
+    P_VENT_OUT["<b>P_VENT_OUT</b><br/>(Warm N2 Extraction Vent)"]
+    N2_CHAMBER[("<b>N2_CHAMBER Tank</b><br/>[Black] 2,000-5,000 kPa @ 20°C")]
+    PR_CHAMBER["<b>PR_CHAMBER</b><br/>(Pressure Reg @ 100 kPa)"]
+    BPR_CHAMBER["<b>BPR_CHAMBER</b><br/>(Back-Pressure Reg @ 105 kPa)"]
+    VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Volume Pump @ 10-20 L)"]
+    RAD_CHAMBER["<b>RAD_CHAMBER</b><br/>(5-8x Pipe Radiators in Luna Vacuum)"]
 
-    %% Links 0-4
+    %% Links 0-2: Furnace Charge & Exhaust
     IN_MANIFOLD -- "[Orange]" --> AF
     AF -- "[Purple]" --> F_PUMP
     F_PUMP -- "[Purple]" --> OUT_HX
-    P_VENT -- "[Yellow]" --> VP_VAC
-    VP_VAC -- "[Yellow]" --> OUT_VAC
+
+    %% Links 3-6: Closed-Loop 100-105 kPa Pressure Regulation
+    N2_CHAMBER -- "[Black]" --> PR_CHAMBER
+    PR_CHAMBER -- "Fill @ 100 kPa [Black]" --> P_VENT_IN
+    P_VENT_OUT -- "Expand > 105 kPa [Black]" --> BPR_CHAMBER
+    BPR_CHAMBER -- "[Black]" --> N2_CHAMBER
+
+    %% Links 7-9: Continuous Active Radiator Cooling Loop
+    P_VENT_OUT -- "Warm N2 [Black]" --> VP_CHAMBER
+    VP_CHAMBER -- "[Black]" --> RAD_CHAMBER
+    RAD_CHAMBER -- "Chilled ~20°C N2 [Black]" --> P_VENT_IN
 
     %% Boundary & Machine Node Styling
     style IN_MANIFOLD fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style AF fill:#1e242b,stroke:#e67e22,stroke-width:3px,color:#fff
     style OUT_HX fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
-    style OUT_VAC fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
+    style N2_CHAMBER fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
+    style RAD_CHAMBER fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
     %% Pipe Link Colors
     linkStyle 0 stroke:#e67e22,stroke-width:3px
     linkStyle 1,2 stroke:#9b59b6,stroke-width:3px
-    linkStyle 3,4 stroke:#f1c40f,stroke-width:3px
+    linkStyle 3,4,5,6,7,8,9 stroke:#7f8c8d,stroke-width:3px
 ```
 
 ---

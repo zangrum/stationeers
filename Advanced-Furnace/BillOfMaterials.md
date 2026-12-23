@@ -4,21 +4,21 @@
 *Check off each item as you fabricate it at your Autolathe, Electronics Printer, and Hydraulic Pipe Bender. Multi-stack items include individual stack checkboxes underneath.*
 
 ### Hydraulic Pipe Bender
-- [ ] **432x `Kit (Pipe Insulated)`** *(100% insulated piping across all 6 subsystems — `3×` routing buffer)*
+- [ ] **444x `Kit (Pipe Insulated)`** *(100% insulated piping across all 6 subsystems + N2 chamber loop — `3×` routing buffer)*
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200) | [ ] Stack 5 (201–250)
-  - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–432)
-- [ ] **11x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT`)*
-- [ ] **15x `Kit (Pressure Regulator)`** *(Place **8x as Back-Pressure Regulator** `BPR_*` + **7x as Pressure Regulator** `PR_*`)*
-- [ ] **11x `Kit (Volume Pump)`** *(7x `VP_*` filter outputs + 1x `F_PUMP` + 1x vacuum pump + 2x HX pumps)*
+  - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–444)
+- [ ] **12x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_CHAMBER`)*
+- [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`)*
+- [ ] **11x `Kit (Volume Pump)`** *(7x `VP_*` filter outputs + 1x `F_PUMP` + 1x `VP_CHAMBER` cooling pump + 2x HX pumps)*
 - [ ] **9x `Kit (Pipe Valve)`** *(Place all **9x as Digital Valve** `VALVE_*` — +1 optional `VALVE_COLD`)*
 - [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
-- [ ] **15x `Kit (Pipe Radiator)`** *(Exterior vacuum waste-heat loop on `COOLER` — or `Kit (Wall Cooler)`)*
-- [ ] **9x `Kit (Passive Vent)`** *(1x interior vacuum room + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents)*
+- [ ] **23x `Kit (Pipe Radiator)`** *(15x `COOLER` waste-heat loop + 8x `RAD_CHAMBER` Luna chamber cooling loop)*
+- [ ] **10x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents)*
 - [ ] **1x `Kit (Counterflow Heat Exchanger)`** *(Gas-to-gas counterflow HX `HX`)*
 - [ ] **3x `Kit (Pipe Heater)`** *(`HEATER_BUS`, `HTR_N2O`, and `HTR_CO2`)*
 
 ### Electronics Printer
-- [ ] **39x `Cable Coil (Heavy)`** *(390 heavy cable segments — `3×` routing buffer across `XFMR_1`–`XFMR_5`)*
+- [ ] **39x `Cable Coil (Heavy)`** *(390 heavy cable segments — `3×` routing buffer across `XFMR_1`–`XFMR_5` + chamber wiring)*
   - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables) | [ ] Coils 31–39 (301–390 cables)
 - [ ] **8x `Kit (Atmospherics)`** *(**7x Filtration Units** + **1x Medium Air Conditioner** `COOLER`)*
 - [ ] **14x `Gas Filter`** *(Medium or Heavy — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
@@ -30,65 +30,65 @@
 - [ ] **13x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `PA_MIX_BUS`, `PA_N2_COLD`, `PA_N2_RAW`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
 - [ ] **4x `Kit (Console)`** *(Telemetry displays: `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, `LED_PRESS`)*
 - [ ] **4x `Circuitboard (Display)`** *(Installed inside the 4 `Kit (Console)` telemetry displays)*
-- [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** inside vacuum room for `0 kPa` verification)*
+- [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** inside N2 chamber for `100–105 kPa` & temperature verification)*
 - [ ] **1x `Kit (Logic I/O)`** *(Place as **Logic Dial** `DIAL_RECIPE`, `Mode = 9`)*
 
 ### Autolathe
-- [ ] **1x `Kit (Advanced Furnace)`** *(Installed inside vacuum room)*
+- [ ] **1x `Kit (Advanced Furnace)`** *(Installed inside 1-cell welded Steel Frame chamber)*
 - [ ] **1x `Kit (Ice Crusher)`** *(Melts Oxite, Volatiles `CH4` + `H2`, and N2 ice)*
 - [ ] **1x `Kit (Vending Machine)`** *(Place as **Refrigerated Vending Machine** `VEND_ICE` feeding Ice Crusher chute)*
-- [ ] **~30x `Kit (Steel Frames)`** *(or `Kit (Wall)` — airtight insulated vacuum room enclosure)*
+- [ ] **~30x `Kit (Steel Frames)`** *(6x fully welded Steel Frames enclosing the 1-cell Luna furnace chamber + base framing)*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
-- [ ] **~50x `Steel Sheets`** *(For welding frames/walls airtight)*
+- [ ] **~50x `Steel Sheets`** *(For welding the 6 enclosing Steel Frames airtight)*
   - [ ] Stack 1 (1–25) | [ ] Stack 2 (26–50)
-- [ ] **~25x `Plastic Sheets`** *(For sealing insulated walls/frames)*
+- [ ] **~25x `Plastic Sheets`** *(For finishing/sealing adjacent framing)*
   - [ ] Stack 1 (1–25)
-- [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes through vacuum wall + `VEND_ICE` -> `Ice Crusher` feed chute)*
+- [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes exiting welded frame wall + `VEND_ICE` -> `ICE_CRUSHER` feed chute)*
   - [ ] Stack 1 (1–12)
 
 ---
 
 ## 1. Core Machines & Enclosures (Main System)
-- [ ] **1x `Kit (Advanced Furnace)`** — Main smelting unit (installed inside the airtight vacuum room).
-- [ ] **1x `Kit (Ice Crusher)`** — Melts Oxite, Volatiles (Methane + Hydrogen), and Nitrogen ice into `MIX_BUS`.
+- [ ] **1x `Kit (Advanced Furnace)`** — Main smelting unit (mounted flush inside the 1-cell welded Steel Frame chamber).
+- [ ] **1x `Kit (Ice Crusher)`** *(Label `<u>ICE_CRUSHER</u>`)* — Melts Oxite, Volatiles (Methane + Hydrogen), and Nitrogen ice into `MIX_BUS`.
 - [ ] **1x `Kit (Vending Machine)`** *(Placed as Refrigerated Vending Machine `VEND_ICE`)* — Stores ice stacks frozen and dispenses them on demand into the Ice Crusher chute.
 - [ ] **8x `Kit (Atmospherics)`** — Build **7x Filtration Units** (`N2`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `Pol`) + **1x Medium Air Conditioner** (`COOLER` for `N2_COLD`).
-- [ ] **~30x `Kit (Steel Frames)`** / **`Kit (Wall)`** — Builds the airtight vacuum enclosure around the Advanced Furnace.
+- [ ] **~30x `Kit (Steel Frames)`** — Builds the 6-sided fully welded `8,000 L` insulated chamber around the Advanced Furnace.
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
-- [ ] **~12x `Kit (Chutes)`** — Inlet/outlet chutes through the vacuum room wall + `VEND_ICE` to `Ice Crusher` transfer chute.
+- [ ] **~12x `Kit (Chutes)`** — Inlet/outlet chutes exiting the welded frame wall + `VEND_ICE` to `ICE_CRUSHER` transfer chute.
   - [ ] Stack 1 (1–12)
 
 ## 2. Tanks & Filters (Main System)
-- [ ] **10x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`), 1x Cold N2 (`N2_COLD`), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
-  - [ ] `MIX_BUS_BUF` | [ ] `N2_RAW` | [ ] `N2_HOT` | [ ] `N2_COLD` | [ ] `O2`
+- [ ] **11x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `N2_CHAMBER` (`2,000–5,000 kPa` @ `20 °C`), 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`), 1x Cold N2 (`N2_COLD`), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
+  - [ ] `N2_CHAMBER` | [ ] `MIX_BUS_BUF` | [ ] `N2_RAW` | [ ] `N2_HOT` | [ ] `N2_COLD` | [ ] `O2`
   - [ ] `H2` | [ ] `CH4` | [ ] `N2O` | [ ] `CO2` | [ ] `Pol (X)`
 - [ ] **14x `Gas Filter`** *(Medium or Heavy)* — 2x of each gas type for the 7 Filtration Units.
   - [ ] 2x `N2` | [ ] 2x `O2` | [ ] 2x `Hydrogen` | [ ] 2x `Methane` | [ ] 2x `N2O` | [ ] 2x `CO2` | [ ] 2x `Pollutants`
 
 ## 3. Pipes, Heaters & Radiators (Main System)
-- [ ] **378x `Kit (Pipe Insulated)`** — 100% insulated piping across all main subsystems (`3×` routing buffer) to prevent heat loss, freezing, or condensation.
+- [ ] **390x `Kit (Pipe Insulated)`** — 100% insulated piping across all main subsystems + N2 chamber loop (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200)
-  - [ ] Stack 5 (201–250) | [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–378)
+  - [ ] Stack 5 (201–250) | [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–390)
 - [ ] **3x `Kit (Pipe Heater)`** — 1x `HEATER_BUS` mounted on `MIX_BUS` (`293–295 K`), 1x `HTR_N2O` on the N2O storage line (`≥ 295 K`), and 1x `HTR_CO2` on the CO2 storage line (`≥ 295 K`).
-- [ ] **15x `Kit (Pipe Radiator)`** — Attached to `COOLER`'s **Waste** pipe loop (placed in exterior vacuum) to dump waste heat *(or use `Kit (Wall Cooler)`)*.
+- [ ] **23x `Kit (Pipe Radiator)`** — 15x on `COOLER`'s **Waste** pipe loop + 8x on `RAD_CHAMBER` (`VP_CHAMBER` Luna vacuum heat rejection loop).
 
 ## 4. Pumps, Regulators, Valves & Vents (Main System)
-- [ ] **9x `Kit (Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` on AF exhaust + 1x `VP_VAC` connected to a Passive Vent to evacuate the furnace room.
-- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`).
-- [ ] **7x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_COOLER` feeding `COOLER` from `N2_RAW` + 6x feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) stepping tank pressure down to `2,000–5,000 kPa` upstream of `AF_IN`.
+- [ ] **9x `Kit (Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` on AF exhaust + 1x `VP_CHAMBER` (`10–20 L` continuous chamber radiator circulation).
+- [ ] **9x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`).
+- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` feeding `COOLER` from `N2_RAW` + 6x feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) stepping tank pressure down to `2,000–5,000 kPa` upstream of `AF_IN`.
 - [ ] **6x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — Controls gas injection from `O2`, Methane (`CH4`), Hydrogen (`H2`), `N2O`, Hot N2, and Cold N2 into `AF_IN` *(+1 optional `VALVE_COLD` if isolating `COOLER` feed)*.
 - [ ] **2x `Kit (Condensation Valve)`** — 1x `COND_BUS` at the lowest point of `MIX_BUS` + 1x `COND_VALVE` at the lowest point of `AF_IN` piped to liquid drains as failsafes against transient droplet formation.
-- [ ] **9x `Kit (Passive Vent)`** — 1x inside the vacuum room (for room evacuation) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`).
+- [ ] **10x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`).
 
 ## 5. Sensors, Analyzers, Consoles & Automation (Main System)
 - [ ] **9x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, 1x `PA_MIX_BUS`, 1x `PA_N2_COLD`, 1x `PA_N2_RAW`, plus 5x on `XFMR_5` (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, and duplicate `PA_MIX_BUS_ICE`).
-- [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — Installed inside the furnace room to verify **0 kPa** vacuum and detect accidental gas leaks.
+- [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — Installed inside the N2 chamber to verify `100–105 kPa` pressure and `20–40 °C` temperature.
 - [ ] **1x `Kit (Logic I/O)`** *(Placed as Logic Dial)* — `DIAL_RECIPE` (`Mode = 9`) wired to `d0` of `AF_Recipe_Controller.ic10` for selecting alloy recipes `0`–`9`.
 - [ ] **4x `Kit (Console)`** + **4x `Circuitboard (Display)`** — Telemetry wall displays batch-named `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, and `LED_PRESS`.
 - [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
 - [ ] **4x `Kit (IC Housing)`** — `Cooler_BusHeater.ic10`, `AF_Manifold_Guard.ic10`, `AF_Recipe_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
 - [ ] **11x `Integrated Circuit (IC10)`** — 4x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
-- [ ] **33x `Cable Coil (Heavy)`** — 330 heavy cable segments (`3×` routing buffer) for main system power and data networks.
+- [ ] **33x `Cable Coil (Heavy)`** — 330 heavy cable segments (`3×` routing buffer) for main system power, chamber wiring, and data networks.
   - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–33 (201–330 cables)
 
 ---
@@ -114,12 +114,12 @@
 *Use this checklist to verify your repository directory contains only the 11 current, up-to-date Markdown files (plus the 6 `.ic10` script files) and remove any legacy files.*
 
 - [ ] **`README.md`** — Master repository index, pipe/wire color legend, Labeller reference, and commissioning troubleshooting guide.
-- [ ] **`New-Advanced-Furnace.md`** — Master System Overview + 5 color-coded Subsystem Diagrams, Labeller underlines, and links to all script guides.
+- [ ] **`New-Advanced-Furnace.md`** — Master System Overview + 5 color-coded Subsystem Diagrams (including `100–105 kPa` Actively Cooled N2 Chamber), Labeller underlines, and links to all script guides.
 - [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and complete Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram, Labeller setup (`N2_HOT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PA_MIX_BUS_HX`), and `HX_Controller.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Pinout, Labeller setup (`HTR_N2O`, `HTR_CO2`), and `Cooler_BusHeater.ic10` script.
-- [ ] **`IceDemandController.md`** — Pinout and `Ice_Demand_Controller.ic10` script for the Refrigerated Vending Machine (`VEND_ICE`).
+- [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`), and `Ice_Demand_Controller.ic10` script for the Refrigerated Vending Machine (`VEND_ICE`).
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
 - [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
 - [ ] **`BillOfMaterials.md`** — This checkable Master Fabrication Totals and subsystem BOM document.
