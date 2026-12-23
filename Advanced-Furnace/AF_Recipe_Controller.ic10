@@ -17,7 +17,7 @@ alias vN2Hot     d4
 alias vN2Cold    d5
 
 # Batch-Targeted Device Hashes & Labeller Names on XFMR_4 Network
-define HASH_PUMP     HASH("StructureVolumePump")
+define HASH_PUMP     HASH("StructureTurboVolumePump")
 define NAME_FPUMP    HASH("F_PUMP")
 
 define HASH_LED      HASH("StructureConsoleLED5")
@@ -258,7 +258,7 @@ apply_outputs:
     s af SettingInput  rInFlow
     s af SettingOutput rOutFlow
 
-    # Run F_PUMP whenever furnace output pump is bleeding gas
+    # Run F_PUMP (Turbo Volume Pump) whenever furnace output pump is bleeding gas
     sgt r15 rOutFlow 0.0
     sbn HASH_PUMP NAME_FPUMP On r15
 

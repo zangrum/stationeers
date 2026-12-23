@@ -2,14 +2,14 @@
 
 ## Wiring Rules & Color Standard
 * **Color = Isolation Domain (Not Gas Type):** In Stationeers, all cables touching each other share the same electrical and logic data network regardless of color. Therefore, **every cable inside a single transformer-isolated domain uses one solid color**, and wire colors **only change across a Transformer firewall** or when separating a **Data-Only** port:
-  * **Red:** Main Heavy Power Trunk (upstream of all Transformers — **do not connect IC10 data devices here**).
+  * **Red:** Main Heavy Power Trunk (upstream of all Transformers — **do not connect IC10 data devices here**; also powers continuous chamber cooling pump `VP_CHAMBER`).
   * **Orange:** `XFMR_1` Isolated Network (Filtration Spine — Power + Data).
   * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning & Bus Heater — Power + Data).
   * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard & LEDs — Power + Data).
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher & Storage Demand Sensors — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
-* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
+* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
 * **Labeller Underlines (`<u>...</u>`):** Every component underlined below **must** be named with a **Labeller** using that exact case-sensitive string.
 
 ---
@@ -25,13 +25,15 @@ flowchart TD
     XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>(Data Firewall -> Counterflow HX)"]
     XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>(Data Firewall -> Furnace & Guard)"]
     XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>(Data Firewall -> Ice Demand & Crusher)"]
+    VP_CH["<b>VP_CHAMBER</b> (No Data)<br/>(Turbo Volume Pump @ 20-30 L)"]
 
-    %% 0-4: Main Heavy Power Trunk (Red)
+    %% 0-5: Main Heavy Power Trunk (Red)
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_1
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_2
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_3
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_4
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_5
+    MAIN_BUS -- "Continuous Power [Red]" --> VP_CH
 
     style MAIN_BUS fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
     style XFMR_1 fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
@@ -40,25 +42,26 @@ flowchart TD
     style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style XFMR_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4 stroke:#e74c3c,stroke-width:3px
+    linkStyle 0,1,2,3,4,5 stroke:#e74c3c,stroke-width:3px
 ```
 
 ---
 
 ## Block 1: Filtration Spine Network (`XFMR_1` — All Orange)
+*All 7 Filtration Units and their paired **`VP_*` Turbo Volume Pumps (`100 L` max)** share a single **Orange** Power + Data bus behind `XFMR_1`.*
 
 ```mermaid
 flowchart LR
     XFMR_1["<b>Transformer 1 (XFMR_1)</b><br/>(Firewall: Red In -> Orange Out)"]
     BUS_1["<b>Block 1 Shared Bus [Orange]</b><br/>(Combined Power + IC10 Data)"]
 
-    F1["<b>Filtration 1: N2</b> + <b>VP_N2</b> (d0)"]
-    F2["<b>Filtration 2: O2</b> + <b>VP_O2</b> (d0)"]
-    F3["<b>Filtration 3: H2</b> + <b>VP_H2</b> (d0)"]
-    F4["<b>Filtration 4: CH4</b> + <b>VP_CH4</b> (d0)"]
-    F5["<b>Filtration 5: N2O</b> + <b>VP_N2O</b> (d0)"]
-    F6["<b>Filtration 6: CO2</b> + <b>VP_CO2</b> (d0)"]
-    F7["<b>Filtration 7: Pol</b> + <b>VP_POL</b> (d0)"]
+    F1["<b>Filtration 1: N2</b> + <b>VP_N2</b> Turbo (d0)"]
+    F2["<b>Filtration 2: O2</b> + <b>VP_O2</b> Turbo (d0)"]
+    F3["<b>Filtration 3: H2</b> + <b>VP_H2</b> Turbo (d0)"]
+    F4["<b>Filtration 4: CH4</b> + <b>VP_CH4</b> Turbo (d0)"]
+    F5["<b>Filtration 5: N2O</b> + <b>VP_N2O</b> Turbo (d0)"]
+    F6["<b>Filtration 6: CO2</b> + <b>VP_CO2</b> Turbo (d0)"]
+    F7["<b>Filtration 7: Pol</b> + <b>VP_POL</b> Turbo (d0)"]
 
     %% 0-7: Single Orange Domain
     XFMR_1 -- "Power + Data [Orange]" --> BUS_1
@@ -79,7 +82,7 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — All Blue)
-*All 7 devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`. (`d5` is left spare; the Ice Crusher is now isolated in Block 5).*
+*All 7 devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`. (`d5` is left spare; the Ice Crusher is isolated in Block 5).*
 
 ```mermaid
 flowchart LR
@@ -115,6 +118,7 @@ flowchart LR
 ---
 
 ## Block 3: Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
+*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `VALVE_N2_RAW`, `VALVE_REHEAT`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`. (`VALVE_BUS` was removed so `<u>PUMP_EXH_OUT</u>` never pumps against a closed valve).*
 
 ```mermaid
 flowchart LR
@@ -127,12 +131,11 @@ flowchart LR
     PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)"]
     V_RAW["<b>VALVE_N2_RAW</b> (d3)"]
     V_REHEAT["<b>VALVE_REHEAT</b> (d4)"]
-    V_BUS["<b>VALVE_BUS</b> (d5)"]
-    P_N2["<b><u>PUMP_N2_OUT</u></b> (Batch sbn)"]
-    P_EXH["<b><u>PUMP_EXH_OUT</u></b> (Batch sbn)"]
+    P_N2["<b><u>PUMP_N2_OUT</u></b> Reg (Batch sbn)"]
+    P_EXH["<b><u>PUMP_EXH_OUT</u></b> Turbo (Batch sbn)"]
     PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lb)"]
 
-    %% 0-10: Single Purple Domain
+    %% 0-9: Single Purple Domain
     XFMR_3 -- "Power + Data [Purple]" --> BUS_3
     BUS_3 -- "[Purple]" --> IC_HX
     BUS_3 -- "[Purple]" --> PA_EXH_IN
@@ -140,7 +143,6 @@ flowchart LR
     BUS_3 -- "[Purple]" --> PA_EXH_OUT
     BUS_3 -- "[Purple]" --> V_RAW
     BUS_3 -- "[Purple]" --> V_REHEAT
-    BUS_3 -- "[Purple]" --> V_BUS
     BUS_3 -- "[Purple]" --> P_N2
     BUS_3 -- "[Purple]" --> P_EXH
     BUS_3 -- "[Purple]" --> PA_BUS_HX
@@ -148,7 +150,7 @@ flowchart LR
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#9b59b6,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#9b59b6,stroke-width:3px
 ```
 
 ---
@@ -170,7 +172,7 @@ flowchart LR
     V_N2O["<b>VALVE_N2O</b> (Grd d4)"]
     V_HOT["<b>VALVE_N2_HOT</b> (Rec d4)"]
     V_COLD["<b>VALVE_N2_COLD</b> (Rec d5)"]
-    FPUMP["<b><u>F_PUMP</u></b> (Batch sbn)"]
+    FPUMP["<b><u>F_PUMP</u></b> Turbo (Batch sbn)"]
     LEDS["<b><u>LED_RECIPE</u> / <u>LED_STATUS</u><br/><u>LED_TEMP</u> / <u>LED_PRESS</u></b> (Batch sbn)"]
     AF["<b>Advanced Furnace</b> (Rec d1 / Grd d5)<br/>(2-Port: Green Power + White Data)"]
 
@@ -203,7 +205,6 @@ flowchart LR
 ---
 
 ## Block 5: Refrigerated Ice Demand & Crusher Network (`XFMR_5` — Yellow + White Data)
-*All 1-port devices (`VEND_ICE` + 5 Pipe Analyzers) share one **Yellow** Power + Data bus behind `XFMR_5`. Because the **Ice Crusher (`<u>ICE_CRUSHER</u>`)** is a 2-port machine, wire its `Power` port to **Yellow** (or **Red** main power) and its `Data` port to **White (Data-Only)** on the `XFMR_5` bus so `Ice_Demand_Controller.ic10` can control it via `sbn` without touching Block 2.*
 
 ```mermaid
 flowchart LR
@@ -250,10 +251,10 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `N2_HOT` | Insulated Tank *(Passive — no wire)* | `HX_Controller.ic10` (`lb`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | Volume Pump | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | **Turbo Volume Pump** *(`100 L` max)* | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_RECIPE` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_STATUS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |

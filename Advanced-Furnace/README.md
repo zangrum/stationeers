@@ -3,9 +3,10 @@
 A complete, modular **Advanced Furnace** smelting, thermal battery, automated ice-demand feeding, and non-blocking **7-gas separation** architecture built for **Stationeers (Gases Update: Methane + Hydrogen)** on **Luna**.
 
 ## System Highlights
-* **Actively Cooled `100–105 kPa` Nitrogen Furnace Chamber (Chute & Cable Protection):** Encloses the Advanced Furnace inside a 6-sided welded Steel Frame cavity pressurized to **`100–105 kPa` pure Nitrogen** (`PR_CHAMBER` @ `100 kPa`, `BPR_CHAMBER` @ `105 kPa`, `N2_CHAMBER` @ `2,000–5,000 kPa`) with a continuous **`10–20 L` Volume Pump (`VP_CHAMBER`)** circulating warm chamber Nitrogen through **5–8 exterior Luna Pipe Radiators (`RAD_CHAMBER`)**—providing active convective cooling (`20–40 °C`) so chutes and Heavy Cables never melt from radiant heat.
+* **Actively Cooled `100–105 kPa` Nitrogen Furnace Chamber (Chute & Cable Protection):** Encloses the Advanced Furnace inside a 6-sided welded Steel Frame cavity pressurized to **`100–105 kPa` pure Nitrogen** (`PR_CHAMBER` @ `100 kPa`, `BPR_CHAMBER` @ `105 kPa`, `N2_CHAMBER` @ `2,000–5,000 kPa`) with a continuous **`20–30 L` Turbo Volume Pump (`VP_CHAMBER`)** circulating warm chamber Nitrogen through **5–8 exterior Luna Pipe Radiators (`RAD_CHAMBER`)**—providing active convective cooling (`20–40 °C`) so chutes and Heavy Cables never melt from radiant heat.
+* **High-Flow Turbo Pumps (`100 L`) & Deadhead-Free Exhaust Transfer:** Uses **10x `Kit (Turbo Volume Pump)`** for all `> 10 L` flow lines (`VP_N2`–`VP_POL` @ `100 L`, `F_PUMP` @ `100 L`, `VP_CHAMBER` @ `20–30 L`, and `PUMP_EXH_OUT` @ `20–50 L`) and **1x regular `Kit (Volume Pump)`** (`PUMP_N2_OUT` @ `10 L`) for maximum Counterflow HX dwell time. `PUMP_EXH_OUT` discharges directly into `MIX_BUS` without a downstream valve (`VALVE_BUS` removed) so the connecting pipe can never deadhead and burst.
 * **Storage-Balanced Refrigerated Ice Feeding (`VEND_ICE` + `ICE_CRUSHER`):** Automatically dispenses **Nitrogen**, **Oxite**, or **Volatiles** ice stacks from a **Refrigerated Vending Machine** into the Ice Crusher based on whichever storage tank (`N2_RAW`, `T_O2`, `T_CH4`/`T_H2`) has the lowest fill percentage—halting at `38 MPa` so pure gas is never wasted through overflow vents, and shutting down the Ice Crusher automatically when storage is full.
-* **Post-Gases Update 7-Gas Filtration (`~0 kPa` Output Differential):** Separates **Nitrogen (`N2`)**, **Oxygen (`O2`)**, **Hydrogen (`H2`)**, **Methane (`CH4`)**, **Nitrous Oxide (`N2O`)**, **Carbon Dioxide (`CO2`)**, and **Pollutants (`X`)** using a parallel `MIX_BUS` intake header, plain `WASTE_BUS` circulation, and dedicated output **Volume Pumps (`VP_*`)** on every filtered line.
+* **Post-Gases Update 7-Gas Filtration (`~0 kPa` Output Differential):** Separates **Nitrogen (`N2`)**, **Oxygen (`O2`)**, **Hydrogen (`H2`)**, **Methane (`CH4`)**, **Nitrous Oxide (`N2O`)**, **Carbon Dioxide (`CO2`)**, and **Pollutants (`X`)** using a parallel `MIX_BUS` intake header, plain `WASTE_BUS` circulation, and dedicated **`100 L` Turbo Volume Pumps (`VP_*`)** on every filtered line.
 * **Non-Blocking Overfill & Anti-Liquefaction Protection:** Uses tank-side **Back-Pressure Regulators (`BPR_*` → Exterior Passive Vents)** (`40 MPa` for `N2`/`O2`/`H2`/`CH4`, `5.0 MPa` for `CO2`, `1.5 MPa` for `N2O`/`X`), inline **Pipe Heaters**, **Condensation Valves**, and a **`1,000 kPa` `MIX_BUS` throttle** so full low-pressure tanks never choke the filtration spine or condense in pipes.
 * **Dual-Tank Nitrogen Thermal Battery (`≥ 2,160 K` Hot / `15–20 °C` Cold):** Recovers furnace exhaust heat via a managed **Counterflow Heat Exchanger** into `N2_HOT` and chills `N2_COLD` via a **Medium Air Conditioner**, enabling flameless precision trimming for tight alloy bands (Invar, Inconel, Hastelloy, Waspaloy, Astroloy).
 * **Transformer-Isolated Data Networks (`XFMR_1`–`XFMR_5`):** Separates all five IC10 automation blocks behind dedicated **Small Transformers** using a strict **1-color-per-isolation-domain** wiring standard and duplicate Pipe Analyzers (`PA_MIX_BUS`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`).
@@ -24,7 +25,7 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, automated ic
 * **[HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)** — Counterflow Heat Exchanger sub-assembly diagram, reheat loop (`< 2,160 K`), `≤ 350 K` exhaust safety cutoff, and `HX_Controller.ic10`.
 
 ### 3. IC10 Automation Scripts & Pinouts
-* **[FiltrationSpineController.md](./FiltrationSpineController.md)** (`Filtration_7Unit.ic10`) — Internal IC10 controller for all 7 Filtration Units and their paired `VP_*` output Volume Pumps.
+* **[FiltrationSpineController.md](./FiltrationSpineController.md)** (`Filtration_7Unit.ic10`) — Internal IC10 controller for all 7 Filtration Units and their paired `VP_*` output Turbo Volume Pumps.
 * **[Cooler_BusHeater.md](./Cooler_BusHeater.md)** (`Cooler_BusHeater.ic10`) — Controls `COOLER` (`N2_COLD`), `HEATER_BUS` (`293–295 K`), and `HTR_N2O` / `HTR_CO2` storage heaters.
 * **[IceDemandController.md](./IceDemandController.md)** (`Ice_Demand_Controller.ic10`) — Controls the Refrigerated Vending Machine (`VEND_ICE`) and `ICE_CRUSHER` auto-shutoff / `1,000 kPa` safety throttle.
 * **[InputManifoldProtection.md](./InputManifoldProtection.md)** (`AF_Manifold_Guard.ic10`) — Auto-ignition safety lockout monitoring `AF_IN` to prevent premature `CH4`/`H2` + `O2`/`N2O` combustion above `300 K`.
@@ -38,16 +39,16 @@ All insulated pipes are spray-painted to match the **Stationeers Pipe Color Codi
 | Pipe Paint Color / Pattern | Assigned Gas / Line Type | System Locations |
 | :--- | :--- | :--- |
 | **Purple** | **High-Temperature Exhaust** | `AF` → `F_PUMP` → `EXH_HOT` → `HX` Hot Inlet (`Top 1`). |
-| **Brown** | **Unfiltered Mixed Gas (`MIX_BUS`)** | `ICE_CRUSHER` & cooled `HX` outlet (`≤ 350 K`) → `MIX_BUS` → 7x Filtration Intakes. |
+| **Brown** | **Unfiltered Mixed Gas (`MIX_BUS`)** | `ICE_CRUSHER` & cooled `HX` outlet (`≤ 350 K` via `PUMP_EXH_OUT`) → `MIX_BUS` → 7x Filtration Intakes. |
 | **Black** | **Ambient Nitrogen (`N2`)** | `N2_CHAMBER` cooling/pressure loop (`100–105 kPa`), `N2_RAW` buffer → `HX` fresh feed & `PR_COOLER` → `COOLER`. |
-| **Black / Red** *(Alternating)* | **Hot Nitrogen (`N2_HOT`)** | `HX` heated outlet (`Bottom 2`) → `N2_HOT` (`≥ 2,160 K`) → `PR_HOT` → `VALVE_N2_HOT`. |
+| **Black / Red** *(Alternating)* | **Hot Nitrogen (`N2_HOT`)** | `HX` heated outlet (`Bottom 2` via `PUMP_N2_OUT` @ `10 L`) → `N2_HOT` (`≥ 2,160 K`) → `PR_HOT` → `VALVE_N2_HOT`. |
 | **Black / Blue** *(Alternating)* | **Cold Nitrogen (`N2_COLD`)** | `COOLER` chilled outlet → `N2_COLD` (`15–20 °C`) → `PR_COLD` → `VALVE_N2_COLD`. |
-| **White** | **Oxygen (`O2`)** | `Filtration 2` → `VP_O2` → `T_O2` → `PR_O2` → `VALVE_O2`. |
-| **Red / Silver** *(Alternating)* | **Hydrogen (`H2`)** | `Filtration 3` → `VP_H2` → `T_H2` → `PR_H2` → `VALVE_H2`. |
-| **Red** | **Methane (`CH4`)** | `Filtration 4` → `VP_CH4` → `T_CH4` → `PR_CH4` → `VALVE_CH4`. |
-| **Green** | **Nitrous Oxide (`N2O`)** | `Filtration 5` → `VP_N2O` → `HTR_N2O` → `T_N2O` → `PR_N2O` → `VALVE_N2O`. |
-| **Grey** | **Carbon Dioxide (`CO2`)** | `Filtration 6` → `VP_CO2` → `HTR_CO2` → `T_CO2`. |
-| **Yellow** | **Pollutants (`X`) & Waste Return** | `Filtration 7` → `VP_POL` → `T_POL` and `WASTE_BUS` return loop. |
+| **White** | **Oxygen (`O2`)** | `Filtration 2` → `VP_O2` (`100 L` Turbo) → `T_O2` → `PR_O2` → `VALVE_O2`. |
+| **Red / Silver** *(Alternating)* | **Hydrogen (`H2`)** | `Filtration 3` → `VP_H2` (`100 L` Turbo) → `T_H2` → `PR_H2` → `VALVE_H2`. |
+| **Red** | **Methane (`CH4`)** | `Filtration 4` → `VP_CH4` (`100 L` Turbo) → `T_CH4` → `PR_CH4` → `VALVE_CH4`. |
+| **Green** | **Nitrous Oxide (`N2O`)** | `Filtration 5` → `VP_N2O` (`100 L` Turbo) → `HTR_N2O` → `T_N2O` → `PR_N2O` → `VALVE_N2O`. |
+| **Grey** | **Carbon Dioxide (`CO2`)** | `Filtration 6` → `VP_CO2` (`100 L` Turbo) → `HTR_CO2` → `T_CO2`. |
+| **Yellow** | **Pollutants (`X`) & Waste Return** | `Filtration 7` → `VP_POL` (`100 L` Turbo) → `T_POL` and `WASTE_BUS` return loop. |
 | **Orange** | **Fuel / Oxidizer Injection Mix** | Combined `AF_IN` manifold (`PA_AF_IN` + `COND_VALVE`) → `Advanced Furnace`. |
 
 ---
@@ -57,11 +58,11 @@ Unlike pipes, wire colors in this build **strictly denote transformer isolation 
 
 | Wire Paint Color | Circuit Type | Isolation Domain / Purpose |
 | :--- | :--- | :--- |
-| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_5` and continuous chamber cooling pump `VP_CHAMBER`. |
-| **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Volume Pumps. |
+| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_5` and continuous chamber cooling turbo pump `VP_CHAMBER`. |
+| **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Turbo Volume Pumps. |
 | **Blue** *(Solid)* | **Combined Power + Data** | **`XFMR_2` Domain:** Powers & connects `IC_COOL`, `COOLER`, `HEATER_BUS`, `HTR_N2O`, `HTR_CO2`, and `PA_*` analyzers. |
-| **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `VALVE_*`, and HX `PA_*` analyzers. |
-| **Green** *(Solid)* | **Combined Power + Data** | **`XFMR_4` Domain:** Powers & connects `IC_REC`, `IC_GRD`, `F_PUMP`, 6x manifold `VALVE_*`, `PA_AF_IN`, `DIAL_RECIPE`, and 4x LEDs. |
+| **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PUMP_N2_OUT` (Reg), `PUMP_EXH_OUT` (Turbo), `VALVE_*`, and HX `PA_*` analyzers. |
+| **Green** *(Solid)* | **Combined Power + Data** | **`XFMR_4` Domain:** Powers & connects `IC_REC`, `IC_GRD`, `F_PUMP` (Turbo), 6x manifold `VALVE_*`, `PA_AF_IN`, `DIAL_RECIPE`, and 4x LEDs. |
 | **Yellow** *(Solid)* | **Combined Power + Data** | **`XFMR_5` Domain:** Powers & connects `IC_ICE`, `VEND_ICE` Refrigerated Vending Machine, `ICE_CRUSHER` (`Power` port), and storage demand `PA_*` analyzers. |
 | **White** *(Dashed)* | **Data-Only Port** | Dedicated logic-only connections for 2-port machines (`Advanced Furnace` on `XFMR_4` and `ICE_CRUSHER` on `XFMR_5`) that have separate `Power` and `Data` ports. |
 
@@ -75,10 +76,10 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `N2_HOT` | Insulated Tank *(Passive — no wire)* | `HX_Controller.ic10` (`lb`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | Volume Pump | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | Volume Pump | `AF_Recipe_Controller.ic10` (`sbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | **Turbo Volume Pump** *(`100 L` max)* | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_RECIPE` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_STATUS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
@@ -90,9 +91,9 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 ## Recommended Build & Commissioning Sequence
 1. **Mine & Smelt:** Gather all raw ores and smelt the required **Iron, Copper, Silicon, Steel, Gold, Silver, and Electrum** ingots using [PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md).
 2. **Print Kits:** Fabricate all kits across the **Hydraulic Pipe Bender**, **Electronics Printer**, and **Autolathe** using [BillOfMaterials.md](./BillOfMaterials.md).
-3. **Build Luna Steel Frame Chamber & Plumbing:** Construct the 6-sided welded Steel Frame cell with the Advanced Furnace mounted flush against the wall (using `Cable Coil (Heavy)` inside the cell), place all 5 piping subsystems from [New-Advanced-Furnace.md](./New-Advanced-Furnace.md) and [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md), and set all `BPR_*` and `PR_*` regulator dials before introducing gas.
+3. **Build Luna Steel Frame Chamber & Plumbing:** Construct the 6-sided welded Steel Frame cell with the Advanced Furnace mounted flush against the wall (using `Cable Coil (Heavy)` inside the cell), place all 5 piping subsystems from [New-Advanced-Furnace.md](./New-Advanced-Furnace.md) and [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md), and set all `BPR_*`, `PR_*`, and pump dials before introducing gas.
 4. **Wire Isolated Networks:** Install `XFMR_1`–`XFMR_5` and wire each control block per [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md), keeping each transformer's downstream data network isolated.
-5. **Apply Labeller Names, Pressurize Chamber & Flash IC10 Chips:** Label all 12 batch-targeted devices, flash all 12 `Integrated Circuit (IC10)` chips, pre-charge `N2_CHAMBER` to `2,000–5,000 kPa` @ `20 °C` so the chamber stabilizes at `100–105 kPa` with `VP_CHAMBER` (`10–20 L`) running, load Nitrogen/Oxite/Volatiles ice into `VEND_ICE`, and power on `VEND_ICE`.
+5. **Apply Labeller Names, Pressurize Chamber & Flash IC10 Chips:** Label all 12 batch-targeted devices, flash all 12 `Integrated Circuit (IC10)` chips, pre-charge `N2_CHAMBER` to `2,000–5,000 kPa` @ `20 °C` so the chamber stabilizes at `100–105 kPa` with `VP_CHAMBER` (`20–30 L`) running, load Nitrogen/Oxite/Volatiles ice into `VEND_ICE`, and power on `VEND_ICE`.
 
 ---
 
@@ -105,16 +106,16 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
   * Verify `BPR_CO2` is set to **`5,000 kPa` (`5.0 MPa`)**.
   * Verify `BPR_N2O` and `BPR_POL` are set to **`1,500 kPa` (`1.5 MPa`)**.
   * Verify `BPR_BUS` is set to **`1,500 kPa` (`1.5 MPa`)** and all 7 feed Pressure Regulators (`PR_*`) are set to **`2,000–5,000 kPa`**.
-* **Volume Pump Flow Dials:**
-  * Set `VP_CHAMBER` to **`10–20 L`** and leave powered continuously so `RAD_CHAMBER` rejects radiant heat into Luna's vacuum.
-  * Set all 7 filtration output pumps (`VP_N2`–`VP_POL`) to **`100 L`** so the filter output stubs stay near `0 kPa`.
-  * Set `PUMP_N2_OUT` to **`10–15 L`** (maximizes Counterflow HX dwell time to hit `2,160 K`) and `PUMP_EXH_OUT` to **`20–50 L`**.
+* **Volume & Turbo Pump Flow Dials:**
+  * Set `VP_CHAMBER` (Turbo) to **`20–30 L`** and leave powered continuously so `RAD_CHAMBER` rejects radiant heat into Luna's vacuum.
+  * Set all 7 filtration output pumps (`VP_N2`–`VP_POL`, Turbo) to **`100 L`** and `F_PUMP` (Turbo) to **`100 L`**.
+  * Set `PUMP_N2_OUT` (Regular) to **`10 L`** (maximizes Counterflow HX dwell time to hit `2,160 K`) and `PUMP_EXH_OUT` (Turbo) to **`20–50 L`**.
 * **Chamber Atmosphere Check:** Verify the interior **Gas Sensor** reads **`100–105 kPa`** and **`20–40 °C`** (`100% N2`) before igniting the first furnace batch.
 * **Logic Dial Mode:** Confirm `DIAL_RECIPE` is set to **`Mode = 9`** and turned to **`0` (Purge/Idle)** on initial power-up.
 
 ### Common Commissioning Symptoms & Fixes
 * **Symptom: Furnace chamber temperature climbs above `60 °C` (`333 K`) during high-temp smelting.**
-  * Verify `VP_CHAMBER` is turned **On** (`10–20 L`) and `RAD_CHAMBER` (5–8 Pipe Radiators) is exposed to Luna's `0 kPa` vacuum (not enclosed inside a frame). Increase `VP_CHAMBER` to `25–30 L` if running back-to-back `1,900 K` Astroloy batches.
+  * Verify `VP_CHAMBER` (Turbo) is turned **On** (`20–30 L`) and `RAD_CHAMBER` (5–8 Pipe Radiators) is exposed to Luna's `0 kPa` vacuum (not enclosed inside a frame). Increase `VP_CHAMBER` to `40–50 L` if running back-to-back `1,900 K` Astroloy batches.
 * **Symptom: `PR_CHAMBER` and `BPR_CHAMBER` click back and forth continuously.**
   * Confirm `BPR_CHAMBER` (`105 kPa`) is set at least `5 kPa` higher than `PR_CHAMBER` (`100 kPa`).
 * **Symptom: `VEND_ICE` is not dispensing ice into `ICE_CRUSHER`.**
@@ -126,8 +127,8 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 * **Symptom: `N2_HOT` is not heating or `PUMP_N2_OUT` never turns on.**
   * Check that the insulated tank is labelled **`N2_HOT`** (case-sensitive) and uses `Kit (Tank Insulated)`.
   * Confirm `EXH_HOT` has at least `5 kPa` of hot exhaust (`PA_EXH_IN`) and is at least `25 K` hotter than `N2_HOT`.
-* **Symptom: Cooled exhaust stays trapped upstream of `VALVE_BUS`.**
-  * Check `PA_EXH_OUT` temperature—`VALVE_BUS` remains closed until exhaust cools to **`≤ 350 K` (`77 °C`)**.
-  * Check `PA_MIX_BUS_HX` pressure—if `MIX_BUS` is above **`1,000 kPa`**, `HX_Controller.ic10` intentionally holds `VALVE_BUS` closed until the filtration spine clears `MIX_BUS` below `1,000 kPa`.
+* **Symptom: Cooled exhaust stays trapped in `PA_EXH_OUT` and `PUMP_EXH_OUT` won't run.**
+  * Verify `PUMP_EXH_OUT` is a **`Kit (Turbo Volume Pump)`** (`StructureTurboVolumePump`) and labelled **`PUMP_EXH_OUT`**.
+  * Check `PA_EXH_OUT` temperature (`≤ 350 K` required) and `PA_MIX_BUS_HX` pressure (`< 1,000 kPa` required).
 * **Symptom: Fuel/Oxidizer valves slam shut immediately during high-temp smelting.**
   * `AF_Manifold_Guard.ic10` detected both fuel (`CH4`/`H2`) and oxidizer (`O2`/`N2O`) inside `AF_IN` while manifold temperature was **`> 300 K`**. Purge `AF_IN` into the furnace (`SettingInput > 0`) or bleed residual hot gas before opening fuel and oxidizer valves simultaneously.

@@ -21,9 +21,9 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 
 ```mermaid
 flowchart TD
-    SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER Radiator Loop & <u>F_PUMP</u>)"]
+    SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER Turbo Loop & <u>F_PUMP</u>)"]
     SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
-    SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
+    SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Turbo Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
     SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Cooler, <u>N2_HOT</u> & N2_COLD)"]
     SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x Digital Valves, AF_IN Pipe, PA_AF_IN & COND_VALVE)"]
 
@@ -94,15 +94,15 @@ flowchart TD
   * **Exterior Buffer Tank (`N2_CHAMBER`):** Small Insulated Tank pre-charged to **`2,000–5,000 kPa`** with `20 °C` (`293 K`) Nitrogen (`[Black]`).
   * **Fill Regulator (`PR_CHAMBER`):** Pressure Regulator set to **`100 kPa`** feeding from `N2_CHAMBER` into `P_VENT_IN`.
   * **Thermal Relief Regulator (`BPR_CHAMBER`):** Back-Pressure Regulator set to **`105 kPa`** bleeding expanded warm Nitrogen from `P_VENT_OUT` back into `N2_CHAMBER` (`5 kPa` deadband prevents regulator oscillation).
-* **Continuous Active Heat Rejection (`VP_CHAMBER` + `RAD_CHAMBER`):**
-  * **Circulation Pump (`VP_CHAMBER`):** Volume Pump set to **`10–20 L`** (wired to constant power on `Red` or `XFMR_2` `Blue`) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (5–8x `Kit (Pipe Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
+* **Continuous Active Heat Rejection (`VP_CHAMBER` Turbo Pump + `RAD_CHAMBER`):**
+  * **Circulation Turbo Pump (`VP_CHAMBER`):** **Turbo Volume Pump** (`Kit (Turbo Volume Pump)`, `100 L` max) set to **`20–30 L`** (wired to constant power on `Red`) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (5–8x `Kit (Pipe Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
   * **Hardware Hardening:** Mount the **Advanced Furnace** flush against the welded steel frame wall so chutes exit the cell immediately, and use **`Cable Coil (Heavy)`** exclusively inside the cell.
 
 ```mermaid
 flowchart LR
     IN_MANIFOLD(["From Sub-System 5:<br/>Injected Charge [Orange]"])
     AF["<b>Advanced Furnace</b><br/>(Inside 1-Cell Welded Steel Frame)"]
-    F_PUMP["<b><u>F_PUMP</u></b><br/>(Volume Pump - Exhaust Recovery)"]
+    F_PUMP["<b><u>F_PUMP</u></b><br/>(Turbo Volume Pump @ 100 L)"]
     OUT_HX(["To Sub-System 4:<br/>Hot Exhaust [Purple]"])
 
     P_VENT_IN["<b>P_VENT_IN</b><br/>(Cool N2 Return Vent)"]
@@ -110,7 +110,7 @@ flowchart LR
     N2_CHAMBER[("<b>N2_CHAMBER Tank</b><br/>[Black] 2,000-5,000 kPa @ 20°C")]
     PR_CHAMBER["<b>PR_CHAMBER</b><br/>(Pressure Reg @ 100 kPa)"]
     BPR_CHAMBER["<b>BPR_CHAMBER</b><br/>(Back-Pressure Reg @ 105 kPa)"]
-    VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Volume Pump @ 10-20 L)"]
+    VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Turbo Volume Pump @ 20-30 L)"]
     RAD_CHAMBER["<b>RAD_CHAMBER</b><br/>(5-8x Pipe Radiators in Luna Vacuum)"]
 
     %% Links 0-2: Furnace Charge & Exhaust
@@ -213,7 +213,7 @@ flowchart TD
     F_POL -- "Unfiltered [Yellow]" --> WASTE_BUS
     WASTE_BUS -- "Direct Loop [Yellow]" --> MIX_BUS
 
-    %% Links 25-31: Filtered Outputs -> Storage Volume Pumps
+    %% Links 25-31: Filtered Outputs -> Storage Turbo Volume Pumps
     F_N2 -- "[Black]" --> OUT_N2
     F_O2 -- "[White]" --> OUT_O2
     F_H2 -- "[Red/Silver]" --> OUT_H2
@@ -264,14 +264,14 @@ flowchart LR
     IN_POL(["From Sub-System 2: Pol [Yellow]"])
 
     %% N2 Line
-    VP_N2["<b>VP_N2</b> (Volume Pump)"]
+    VP_N2["<b>VP_N2</b> (Turbo Pump @ 100 L)"]
     BPR_N2["<b>BPR_N2</b> (40 MPa) -> Vent"]
     PA_S_N2["<b>PA_STORE_N2</b> (XFMR_5)"]
     N2_RAW[("<b>N2_RAW Tank</b><br/>[Black] 40 MPa")]
     OUT_N2_TC(["To Sub-System 4: Ambient N2 [Black]"])
 
     %% O2 Line
-    VP_O2["<b>VP_O2</b> (Volume Pump)"]
+    VP_O2["<b>VP_O2</b> (Turbo Pump @ 100 L)"]
     BPR_O2["<b>BPR_O2</b> (40 MPa) -> Vent"]
     PA_S_O2["<b>PA_STORE_O2</b> (XFMR_5)"]
     T_O2[("<b>O2 Tank</b><br/>[White] 40 MPa")]
@@ -279,7 +279,7 @@ flowchart LR
     OUT_O2_AF(["To Sub-System 5: Reg. O2 [White]"])
 
     %% H2 Line
-    VP_H2["<b>VP_H2</b> (Volume Pump)"]
+    VP_H2["<b>VP_H2</b> (Turbo Pump @ 100 L)"]
     BPR_H2["<b>BPR_H2</b> (40 MPa) -> Vent"]
     PA_S_H2["<b>PA_STORE_H2</b> (XFMR_5)"]
     T_H2[("<b>H2 Tank</b><br/>[Red/Silver] 40 MPa")]
@@ -287,7 +287,7 @@ flowchart LR
     OUT_H2_AF(["To Sub-System 5: Reg. H2 [Red/Silver]"])
 
     %% CH4 Line
-    VP_CH4["<b>VP_CH4</b> (Volume Pump)"]
+    VP_CH4["<b>VP_CH4</b> (Turbo Pump @ 100 L)"]
     BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Vent"]
     PA_S_CH4["<b>PA_STORE_CH4</b> (XFMR_5)"]
     T_CH4[("<b>CH4 Tank</b><br/>[Red] 40 MPa")]
@@ -295,7 +295,7 @@ flowchart LR
     OUT_CH4_AF(["To Sub-System 5: Reg. CH4 [Red]"])
 
     %% N2O Line
-    VP_N2O["<b>VP_N2O</b> (Volume Pump)"]
+    VP_N2O["<b>VP_N2O</b> (Turbo Pump @ 100 L)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Pipe Heater ≥ 295 K)"]
     BPR_N2O["<b>BPR_N2O</b> (1.5 MPa) -> Vent"]
     T_N2O[("<b>N2O Tank</b><br/>[Green] 1.5 MPa")]
@@ -303,13 +303,13 @@ flowchart LR
     OUT_N2O_AF(["To Sub-System 5: Reg. N2O [Green]"])
 
     %% CO2 Line
-    VP_CO2["<b>VP_CO2</b> (Volume Pump)"]
+    VP_CO2["<b>VP_CO2</b> (Turbo Pump @ 100 L)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Pipe Heater ≥ 295 K)"]
     BPR_CO2["<b>BPR_CO2</b> (5.0 MPa) -> Vent"]
     T_CO2[("<b>CO2 Tank</b><br/>[Grey] 5.0 MPa")]
 
     %% Pol Line
-    VP_POL["<b>VP_POL</b> (Volume Pump)"]
+    VP_POL["<b>VP_POL</b> (Turbo Pump @ 100 L)"]
     BPR_POL["<b>BPR_POL</b> (1.5 MPa) -> Vent"]
     T_POL[("<b>Pol (X) Tank</b><br/>[Yellow] 1.5 MPa")]
 

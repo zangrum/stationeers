@@ -9,8 +9,9 @@
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–444)
 - [ ] **12x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_CHAMBER`)*
 - [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`)*
-- [ ] **11x `Kit (Volume Pump)`** *(7x `VP_*` filter outputs + 1x `F_PUMP` + 1x `VP_CHAMBER` cooling pump + 2x HX pumps)*
-- [ ] **9x `Kit (Pipe Valve)`** *(Place all **9x as Digital Valve** `VALVE_*` — +1 optional `VALVE_COLD`)*
+- [ ] **10x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `F_PUMP` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `PUMP_EXH_OUT` @ `20–50 L`)*
+- [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump for `PUMP_N2_OUT` to maximize Counterflow HX dwell time)*
+- [ ] **8x `Kit (Pipe Valve)`** *(Place all **8x as Digital Valve** `VALVE_*` — `VALVE_BUS` removed to prevent deadhead pipe bursts)*
 - [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
 - [ ] **23x `Kit (Pipe Radiator)`** *(15x `COOLER` waste-heat loop + 8x `RAD_CHAMBER` Luna chamber cooling loop)*
 - [ ] **10x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents)*
@@ -73,7 +74,7 @@
 - [ ] **23x `Kit (Pipe Radiator)`** — 15x on `COOLER`'s **Waste** pipe loop + 8x on `RAD_CHAMBER` (`VP_CHAMBER` Luna vacuum heat rejection loop).
 
 ## 4. Pumps, Regulators, Valves & Vents (Main System)
-- [ ] **9x `Kit (Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` on AF exhaust + 1x `VP_CHAMBER` (`10–20 L` continuous chamber radiator circulation).
+- [ ] **9x `Kit (Turbo Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` @ `100 L` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` (`100 L`) on AF exhaust + 1x `VP_CHAMBER` (`20–30 L` continuous chamber radiator circulation).
 - [ ] **9x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`).
 - [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` feeding `COOLER` from `N2_RAW` + 6x feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) stepping tank pressure down to `2,000–5,000 kPa` upstream of `AF_IN`.
 - [ ] **6x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — Controls gas injection from `O2`, Methane (`CH4`), Hydrogen (`H2`), `N2O`, Hot N2, and Cold N2 into `AF_IN` *(+1 optional `VALVE_COLD` if isolating `COOLER` feed)*.
@@ -99,12 +100,13 @@
 - [ ] **1x `Kit (Counterflow Heat Exchanger)`** (`HX`) — Transfers heat from `EXH_HOT` into `N2_RAW` / reheat loop without mixing gases.
 - [ ] **1x `Kit (Tank Insulated)`** (`EXH_HOT`) — High-temperature exhaust buffer tank stabilizing flow from `F_PUMP` into the HX Hot Inlet.
 - [ ] **4x `Kit (Pipe Analyzer)`** (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`) — Monitors exhaust inlet, N2 inlet, cooled exhaust outlet, plus duplicate **`PA_MIX_BUS_HX`** on `MIX_BUS` (`Transformer 3` network).
-- [ ] **3x `Kit (Pipe Valve)`** *(Placed as Digital Valve: `VALVE_N2_RAW`, `VALVE_REHEAT`, `VALVE_BUS`)* — Meters fresh `N2_RAW`, routes `N2_HOT` reheat loop when `< 2,160 K`, and acts as a `> 350 K` / `MIX_BUS < 1,000 kPa` safety cutoff.
-- [ ] **2x `Kit (Volume Pump)`** (`PUMP_N2_OUT`, `PUMP_EXH_OUT`) — `PUMP_N2_OUT` drives heated N2 into `N2_HOT`; `PUMP_EXH_OUT` evacuates cooled exhaust toward `VALVE_BUS`.
+- [ ] **2x `Kit (Pipe Valve)`** *(Placed as Digital Valve: `VALVE_N2_RAW`, `VALVE_REHEAT`)* — Meters fresh `N2_RAW` and routes `N2_HOT` reheat loop when `< 2,160 K` (`VALVE_BUS` removed to eliminate deadhead pipe-burst risk).
+- [ ] **1x `Kit (Volume Pump)`** (`PUMP_N2_OUT` @ `10 L`) — Regular `10 L` pump driving heated N2 into `N2_HOT` with maximum HX dwell time.
+- [ ] **1x `Kit (Turbo Volume Pump)`** (`PUMP_EXH_OUT` @ `20–50 L`) — Turbo pump discharging cooled exhaust (`≤ 350 K`) directly into `MIX_BUS` when `< 1,000 kPa`.
 - [ ] **54x `Kit (Pipe Insulated)`** — Isolates high-temp exhaust (`EXH_HOT`), reheat loop, and `N2_HOT` output (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–54)
 - [ ] **1x `Kit (Transformer)`** *(Placed as Small Transformer `XFMR_3`)* — Isolates the HX Controller data network from neighboring IC10 blocks.
-- [ ] **1x `Kit (IC Housing)`** + **1x `Integrated Circuit (IC10)`** — Automates `VALVE_N2_RAW`, `VALVE_REHEAT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, and `VALVE_BUS` cutoff logic (`HX_Controller.ic10`).
+- [ ] **1x `Kit (IC Housing)`** + **1x `Integrated Circuit (IC10)`** — Automates `VALVE_N2_RAW`, `VALVE_REHEAT`, `PUMP_N2_OUT`, and `PUMP_EXH_OUT` (`HX_Controller.ic10`).
 - [ ] **6x `Cable Coil (Heavy)`** — 60 heavy cable segments (`3×` routing buffer) for HX pumps, valves, and analyzers.
   - [ ] Coils 1–6 (1–60 cables)
 

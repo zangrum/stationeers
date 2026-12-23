@@ -1,4 +1,4 @@
-# Managed Counterflow Heat Exchanger Controller (With MIX_BUS Pressure Gate)
+# Managed Counterflow Heat Exchanger Controller (Deadhead-Free Turbo Exhaust Pump)
 # Matches HeatExhangerSubDiagram.md & New-Advanced-Furnace-Wiring.md (XFMR_3)
 #
 # Device Pins:
@@ -7,23 +7,26 @@
 # d2: PA_EXH_OUT   (Pipe Analyzer - Cooled Exhaust Outlet)
 # d3: VALVE_N2_RAW (Digital Valve - Fresh N2 Buffer Feed)
 # d4: VALVE_REHEAT (Digital Valve - N2_HOT Reheat Loop)
-# d5: VALVE_BUS    (Digital Valve - Safety Cutoff to MIX_BUS)
+# d5: (Spare)
 
 alias paExhIn    d0
 alias paN2In     d1
 alias paExhOut   d2
 alias vN2Raw     d3
 alias vReheat    d4
-alias vBus       d5
 
 # Batch-Targeted Devices on XFMR_3 Network (Use Labeller for exact names)
-define HASH_PUMP     HASH("StructureVolumePump")
-define NAME_N2_OUT   HASH("PUMP_N2_OUT")
-define NAME_EX_OUT   HASH("PUMP_EXH_OUT")
-define HASH_TANK     HASH("StructureTankInsulated")
-define NAME_N2_HOT   HASH("N2_HOT")
-define HASH_PA       HASH("StructurePipeAnalysizer")
-define NAME_PA_BUS   HASH("PA_MIX_BUS_HX")
+define HASH_PUMP_REG   HASH("StructureVolumePump")
+define NAME_N2_OUT     HASH("PUMP_N2_OUT")
+
+define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
+define NAME_EX_OUT     HASH("PUMP_EXH_OUT")
+
+define HASH_TANK       HASH("StructureTankInsulated")
+define NAME_N2_HOT     HASH("N2_HOT")
+
+define HASH_PA         HASH("StructurePipeAnalysizer")
+define NAME_PA_BUS     HASH("PA_MIX_BUS_HX")
 
 # Operating Thresholds
 define TARGET_N2_K     2160.0   # Target N2_HOT temperature (K)
@@ -55,8 +58,8 @@ main:
     lb rN2Press  HASH_TANK NAME_N2_HOT Pressure    Average
     lb rBusPress HASH_PA   NAME_PA_BUS Pressure    Average
 
-    # 2. Exhaust Transfer Gate:
-    # Open VALVE_BUS & PUMP_EXH_OUT ONLY if:
+    # 2. Direct Cooled Exhaust Transfer (Turbo Volume Pump - No Deadhead Valve):
+    # Run PUMP_EXH_OUT ONLY if:
     #   PA_EXH_OUT <= 350 K AND PA_EXH_OUT > 1 kPa AND PA_MIX_BUS_HX < 1,000 kPa
     sle rTmp rOutTemp  MAX_BUS_TEMP_K
     sgt r7   rOutPress 1.0
@@ -64,8 +67,7 @@ main:
     slt r7   rBusPress MAX_BUS_KPA
     and rTmp rTmp r7
 
-    s vBus On rTmp
-    sbn HASH_PUMP NAME_EX_OUT On rTmp
+    sbn HASH_PUMP_TURBO NAME_EX_OUT On rTmp
 
     # 3. Determine if usable heat is available from EXH_HOT
     sgt r7   rExhPress MIN_EXH_KPA
@@ -86,17 +88,17 @@ main:
 mode_raw:
     s vReheat On 0
     s vN2Raw  On 1
-    sbn HASH_PUMP NAME_N2_OUT On 1
+    sbn HASH_PUMP_REG NAME_N2_OUT On 1
     j main
 
 mode_reheat:
     s vN2Raw  On 0
     s vReheat On 1
-    sbn HASH_PUMP NAME_N2_OUT On 1
+    sbn HASH_PUMP_REG NAME_N2_OUT On 1
     j main
 
 idle_n2:
     s vN2Raw  On 0
     s vReheat On 0
-    sbn HASH_PUMP NAME_N2_OUT On 0
+    sbn HASH_PUMP_REG NAME_N2_OUT On 0
     j main

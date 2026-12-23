@@ -1,13 +1,13 @@
 # Recipe-Driven Advanced Furnace Smelting Controller (`AF_Recipe_Controller.ic10`)
 
 * **Script File:** [AF_Recipe_Controller.ic10](./AF_Recipe_Controller.ic10)
-* **Isolated Network:** Behind `XFMR_4` (`Transformer 4`) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
+* **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
 
 ## Overview & Purpose
 `AF_Recipe_Controller.ic10` automates alloy smelting in the **Advanced Furnace** using a **Logic Dial** (`0`–`9`), a **Methane (`CH4`) + Oxygen (`O2`)** combustion boost stage, and your dual-tank **Nitrogen (`N2_HOT` / `N2_COLD`)** thermal battery—paired with a **4-screen LED Console telemetry wall**.
 
 * **Two-Stage Thermal Regulation:** Uses pulsed `2:1` `CH4:O2` combustion bursts for rapid high-temperature climbs (`> 1,300 K`), then switches to flameless `N2_HOT` (`≥ 2,160 K`) and `N2_COLD` (`15–20 °C`) trimming so tight temperature bands (such as **Hastelloy** `950–1,000 K`) never overshoot.
-* **Precision Pressure Control:** Uses `N2_HOT`/`N2_COLD` injection to build pressure and throttles the Advanced Furnace's internal output pump (`SettingOutput` from `25 L` down to `3 L` near target) to nail narrow pressure windows like **Inconel** (`23.55–23.95 MPa`).
+* **Precision Pressure Control:** Uses `N2_HOT`/`N2_COLD` injection to build pressure and throttles the Advanced Furnace's internal output pump (`SettingOutput` from `25 L` down to `3 L` near target) while running the **`<u>F_PUMP</u>` Turbo Volume Pump** (`100 L` max) to nail narrow pressure windows like **Inconel** (`23.55–23.95 MPa`).
 * **4-Screen LED Telemetry Wall:** Drives four batch-named **Console LED Displays** (`<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`) without consuming any IC Housing screw pins (`d0`–`d5`).
 
 ---
@@ -33,7 +33,7 @@ Set your **Logic Dial** (`d0`) to `Mode = 9`. Each position targets the midpoint
 
 ---
 
-## Special Setup & Labeller Instructions (`XFMR_4` Network)
+## Special Setup & Labeller Instructions (`XFMR_4` — Green Network)
 
 ### 1. IC Housing Pinout (`d0`–`d5`)
 Wire the 6 screw pins on the **IC Housing** (`XFMR_4` network) to the following devices:
@@ -48,11 +48,11 @@ Wire the 6 screw pins on the **IC Housing** (`XFMR_4` network) to the following 
 | **`d5`** | `VALVE_N2_COLD` | Digital Valve | Meters `N2_COLD` (`15–20 °C`) into `AF_IN` for cooling & pressurization. |
 
 ### 2. Labeller Names for Batch-Controlled (`sbn`) Devices
-Use a **Labeller** with the **exact** case-sensitive names below for the exhaust pump and the 4 LED Console displays on the `XFMR_4` network:
+Use a **Labeller** with the **exact** case-sensitive names below for the exhaust turbo pump and the 4 LED Console displays on the `XFMR_4` (**Green**) network:
 
 | Device Type | Exact Labeller Name | Display Mode / Color Meaning |
 | :--- | :--- | :--- |
-| **Volume Pump** | `<u>F_PUMP</u>` | Runs automatically whenever the furnace bleeds exhaust (`SettingOutput > 0`). |
+| **Turbo Volume Pump** | `<u>F_PUMP</u>` | Must be **`StructureTurboVolumePump`** (`Kit (Turbo Volume Pump)`), set to **100 L**. Runs automatically whenever the furnace bleeds exhaust (`SettingOutput > 0`). |
 | **Console LED Display** | `<u>LED_RECIPE</u>` | Displays active Dial index (`0`–`9`). Color: **Blue (`0`)** when idle, **White (`6`)** when active. |
 | **Console LED Display** | `<u>LED_STATUS</u>` | Displays numeric status code (`0`–`6`, `99`). Color changes dynamically by state. |
 | **Console LED Display** | `<u>LED_TEMP</u>` | Displays current furnace temperature in **Kelvin (`K`)**. Color: **Red (`4`)** if too cold, **Orange (`3`)** if too hot, **Green (`2`)** in-band. |
@@ -97,7 +97,7 @@ alias vN2Hot     d4
 alias vN2Cold    d5
 
 # Batch-Targeted Device Hashes & Labeller Names on XFMR_4 Network
-define HASH_PUMP     HASH("StructureVolumePump")
+define HASH_PUMP     HASH("StructureTurboVolumePump")
 define NAME_FPUMP    HASH("F_PUMP")
 
 define HASH_LED      HASH("StructureConsoleLED5")
@@ -338,7 +338,7 @@ apply_outputs:
     s af SettingInput  rInFlow
     s af SettingOutput rOutFlow
 
-    # Run F_PUMP whenever furnace output pump is bleeding gas
+    # Run F_PUMP (Turbo Volume Pump) whenever furnace output pump is bleeding gas
     sgt r15 rOutFlow 0.0
     sbn HASH_PUMP NAME_FPUMP On r15
 
