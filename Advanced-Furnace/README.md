@@ -1,30 +1,32 @@
 # Stationeers — Automated Advanced Furnace & 7-Gas Conditioning System
 
-A complete, modular **Advanced Furnace** smelting, thermal battery, and non-blocking **7-gas separation** architecture built for **Stationeers (Gases Update: Methane + Hydrogen)**.
+A complete, modular **Advanced Furnace** smelting, thermal battery, automated ice-demand feeding, and non-blocking **7-gas separation** architecture built for **Stationeers (Gases Update: Methane + Hydrogen)**.
 
 ## System Highlights
 * **Zero-Loss Vacuum Smelting:** Houses the Advanced Furnace in an evacuated `0 kPa` steel frame enclosure to eliminate convective heat loss while passing ore and ingots through airtight chutes.
+* **Storage-Balanced Refrigerated Ice Feeding (`VEND_ICE`):** Automatically dispenses **Nitrogen**, **Oxite**, or **Volatiles** ice stacks from a **Refrigerated Vending Machine** into the Ice Crusher based on whichever storage tank (`N2_RAW`, `T_O2`, `T_CH4`/`T_H2`) has the lowest fill percentage—halting at `38 MPa` so pure gas is never wasted through overflow vents.
 * **Post-Gases Update 7-Gas Filtration (`~0 kPa` Output Differential):** Separates **Nitrogen (`N2`)**, **Oxygen (`O2`)**, **Hydrogen (`H2`)**, **Methane (`CH4`)**, **Nitrous Oxide (`N2O`)**, **Carbon Dioxide (`CO2`)**, and **Pollutants (`X`)** using a parallel `MIX_BUS` intake header, plain `WASTE_BUS` circulation, and dedicated output **Volume Pumps (`VP_*`)** on every filtered line.
 * **Non-Blocking Overfill & Anti-Liquefaction Protection:** Uses tank-side **Back-Pressure Regulators (`BPR_*` → Exterior Passive Vents)** (`40 MPa` for `N2`/`O2`/`H2`/`CH4`, `5.0 MPa` for `CO2`, `1.5 MPa` for `N2O`/`X`), inline **Pipe Heaters**, **Condensation Valves**, and a **`1,000 kPa` `MIX_BUS` throttle** so full low-pressure tanks never choke the filtration spine or condense in pipes.
 * **Dual-Tank Nitrogen Thermal Battery (`≥ 2,160 K` Hot / `15–20 °C` Cold):** Recovers furnace exhaust heat via a managed **Counterflow Heat Exchanger** into `N2_HOT` and chills `N2_COLD` via a **Medium Air Conditioner**, enabling flameless precision trimming for tight alloy bands (Invar, Inconel, Hastelloy, Waspaloy, Astroloy).
-* **Transformer-Isolated Data Networks (`XFMR_1`–`XFMR_4`):** Separates all four IC10 automation blocks behind dedicated **Small Transformers** using a strict **1-color-per-isolation-domain** wiring standard and duplicate Pipe Analyzers (`PA_MIX_BUS` + `PA_MIX_BUS_HX`).
+* **Transformer-Isolated Data Networks (`XFMR_1`–`XFMR_5`):** Separates all five IC10 automation blocks behind dedicated **Small Transformers** using a strict **1-color-per-isolation-domain** wiring standard and duplicate Pipe Analyzers (`PA_MIX_BUS`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`).
 
 ---
 
 ## Repository Documentation Index
 
 ### 1. Pre-Build Planning & Fabrication
-* **[PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md)** — Complete raw ore mining stacks, ingot smelting list, `3×` insulated pipe (`432`) and heavy cable (`360`) distance breakdowns, and printer-by-printer crafting queues.
+* **[PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md)** — Complete raw ore mining stacks, ingot smelting list, `3×` insulated pipe (`432`) and heavy cable (`390`) distance breakdowns, and printer-by-printer crafting queues.
 * **[BillOfMaterials.md](./BillOfMaterials.md)** — Consolidated checkable Master Fabrication Totals and itemized in-game `Kit (...)` counts across the main system and Counterflow Heat Exchanger sub-assembly.
 
 ### 2. Piping & Wiring Architecture
 * **[New-Advanced-Furnace.md](./New-Advanced-Furnace.md)** — Master System Overview Diagram, 5 color-coded Subsystem Diagrams (Vacuum Room, Filtration Spine, Pure Gas Storage, Thermal Conditioning, and `AF_IN` Injection Manifold), and pipe color reference.
-* **[New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_4`), domain-based wire color standard, duplicate Pipe Analyzer layout, and master Labeller checklist.
+* **[New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire color standard, duplicate Pipe Analyzer layout, and master Labeller checklist.
 * **[HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)** — Counterflow Heat Exchanger sub-assembly diagram, reheat loop (`< 2,160 K`), `≤ 350 K` exhaust safety cutoff, and `HX_Controller.ic10`.
 
 ### 3. IC10 Automation Scripts & Pinouts
 * **[FiltrationSpineController.md](./FiltrationSpineController.md)** (`Filtration_7Unit.ic10`) — Internal IC10 controller for all 7 Filtration Units and their paired `VP_*` output Volume Pumps.
 * **[Cooler_BusHeater.md](./Cooler_BusHeater.md)** (`Cooler_BusHeater.ic10`) — Controls `COOLER` (`N2_COLD`), `HEATER_BUS` (`293–295 K`), `HTR_N2O` / `HTR_CO2` storage heaters, and the `1,000 kPa` Ice Crusher throttle.
+* **[IceDemandController.md](./IceDemandController.md)** (`Ice_Demand_Controller.ic10`) — Controls the Refrigerated Vending Machine (`VEND_ICE`) to dispense balanced Nitrogen, Oxite, and Volatiles ice stacks based on storage fill ratios.
 * **[InputManifoldProtection.md](./InputManifoldProtection.md)** (`AF_Manifold_Guard.ic10`) — Auto-ignition safety lockout monitoring `AF_IN` to prevent premature `CH4`/`H2` + `O2`/`N2O` combustion above `300 K`.
 * **[AF_Recipe_Controller.md](./AF_Recipe_Controller.md)** (`AF_Recipe_Controller.ic10`) — Logic Dial (`0`–`9`) alloy recipe controller (Steel, Electrum, Solder, Invar, Constantan, Inconel, Waspaloy, Hastelloy, Astroloy/Stellite) with 4-screen LED Console telemetry.
 
@@ -55,11 +57,12 @@ Unlike pipes, wire colors in this build **strictly denote transformer isolation 
 
 | Wire Paint Color | Circuit Type | Isolation Domain / Purpose |
 | :--- | :--- | :--- |
-| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_4` (and optional heavy `Power` ports on `Advanced Furnace` / `Ice Crusher`). |
+| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_5`. |
 | **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Volume Pumps. |
 | **Blue** *(Solid)* | **Combined Power + Data** | **`XFMR_2` Domain:** Powers & connects `IC_COOL`, `COOLER`, `HEATER_BUS`, `HTR_N2O`, `HTR_CO2`, and `PA_*` analyzers. |
 | **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `VALVE_*`, and HX `PA_*` analyzers. |
 | **Green** *(Solid)* | **Combined Power + Data** | **`XFMR_4` Domain:** Powers & connects `IC_REC`, `IC_GRD`, `F_PUMP`, 6x manifold `VALVE_*`, `PA_AF_IN`, `DIAL_RECIPE`, and 4x LEDs. |
+| **Yellow** *(Solid)* | **Combined Power + Data** | **`XFMR_5` Domain:** Powers & connects `IC_ICE`, `VEND_ICE` Refrigerated Vending Machine, and storage demand `PA_*` analyzers. |
 | **White** *(Dashed)* | **Data-Only Port** | Dedicated logic-only connections for 2-port machines (`Advanced Furnace` and `Ice Crusher`) that have separate `Power` and `Data` ports. |
 
 ---
@@ -67,7 +70,7 @@ Unlike pipes, wire colors in this build **strictly denote transformer isolation 
 ## Quick Labeller Reference (Case-Sensitive)
 Every component **<u>underlined</u>** in the diagrams **must** be named with a **Labeller** using these exact strings before powering on the IC housings:
 
-| Isolated Domain | Exact Labeller Name | Device Type | Target Script |
+| Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
 | :--- | :--- | :--- | :--- |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
@@ -87,8 +90,8 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 1. **Mine & Smelt:** Gather all raw ores and smelt the required **Iron, Copper, Silicon, Steel, Gold, Silver, and Electrum** ingots using [PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md).
 2. **Print Kits:** Fabricate all kits across the **Hydraulic Pipe Bender**, **Electronics Printer**, and **Autolathe** using [BillOfMaterials.md](./BillOfMaterials.md).
 3. **Build Vacuum Room & Plumbing:** Construct the airtight furnace room, place all 5 piping subsystems from [New-Advanced-Furnace.md](./New-Advanced-Furnace.md) and [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md), and set all `BPR_*` and `PR_*` regulator dials before introducing gas.
-4. **Wire Isolated Networks:** Install `XFMR_1`–`XFMR_4` and wire each control block per [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md), keeping each transformer's downstream data network isolated.
-5. **Apply Labeller Names & Flash IC10 Chips:** Label all 11 batch-targeted devices, flash all 11 `Integrated Circuit (IC10)` chips, evacuate the furnace room to `0 kPa`, and begin crushing ice.
+4. **Wire Isolated Networks:** Install `XFMR_1`–`XFMR_5` and wire each control block per [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md), keeping each transformer's downstream data network isolated.
+5. **Apply Labeller Names & Flash IC10 Chips:** Label all 11 batch-targeted devices, flash all 12 `Integrated Circuit (IC10)` chips, evacuate the furnace room to `0 kPa`, load Nitrogen/Oxite/Volatiles ice into `VEND_ICE`, and turn on the Ice Crusher.
 
 ---
 
@@ -107,6 +110,9 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 * **Logic Dial Mode:** Confirm `DIAL_RECIPE` is set to **`Mode = 9`** and turned to **`0` (Purge/Idle)** on initial power-up.
 
 ### Common Commissioning Symptoms & Fixes
+* **Symptom: `VEND_ICE` is not dispensing ice into the Ice Crusher.**
+  * Verify `VEND_ICE` is turned **On** (required both to keep ice refrigerated and to accept `RequestHash` commands).
+  * Check `PA_MIX_BUS_ICE`—`Ice_Demand_Controller.ic10` holds dispensing whenever `MIX_BUS > 500 kPa` or `< 288 K`, or once all four storage tanks (`N2_RAW`, `T_O2`, `T_CH4`, `T_H2`) reach `≥ 37,240 kPa` (`98%` of `38 MPa`).
 * **Symptom: `N2_HOT` is not heating or `PUMP_N2_OUT` never turns on.**
   * Check that the insulated tank is labelled **`N2_HOT`** (case-sensitive) and uses `Kit (Tank Insulated)`.
   * Confirm `EXH_HOT` has at least `5 kPa` of hot exhaust (`PA_EXH_IN`) and is at least `25 K` hotter than `N2_HOT`.

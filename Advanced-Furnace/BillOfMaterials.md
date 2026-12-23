@@ -18,16 +18,16 @@
 - [ ] **3x `Kit (Pipe Heater)`** *(`HEATER_BUS`, `HTR_N2O`, and `HTR_CO2`)*
 
 ### Electronics Printer
-- [ ] **36x `Cable Coil (Heavy)`** *(360 heavy cable segments — `3×` routing buffer)*
-  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables) | [ ] Coils 31–36 (301–360 cables)
+- [ ] **39x `Cable Coil (Heavy)`** *(390 heavy cable segments — `3×` routing buffer across `XFMR_1`–`XFMR_5`)*
+  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables) | [ ] Coils 31–39 (301–390 cables)
 - [ ] **8x `Kit (Atmospherics)`** *(**7x Filtration Units** + **1x Medium Air Conditioner** `COOLER`)*
 - [ ] **14x `Gas Filter`** *(Medium or Heavy — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
   - [ ] 2x Nitrogen (`N2`) | [ ] 2x Oxygen (`O2`) | [ ] 2x Hydrogen (`H2`) | [ ] 2x Methane (`CH4`)
   - [ ] 2x Nitrous Oxide (`N2O`) | [ ] 2x Carbon Dioxide (`CO2`) | [ ] 2x Pollutants (`X`)
-- [ ] **11x `Integrated Circuit (IC10)`** *(4x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
-- [ ] **4x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_Recipe_Controller`, `HX_Controller`)*
-- [ ] **4x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_4` to isolate IC10 data networks)*
-- [ ] **8x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `PA_MIX_BUS`, `PA_N2_COLD`, `PA_N2_RAW`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`)*
+- [ ] **12x `Integrated Circuit (IC10)`** *(5x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
+- [ ] **5x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_Recipe_Controller`, `HX_Controller`, `Ice_Demand_Controller`)*
+- [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
+- [ ] **13x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `PA_MIX_BUS`, `PA_N2_COLD`, `PA_N2_RAW`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
 - [ ] **4x `Kit (Console)`** *(Telemetry displays: `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, `LED_PRESS`)*
 - [ ] **4x `Circuitboard (Display)`** *(Installed inside the 4 `Kit (Console)` telemetry displays)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** inside vacuum room for `0 kPa` verification)*
@@ -36,25 +36,27 @@
 ### Autolathe
 - [ ] **1x `Kit (Advanced Furnace)`** *(Installed inside vacuum room)*
 - [ ] **1x `Kit (Ice Crusher)`** *(Melts Oxite, Volatiles `CH4` + `H2`, and N2 ice)*
+- [ ] **1x `Kit (Vending Machine)`** *(Place as **Refrigerated Vending Machine** `VEND_ICE` feeding Ice Crusher chute)*
 - [ ] **~30x `Kit (Steel Frames)`** *(or `Kit (Wall)` — airtight insulated vacuum room enclosure)*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
 - [ ] **~50x `Steel Sheets`** *(For welding frames/walls airtight)*
   - [ ] Stack 1 (1–25) | [ ] Stack 2 (26–50)
 - [ ] **~25x `Plastic Sheets`** *(For sealing insulated walls/frames)*
   - [ ] Stack 1 (1–25)
-- [ ] **~10x `Kit (Chutes)`** *(Airtight ore input and ingot output chutes through vacuum wall)*
-  - [ ] Stack 1 (1–10)
+- [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes through vacuum wall + `VEND_ICE` -> `Ice Crusher` feed chute)*
+  - [ ] Stack 1 (1–12)
 
 ---
 
 ## 1. Core Machines & Enclosures (Main System)
 - [ ] **1x `Kit (Advanced Furnace)`** — Main smelting unit (installed inside the airtight vacuum room).
 - [ ] **1x `Kit (Ice Crusher)`** — Melts Oxite, Volatiles (Methane + Hydrogen), and Nitrogen ice into `MIX_BUS`.
+- [ ] **1x `Kit (Vending Machine)`** *(Placed as Refrigerated Vending Machine `VEND_ICE`)* — Stores ice stacks frozen and dispenses them on demand into the Ice Crusher chute.
 - [ ] **8x `Kit (Atmospherics)`** — Build **7x Filtration Units** (`N2`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `Pol`) + **1x Medium Air Conditioner** (`COOLER` for `N2_COLD`).
 - [ ] **~30x `Kit (Steel Frames)`** / **`Kit (Wall)`** — Builds the airtight vacuum enclosure around the Advanced Furnace.
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
-- [ ] **~10x `Kit (Chutes)`** — Inlet/outlet chutes through the vacuum room wall for ore input and ingot output without breaking the vacuum seal.
-  - [ ] Stack 1 (1–10)
+- [ ] **~12x `Kit (Chutes)`** — Inlet/outlet chutes through the vacuum room wall + `VEND_ICE` to `Ice Crusher` transfer chute.
+  - [ ] Stack 1 (1–12)
 
 ## 2. Tanks & Filters (Main System)
 - [ ] **10x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`), 1x Cold N2 (`N2_COLD`), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
@@ -79,15 +81,15 @@
 - [ ] **9x `Kit (Passive Vent)`** — 1x inside the vacuum room (for room evacuation) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`).
 
 ## 5. Sensors, Analyzers, Consoles & Automation (Main System)
-- [ ] **4x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN` (auto-ignition guard), 1x `PA_MIX_BUS` (`Transformer 2` bus heater & ice crusher throttle), 1x `PA_N2_COLD`, and 1x `PA_N2_RAW`.
+- [ ] **9x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, 1x `PA_MIX_BUS`, 1x `PA_N2_COLD`, 1x `PA_N2_RAW`, plus 5x on `XFMR_5` (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, and duplicate `PA_MIX_BUS_ICE`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — Installed inside the furnace room to verify **0 kPa** vacuum and detect accidental gas leaks.
 - [ ] **1x `Kit (Logic I/O)`** *(Placed as Logic Dial)* — `DIAL_RECIPE` (`Mode = 9`) wired to `d0` of `AF_Recipe_Controller.ic10` for selecting alloy recipes `0`–`9`.
 - [ ] **4x `Kit (Console)`** + **4x `Circuitboard (Display)`** — Telemetry wall displays batch-named `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, and `LED_PRESS`.
-- [ ] **3x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, and `XFMR_4` to create hard data firewalls between IC10 networks.
-- [ ] **3x `Kit (IC Housing)`** — 1x `Cooler_BusHeater.ic10`, 1x `AF_Manifold_Guard.ic10`, and 1x `AF_Recipe_Controller.ic10`.
-- [ ] **10x `Integrated Circuit (IC10)`** — 3x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
-- [ ] **30x `Cable Coil (Heavy)`** — 300 heavy cable segments (`3×` routing buffer) for main system power and data networks.
-  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables)
+- [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
+- [ ] **4x `Kit (IC Housing)`** — `Cooler_BusHeater.ic10`, `AF_Manifold_Guard.ic10`, `AF_Recipe_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
+- [ ] **11x `Integrated Circuit (IC10)`** — 4x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
+- [ ] **33x `Cable Coil (Heavy)`** — 330 heavy cable segments (`3×` routing buffer) for main system power and data networks.
+  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–33 (201–330 cables)
 
 ---
 
@@ -109,14 +111,15 @@
 ---
 
 ## 7. Complete Repository File Checklist (Remove Any Files Not on This List)
-*Use this checklist to verify your repository directory contains only the 10 current, up-to-date files and remove any legacy files.*
+*Use this checklist to verify your repository directory contains only the 11 current, up-to-date Markdown files (plus the 6 `.ic10` script files) and remove any legacy files.*
 
 - [ ] **`README.md`** — Master repository index, pipe/wire color legend, Labeller reference, and commissioning troubleshooting guide.
 - [ ] **`New-Advanced-Furnace.md`** — Master System Overview + 5 color-coded Subsystem Diagrams, Labeller underlines, and links to all script guides.
-- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_4`), gas-colored wires, and complete Labeller checklist.
+- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and complete Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram, Labeller setup (`N2_HOT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PA_MIX_BUS_HX`), and `HX_Controller.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Pinout, Labeller setup (`HTR_N2O`, `HTR_CO2`), and `Cooler_BusHeater.ic10` script.
+- [ ] **`IceDemandController.md`** — Pinout and `Ice_Demand_Controller.ic10` script for the Refrigerated Vending Machine (`VEND_ICE`).
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
 - [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
 - [ ] **`BillOfMaterials.md`** — This checkable Master Fabrication Totals and subsystem BOM document.

@@ -3,11 +3,12 @@
 ## Overview & Documentation Index
 This document covers the **piping topology**, **gas color coding**, and **subsystem architecture** for the **Advanced Furnace & Gas Conditioning System** (post-Gases Update: **Methane + Hydrogen**).
 
-* **Wiring & Transformer Isolation:** See [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) for data/power isolation transformers, duplicate Pipe Analyzers, and pinouts.
+* **Wiring & Transformer Isolation:** See [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) for data/power isolation transformers (`XFMR_1`–`XFMR_5`), duplicate Pipe Analyzers, and pinouts.
 * **Bill of Materials & Pre-Build Prep:** See [BillOfMaterials.md](./BillOfMaterials.md) and [PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md).
 * **IC10 Automation Scripts & Sub-Assembly Guides:**
   * **Filtration Spine Controller:** [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`)
   * **Thermal Conditioning & Bus Anti-Liquefaction Controller:** [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`)
+  * **Storage-Balanced Ice Demand Controller:** [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
   * **Counterflow Heat Exchanger Sub-Assembly:** [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10`)
   * **Input Manifold Safety Guard:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
   * **Alloy Recipe & 4-LED Telemetry Controller:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_Recipe_Controller.ic10`)
@@ -21,7 +22,7 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 ```mermaid
 flowchart TD
     SYS_1["<b>1. Vacuum Furnace Room</b><br/>(Advanced Furnace + <u>F_PUMP</u>)"]
-    SYS_2["<b>2. Filtration Spine</b><br/>(Ice Crusher + MIX_BUS + 7x Filtration Units)"]
+    SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + Ice Crusher + MIX_BUS + 7x Filtration)"]
     SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
     SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Cooler, <u>N2_HOT</u> & N2_COLD)"]
     SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x Digital Valves, AF_IN Pipe, PA_AF_IN & COND_VALVE)"]
@@ -120,20 +121,22 @@ flowchart LR
 
 ---
 
-## Subsystem 2: Main Gas Filtration Spine (Anti-Liquefaction Parallel `MIX_BUS`)
+## Subsystem 2: Main Gas Filtration Spine & Automated Ice Feed (`MIX_BUS`)
 
-Includes `MIX_BUS_BUF` (absorbs Ice Crusher molar spikes), `HEATER_BUS` (`293–295 K`), `PA_MIX_BUS`, `<u>PA_MIX_BUS_HX</u>`, `COND_BUS` (liquid drain), `BPR_BUS` (`1,500 kPa` emergency relief vent), and plain `WASTE_BUS` circulation.
+Includes `VEND_ICE` (Refrigerated Vending Machine feeding `Ice Crusher` via chute), `MIX_BUS_BUF` (absorbs Ice Crusher molar spikes), `HEATER_BUS` (`293–295 K`), three isolated duplicate Pipe Analyzers (`PA_MIX_BUS`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`), `COND_BUS` (liquid drain), `BPR_BUS` (`1,500 kPa` emergency relief vent), and plain `WASTE_BUS` circulation.
 
 ```mermaid
 flowchart TD
+    VEND_ICE["<b>VEND_ICE</b><br/>(Refrigerated Vending Machine)"]
     ICE["<b>Ice Crusher</b><br/>(Throttled if MIX_BUS > 1,000 kPa or < 285 K)"]
     IN_HX(["From Sub-System 4:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
     MIX_BUS["<b>MIX_BUS</b><br/>([Brown] Parallel Insulated Header)"]
     MIX_BUS_BUF[("<b>MIX_BUS_BUF</b><br/>(Small Insulated Buffer Tank)")]
     HEATER_BUS["<b>HEATER_BUS</b><br/>(Pipe Heater 293-295 K)"]
-    PA_MIX_BUS["<b>PA_MIX_BUS</b><br/>(Pipe Analyzer - Heater Loop)"]
-    PA_MIX_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b><br/>(Pipe Analyzer - HX Loop)"]
+    PA_MIX_BUS["<b>PA_MIX_BUS</b><br/>(Analyzer #1 - XFMR_2)"]
+    PA_MIX_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b><br/>(Analyzer #2 - XFMR_3)"]
+    PA_MIX_BUS_ICE["<b>PA_MIX_BUS_ICE</b><br/>(Analyzer #3 - XFMR_5)"]
     COND_BUS["<b>COND_BUS</b><br/>(Condensation Valve -> Liquid Drain)"]
     BPR_BUS["<b>BPR_BUS</b><br/>(Emergency Relief @ 1,500 kPa -> Vent)"]
     WASTE_BUS["<b>WASTE_BUS</b><br/>([Yellow] Plain Unfiltered Return Loop)"]
@@ -154,17 +157,21 @@ flowchart TD
     OUT_CO2(["To Sub-System 3: CO2 [Grey]"])
     OUT_POL(["To Sub-System 3: Pol [Yellow]"])
 
-    %% Links 0-7: Bus Conditioning, Buffer & Failsafes
+    %% Link 0: Chute Feed from Refrigerated Vending Machine
+    VEND_ICE -. "Ice Chute" .-> ICE
+
+    %% Links 1-9: Bus Conditioning, Buffer & Failsafes
     ICE -- "[Brown]" --> MIX_BUS
     IN_HX -- "[Brown]" --> MIX_BUS
     MIX_BUS -- "[Brown]" --> MIX_BUS_BUF
     MIX_BUS -- "[Brown]" --> HEATER_BUS
     MIX_BUS -- "[Brown]" --> PA_MIX_BUS
     MIX_BUS -- "[Brown]" --> PA_MIX_BUS_HX
+    MIX_BUS -- "[Brown]" --> PA_MIX_BUS_ICE
     MIX_BUS -- "[Brown]" --> COND_BUS
     MIX_BUS -- "[Brown]" --> BPR_BUS
 
-    %% Links 8-14: Parallel MIX_BUS Feeds -> All 7 Intakes
+    %% Links 10-16: Parallel MIX_BUS Feeds -> All 7 Intakes
     MIX_BUS -- "[Brown]" --> F_N2
     MIX_BUS -- "[Brown]" --> F_O2
     MIX_BUS -- "[Brown]" --> F_H2
@@ -173,7 +180,7 @@ flowchart TD
     MIX_BUS -- "[Brown]" --> F_CO2
     MIX_BUS -- "[Brown]" --> F_POL
 
-    %% Links 15-22: All 7 Unfiltered Exhausts -> Plain WASTE_BUS -> MIX_BUS
+    %% Links 17-24: All 7 Unfiltered Exhausts -> Plain WASTE_BUS -> MIX_BUS
     F_N2 -- "Unfiltered [Yellow]" --> WASTE_BUS
     F_O2 -- "Unfiltered [Yellow]" --> WASTE_BUS
     F_H2 -- "Unfiltered [Yellow]" --> WASTE_BUS
@@ -183,7 +190,7 @@ flowchart TD
     F_POL -- "Unfiltered [Yellow]" --> WASTE_BUS
     WASTE_BUS -- "Direct Loop [Yellow]" --> MIX_BUS
 
-    %% Links 23-29: Filtered Outputs -> Storage Volume Pumps
+    %% Links 25-31: Filtered Outputs -> Storage Volume Pumps
     F_N2 -- "[Black]" --> OUT_N2
     F_O2 -- "[White]" --> OUT_O2
     F_H2 -- "[Red/Silver]" --> OUT_H2
@@ -193,6 +200,7 @@ flowchart TD
     F_POL -- "[Yellow]" --> OUT_POL
 
     %% Boundary & Pipe Node Styling
+    style VEND_ICE fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style IN_HX fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
     style MIX_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
     style MIX_BUS_BUF fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
@@ -205,20 +213,23 @@ flowchart TD
     style OUT_CO2 fill:#2c3034,stroke:#95a5a6,stroke-width:3px,color:#fff
     style OUT_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    %% Pipe Link Colors (1-to-1 Indexed 0 to 29)
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#a0522d,stroke-width:3px
-    linkStyle 15,16,17,18,19,20,21,22,29 stroke:#f1c40f,stroke-width:3px
-    linkStyle 23 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 24 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 25 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 26 stroke:#e74c3c,stroke-width:3px
-    linkStyle 27 stroke:#2ecc71,stroke-width:3px
-    linkStyle 28 stroke:#95a5a6,stroke-width:3px
+    %% Pipe Link Colors (1-to-1 Indexed 0 to 31)
+    linkStyle 0 stroke:#3498db,stroke-width:3px,stroke-dasharray:5 5
+    linkStyle 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#a0522d,stroke-width:3px
+    linkStyle 17,18,19,20,21,22,23,24,31 stroke:#f1c40f,stroke-width:3px
+    linkStyle 25 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 26 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 27 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 28 stroke:#e74c3c,stroke-width:3px
+    linkStyle 29 stroke:#2ecc71,stroke-width:3px
+    linkStyle 30 stroke:#95a5a6,stroke-width:3px
 ```
 
 ---
 
 ## Subsystem 3: Pure Gas Storage System
+
+Includes the four storage demand Pipe Analyzers (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`) on the `XFMR_5` network that feed fill-level data back to `Ice_Demand_Controller.ic10`.
 
 ```mermaid
 flowchart LR
@@ -234,12 +245,14 @@ flowchart LR
     %% N2 Line
     VP_N2["<b>VP_N2</b> (Volume Pump)"]
     BPR_N2["<b>BPR_N2</b> (40 MPa) -> Vent"]
+    PA_S_N2["<b>PA_STORE_N2</b> (XFMR_5)"]
     N2_RAW[("<b>N2_RAW Tank</b><br/>[Black] 40 MPa")]
     OUT_N2_TC(["To Sub-System 4: Ambient N2 [Black]"])
 
     %% O2 Line
     VP_O2["<b>VP_O2</b> (Volume Pump)"]
     BPR_O2["<b>BPR_O2</b> (40 MPa) -> Vent"]
+    PA_S_O2["<b>PA_STORE_O2</b> (XFMR_5)"]
     T_O2[("<b>O2 Tank</b><br/>[White] 40 MPa")]
     PR_O2["<b>PR_O2</b> (Pressure Reg)"]
     OUT_O2_AF(["To Sub-System 5: Reg. O2 [White]"])
@@ -247,6 +260,7 @@ flowchart LR
     %% H2 Line
     VP_H2["<b>VP_H2</b> (Volume Pump)"]
     BPR_H2["<b>BPR_H2</b> (40 MPa) -> Vent"]
+    PA_S_H2["<b>PA_STORE_H2</b> (XFMR_5)"]
     T_H2[("<b>H2 Tank</b><br/>[Red/Silver] 40 MPa")]
     PR_H2["<b>PR_H2</b> (Pressure Reg)"]
     OUT_H2_AF(["To Sub-System 5: Reg. H2 [Red/Silver]"])
@@ -254,6 +268,7 @@ flowchart LR
     %% CH4 Line
     VP_CH4["<b>VP_CH4</b> (Volume Pump)"]
     BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Vent"]
+    PA_S_CH4["<b>PA_STORE_CH4</b> (XFMR_5)"]
     T_CH4[("<b>CH4 Tank</b><br/>[Red] 40 MPa")]
     PR_CH4["<b>PR_CH4</b> (Pressure Reg)"]
     OUT_CH4_AF(["To Sub-System 5: Reg. CH4 [Red]"])
@@ -277,34 +292,38 @@ flowchart LR
     BPR_POL["<b>BPR_POL</b> (1.5 MPa) -> Vent"]
     T_POL[("<b>Pol (X) Tank</b><br/>[Yellow] 1.5 MPa")]
 
-    %% 0-3: N2 Connections
+    %% 0-4: N2 Connections
     IN_N2 -- "[Black]" --> VP_N2
     VP_N2 -- "[Black]" --> BPR_N2
-    VP_N2 -- "[Black]" --> N2_RAW
+    VP_N2 -- "[Black]" --> PA_S_N2
+    PA_S_N2 -- "[Black]" --> N2_RAW
     N2_RAW -- "[Black]" --> OUT_N2_TC
 
-    %% 4-8: O2 Connections
+    %% 5-10: O2 Connections
     IN_O2 -- "[White]" --> VP_O2
     VP_O2 -- "[White]" --> BPR_O2
-    VP_O2 -- "[White]" --> T_O2
+    VP_O2 -- "[White]" --> PA_S_O2
+    PA_S_O2 -- "[White]" --> T_O2
     T_O2 -- "[White]" --> PR_O2
     PR_O2 -- "[White]" --> OUT_O2_AF
 
-    %% 9-13: H2 Connections
+    %% 11-16: H2 Connections
     IN_H2 -- "[Red/Silver]" --> VP_H2
     VP_H2 -- "[Red/Silver]" --> BPR_H2
-    VP_H2 -- "[Red/Silver]" --> T_H2
+    VP_H2 -- "[Red/Silver]" --> PA_S_H2
+    PA_S_H2 -- "[Red/Silver]" --> T_H2
     T_H2 -- "[Red/Silver]" --> PR_H2
     PR_H2 -- "[Red/Silver]" --> OUT_H2_AF
 
-    %% 14-18: CH4 Connections
+    %% 17-22: CH4 Connections
     IN_CH4 -- "[Red]" --> VP_CH4
     VP_CH4 -- "[Red]" --> BPR_CH4
-    VP_CH4 -- "[Red]" --> T_CH4
+    VP_CH4 -- "[Red]" --> PA_S_CH4
+    PA_S_CH4 -- "[Red]" --> T_CH4
     T_CH4 -- "[Red]" --> PR_CH4
     PR_CH4 -- "[Red]" --> OUT_CH4_AF
 
-    %% 19-24: N2O Connections
+    %% 23-28: N2O Connections
     IN_N2O -- "[Green]" --> VP_N2O
     VP_N2O -- "[Green]" --> HTR_N2O
     HTR_N2O -- "[Green]" --> BPR_N2O
@@ -312,13 +331,13 @@ flowchart LR
     T_N2O -- "[Green]" --> PR_N2O
     PR_N2O -- "[Green]" --> OUT_N2O_AF
 
-    %% 25-28: CO2 Connections
+    %% 29-32: CO2 Connections
     IN_CO2 -- "[Grey]" --> VP_CO2
     VP_CO2 -- "[Grey]" --> HTR_CO2
     HTR_CO2 -- "[Grey]" --> BPR_CO2
     HTR_CO2 -- "[Grey]" --> T_CO2
 
-    %% 29-31: Pol Connections
+    %% 33-35: Pol Connections
     IN_POL -- "[Yellow]" --> VP_POL
     VP_POL -- "[Yellow]" --> BPR_POL
     VP_POL -- "[Yellow]" --> T_POL
@@ -351,13 +370,13 @@ flowchart LR
     style T_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
     %% Pipe Link Colors
-    linkStyle 0,1,2,3 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 4,5,6,7,8 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 9,10,11,12,13 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 14,15,16,17,18 stroke:#e74c3c,stroke-width:3px
-    linkStyle 19,20,21,22,23,24 stroke:#2ecc71,stroke-width:3px
-    linkStyle 25,26,27,28 stroke:#95a5a6,stroke-width:3px
-    linkStyle 29,30,31 stroke:#f1c40f,stroke-width:3px
+    linkStyle 0,1,2,3,4 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 5,6,7,8,9,10 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 11,12,13,14,15,16 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 17,18,19,20,21,22 stroke:#e74c3c,stroke-width:3px
+    linkStyle 23,24,25,26,27,28 stroke:#2ecc71,stroke-width:3px
+    linkStyle 29,30,31,32 stroke:#95a5a6,stroke-width:3px
+    linkStyle 33,34,35 stroke:#f1c40f,stroke-width:3px
 ```
 
 ---

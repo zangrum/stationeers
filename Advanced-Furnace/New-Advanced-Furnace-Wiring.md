@@ -7,8 +7,9 @@
   * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning & Bus Heater — Power + Data).
   * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard & LEDs — Power + Data).
-  * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace**, **Ice Crusher**, and **IC Housing Data** ports).
-* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
+  * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine & Storage Demand Sensors — Power + Data).
+  * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
+* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
 * **Labeller Underlines (`<u>...</u>`):** Every component underlined below **must** be named with a **Labeller** using that exact case-sensitive string.
 
 ---
@@ -23,26 +24,28 @@ flowchart TD
     XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>(Data Firewall -> Thermal & Bus)"]
     XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>(Data Firewall -> Counterflow HX)"]
     XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>(Data Firewall -> Furnace & Guard)"]
+    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>(Data Firewall -> Ice Demand Vending)"]
 
-    %% 0-3: Main Heavy Power Trunk (Red)
+    %% 0-4: Main Heavy Power Trunk (Red)
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_1
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_2
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_3
     MAIN_BUS -- "Heavy Power [Red]" --> XFMR_4
+    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_5
 
     style MAIN_BUS fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
     style XFMR_1 fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style XFMR_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3 stroke:#e74c3c,stroke-width:3px
+    linkStyle 0,1,2,3,4 stroke:#e74c3c,stroke-width:3px
 ```
 
 ---
 
 ## Block 1: Filtration Spine Network (`XFMR_1` — All Orange)
-*Every Filtration Unit and Output Volume Pump (`VP_*`) is a 1-port device: a single **Orange** heavy cable bus powers all 14 devices and carries `d0` logic signals between each Filtration Unit's internal `IC10` chip and its paired `VP_*` pump. (Optionally add individual Small Transformers per unit if you want isolated manual power switches).*
 
 ```mermaid
 flowchart LR
@@ -76,7 +79,6 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — Blue + White Data)
-*All 1-port devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `<u>HTR_N2O</u>`, `<u>HTR_CO2</u>`) share one **Blue** Power + Data bus. The **Ice Crusher** has separate `Power` and `Data` ports: wire its `Power` port to **Blue** (or **Red** main power) and its `Data` port (`d5`) to **White (Data-Only)** so you never bridge data across power trunks.*
 
 ```mermaid
 flowchart LR
@@ -118,7 +120,6 @@ flowchart LR
 ---
 
 ## Block 3: Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `VALVE_N2_RAW`, `VALVE_REHEAT`, `VALVE_BUS`, `<u>PUMP_N2_OUT</u>`, `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
@@ -158,7 +159,6 @@ flowchart LR
 ---
 
 ## Block 4: Furnace, Manifold Guard & Telemetry Network (`XFMR_4` — Green + White Data)
-*All 1-port valves, sensors, pumps, and LED displays share one **Green** Power + Data bus so both `AF_Recipe_Controller` and `AF_Manifold_Guard` can read `PA_AF_IN` and control the shared valves. Because the **Advanced Furnace** has separate `Power` and `Data` ports, wire its heavy `Power` port to **Red** (or **Green**) and its `Data` port to **White (Data-Only)**.*
 
 ```mermaid
 flowchart LR
@@ -194,7 +194,7 @@ flowchart LR
     BUS_4 -- "[Green]" --> FPUMP
     BUS_4 -- "[Green]" --> LEDS
 
-    %% 13-14: Advanced Furnace (Green/Red Power Port + White Data-Only Port)
+    %% 13-14: Advanced Furnace (Green Power Port + White Data-Only Port)
     BUS_4 -- "Power Port [Green]" --> AF
     BUS_4 -. "Data-Only Port [White]" .-> AF
 
@@ -203,6 +203,40 @@ flowchart LR
 
     linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13 stroke:#2ecc71,stroke-width:3px
     linkStyle 14 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+```
+
+---
+
+## Block 5: Refrigerated Ice Demand Network (`XFMR_5` — All Yellow)
+*All 6 devices (`VEND_ICE` Refrigerated Vending Machine + 5 Pipe Analyzers) share a single **Yellow** Power + Data bus behind `XFMR_5`. No Labeller names are required in Block 5.*
+
+```mermaid
+flowchart LR
+    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>(Firewall: Red In -> Yellow Out)"]
+    BUS_5["<b>Block 5 Shared Bus [Yellow]</b><br/>(Combined Power + IC10 Data)"]
+    IC_ICE["<b>IC Housing: Ice_Demand_Controller</b><br/>(Ice_Demand_Controller.ic10)"]
+
+    VEND["<b>VEND_ICE</b> (d0)<br/>Refrigerated Vending Machine"]
+    PA_N2["<b>PA_STORE_N2</b> (d1)<br/>Pipe Analyzer (N2_RAW)"]
+    PA_O2["<b>PA_STORE_O2</b> (d2)<br/>Pipe Analyzer (T_O2)"]
+    PA_CH4["<b>PA_STORE_CH4</b> (d3)<br/>Pipe Analyzer (T_CH4)"]
+    PA_H2["<b>PA_STORE_H2</b> (d4)<br/>Pipe Analyzer (T_H2)"]
+    PA_BUS["<b>PA_MIX_BUS_ICE</b> (d5)<br/>Duplicate Analyzer #3 (MIX_BUS)"]
+
+    %% 0-7: Single Yellow Domain
+    XFMR_5 -- "Power + Data [Yellow]" --> BUS_5
+    BUS_5 -- "[Yellow]" --> IC_ICE
+    BUS_5 -- "[Yellow]" --> VEND
+    BUS_5 -- "[Yellow]" --> PA_N2
+    BUS_5 -- "[Yellow]" --> PA_O2
+    BUS_5 -- "[Yellow]" --> PA_CH4
+    BUS_5 -- "[Yellow]" --> PA_H2
+    BUS_5 -- "[Yellow]" --> PA_BUS
+
+    style XFMR_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
+    style BUS_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
+
+    linkStyle 0,1,2,3,4,5,6,7 stroke:#f1c40f,stroke-width:3px
 ```
 
 ---
