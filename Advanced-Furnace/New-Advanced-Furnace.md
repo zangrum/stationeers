@@ -8,7 +8,7 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 * **IC10 Automation Scripts & Sub-Assembly Guides:**
   * **Filtration Spine Controller:** [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`)
   * **Thermal Conditioning & Bus Anti-Liquefaction Controller:** [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`)
-  * **Storage-Balanced Ice Demand Controller:** [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
+  * **Storage-Balanced Ice Demand & Crusher Controller:** [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
   * **Counterflow Heat Exchanger Sub-Assembly:** [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10`)
   * **Input Manifold Safety Guard:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
   * **Alloy Recipe & 4-LED Telemetry Controller:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_Recipe_Controller.ic10`)
@@ -22,7 +22,7 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 ```mermaid
 flowchart TD
     SYS_1["<b>1. Vacuum Furnace Room</b><br/>(Advanced Furnace + <u>F_PUMP</u>)"]
-    SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + Ice Crusher + MIX_BUS + 7x Filtration)"]
+    SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
     SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
     SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Cooler, <u>N2_HOT</u> & N2_COLD)"]
     SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x Digital Valves, AF_IN Pipe, PA_AF_IN & COND_VALVE)"]
@@ -123,12 +123,12 @@ flowchart LR
 
 ## Subsystem 2: Main Gas Filtration Spine & Automated Ice Feed (`MIX_BUS`)
 
-Includes `VEND_ICE` (Refrigerated Vending Machine feeding `Ice Crusher` via chute), `MIX_BUS_BUF` (absorbs Ice Crusher molar spikes), `HEATER_BUS` (`293–295 K`), three isolated duplicate Pipe Analyzers (`PA_MIX_BUS`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`), `COND_BUS` (liquid drain), `BPR_BUS` (`1,500 kPa` emergency relief vent), and plain `WASTE_BUS` circulation.
+Includes `VEND_ICE` (Refrigerated Vending Machine feeding `<u>ICE_CRUSHER</u>` via chute), `MIX_BUS_BUF` (absorbs Ice Crusher molar spikes), `HEATER_BUS` (`293–295 K`), three isolated duplicate Pipe Analyzers (`PA_MIX_BUS`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`), `COND_BUS` (liquid drain), `BPR_BUS` (`1,500 kPa` emergency relief vent), and plain `WASTE_BUS` circulation.
 
 ```mermaid
 flowchart TD
     VEND_ICE["<b>VEND_ICE</b><br/>(Refrigerated Vending Machine)"]
-    ICE["<b>Ice Crusher</b><br/>(Throttled if MIX_BUS > 1,000 kPa or < 285 K)"]
+    ICE["<b><u>ICE_CRUSHER</u></b><br/>(Auto-Idle & Throttled > 1,000 kPa)"]
     IN_HX(["From Sub-System 4:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
     MIX_BUS["<b>MIX_BUS</b><br/>([Brown] Parallel Insulated Header)"]
@@ -228,8 +228,6 @@ flowchart TD
 ---
 
 ## Subsystem 3: Pure Gas Storage System
-
-Includes the four storage demand Pipe Analyzers (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`) on the `XFMR_5` network that feed fill-level data back to `Ice_Demand_Controller.ic10`.
 
 ```mermaid
 flowchart LR
