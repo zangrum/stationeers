@@ -7,7 +7,7 @@
   * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning, Bus Heater & Storage Line Heaters — Power + Data).
   * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard, `10 L` Stub Analyzers & LEDs — Power + Data).
-  * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher & Storage Demand Sensors — Power + Data).
+  * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher, Base Waste Recovery & Storage Demand Sensors — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
 * **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Pressure Regulators**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
 * **Labeller Underlines (`<u>...</u>`):** Every component underlined below **must** be named with a **Labeller** using that exact case-sensitive string.
@@ -24,7 +24,7 @@ flowchart TD
     XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>(Data Firewall -> Thermal & Bus)"]
     XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>(Data Firewall -> Counterflow HX)"]
     XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>(Data Firewall -> Furnace & Guard)"]
-    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>(Data Firewall -> Ice Demand & Crusher)"]
+    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>(Data Firewall -> Ice Demand & Base Waste)"]
     VP_CH["<b>VP_CHAMBER</b> (No Data)<br/>(Turbo Volume Pump @ 20-30 L)"]
 
     %% 0-5: Main Heavy Power Trunk (Red)
@@ -219,7 +219,8 @@ flowchart LR
 
 ---
 
-## Block 5: Refrigerated Ice Demand & Crusher Network (`XFMR_5` — Yellow + White Data)
+## Block 5: Refrigerated Ice Demand, Crusher & Base Waste Network (`XFMR_5` — Yellow + White Data)
+*All 1-port devices (`VEND_ICE`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>`, and regular `10 L` pump `<u>PUMP_BASE_WASTE</u>`) share the **Yellow** Power + Data bus behind `XFMR_5`, while `<u>ICE_CRUSHER</u>` uses **Yellow** Power + **White** Data-Only.*
 
 ```mermaid
 flowchart LR
@@ -233,9 +234,11 @@ flowchart LR
     PA_CH4["<b>PA_STORE_CH4</b> (d3)<br/>Pipe Analyzer (T_CH4)"]
     PA_H2["<b>PA_STORE_H2</b> (d4)<br/>Pipe Analyzer (T_H2)"]
     PA_BUS["<b>PA_MIX_BUS_ICE</b> (d5)<br/>Duplicate Analyzer #3 (MIX_BUS)"]
+    PA_WASTE["<b><u>PA_BASE_WASTE</u></b> (Batch lb)<br/>Pipe Analyzer (Base Waste Upstream)"]
+    P_WASTE["<b><u>PUMP_BASE_WASTE</u></b> Reg (Batch sbn)<br/>Volume Pump @ 10 L (Base Waste -> MIX_BUS)"]
     ICE["<b><u>ICE_CRUSHER</u></b> (Batch sbn)<br/>(2-Port: Yellow Power + White Data)"]
 
-    %% 0-7: Yellow Power + Data Bus
+    %% 0-9: Yellow Power + Data Bus
     XFMR_5 -- "Power + Data [Yellow]" --> BUS_5
     BUS_5 -- "[Yellow]" --> IC_ICE
     BUS_5 -- "[Yellow]" --> VEND
@@ -244,21 +247,23 @@ flowchart LR
     BUS_5 -- "[Yellow]" --> PA_CH4
     BUS_5 -- "[Yellow]" --> PA_H2
     BUS_5 -- "[Yellow]" --> PA_BUS
+    BUS_5 -- "[Yellow]" --> PA_WASTE
+    BUS_5 -- "[Yellow]" --> P_WASTE
 
-    %% 8-9: Ice Crusher (Yellow Power Port + White Data-Only Port)
+    %% 10-11: Ice Crusher (Yellow Power Port + White Data-Only Port)
     BUS_5 -- "Power Port [Yellow]" --> ICE
     BUS_5 -. "Data-Only Port [White]" .-> ICE
 
     style XFMR_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style BUS_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8 stroke:#f1c40f,stroke-width:3px
-    linkStyle 9 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#f1c40f,stroke-width:3px
+    linkStyle 11 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
 
-## Complete Labeller Checklist (All 20 Underlined Components)
+## Complete Labeller Checklist (All 22 Underlined Components)
 Use a **Labeller** with these exact case-sensitive strings before powering on the IC housings:
 
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
@@ -283,3 +288,5 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
 | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_PRESS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 5 (`XFMR_5` — Yellow)** | `ICE_CRUSHER` | Ice Crusher *(2-Port)* | `Ice_Demand_Controller.ic10` (`sbn`) |
+| **Block 5 (`XFMR_5` — Yellow)** | `PA_BASE_WASTE` | Pipe Analyzer *(Base waste upstream)* | `Ice_Demand_Controller.ic10` (`lb`) |
+| **Block 5 (`XFMR_5` — Yellow)** | `PUMP_BASE_WASTE` | Volume Pump *(Regular `10 L`)* | `Ice_Demand_Controller.ic10` (`sbn`) |

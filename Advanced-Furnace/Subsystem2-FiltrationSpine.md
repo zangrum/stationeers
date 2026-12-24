@@ -1,16 +1,19 @@
-# Subsystem 2: Main Gas Filtration Spine & Automated Ice Feed (`MIX_BUS`)
+# Subsystem 2: Main Gas Filtration Spine, Automated Ice Feed & Base Waste Recovery (`MIX_BUS`)
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_1` **Orange** for Filtration Units; `XFMR_2` **Blue** for `HEATER_BUS` & `PA_MIX_BUS`; `XFMR_3` **Purple** for `<u>PA_MIX_BUS_HX</u>`; `XFMR_5` **Yellow** + **White** Data for `VEND_ICE`, `<u>ICE_CRUSHER</u>` & `PA_MIX_BUS_ICE`)
+* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_1` **Orange** for Filtration Units; `XFMR_2` **Blue** for `HEATER_BUS` & `PA_MIX_BUS`; `XFMR_3` **Purple** for `<u>PA_MIX_BUS_HX</u>`; `XFMR_5` **Yellow** + **White** Data for `VEND_ICE`, `<u>ICE_CRUSHER</u>`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>` & `<u>PUMP_BASE_WASTE</u>`)
 * **Automation Scripts:** [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`), [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`), and [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`)
 
 ## Overview & Hardware Purpose
 * **Automated Refrigerated Ice Feed (`VEND_ICE` + `<u>ICE_CRUSHER</u>`):**
   * **`VEND_ICE` (`d0` on `XFMR_5` Yellow):** Refrigerated Vending Machine storing **Nitrogen**, **Oxite**, and **Volatiles** ice stacks frozen and dispensing them via chute into `<u>ICE_CRUSHER</u>` based on whichever storage tank (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`/`PA_STORE_H2`) has the lowest fill percentage (`< 98%` of `38 MPa`).
   * **`<u>ICE_CRUSHER</u>` (Batch `sbn` on `XFMR_5` Yellow + White Data):** Melts dispensed ice into `MIX_BUS`, pausing automatically if `PA_MIX_BUS_ICE > 1,000 kPa` or `< 285 K` and shutting down once storage is full.
+* **Base Atmospherics Waste Recovery (`<u>PA_BASE_WASTE</u>` + `<u>PUMP_BASE_WASTE</u>`):**
+  * **`<u>PA_BASE_WASTE</u>` (Batch `lb` on `XFMR_5` Yellow):** Mounted on the insulated waste line coming from your base's single filtration unit, verifying upstream pressure is `> 10 kPa`.
+  * **`<u>PUMP_BASE_WASTE</u>` (Regular Volume Pump @ `10 L`, Batch `sbn` on `XFMR_5` Yellow):** Transfers `Pol` + `N2O` (and any base `N2` carryover) into `MIX_BUS` next to `<u>ICE_CRUSHER</u>` whenever `PA_BASE_WASTE > 10 kPa`, `PA_MIX_BUS_ICE < 800 kPa`, and `PA_MIX_BUS_ICE ≥ 285 K`.
 * **`MIX_BUS` Conditioning, Duplicate Analyzers & Failsafes:**
   * **`MIX_BUS_BUF`:** Small Insulated Tank absorbing molar pressure spikes from `<u>ICE_CRUSHER</u>`.
-  * **`HEATER_BUS` (`d4` on `XFMR_2` Blue):** Pipe Heater warming `MIX_BUS` (`293–295 K`) whenever gas is present (`> 5 kPa`) so crushed-ice gas never condenses.
+  * **`HEATER_BUS` (`d4` on `XFMR_2` Blue):** Pipe Heater warming `MIX_BUS` (`293–295 K`) whenever gas is present (`> 5 kPa`) so crushed-ice gas and base waste gas never condense.
   * **3x Isolated Duplicate Pipe Analyzers:** **`PA_MIX_BUS`** (`d3` on `XFMR_2` Blue), **`<u>PA_MIX_BUS_HX</u>`** (Batch `lb` on `XFMR_3` Purple), and **`PA_MIX_BUS_ICE`** (`d5` on `XFMR_5` Yellow) give each IC10 block direct `MIX_BUS` telemetry without bridging transformer domains.
   * **`COND_BUS` & `BPR_BUS`:** `COND_BUS` drains any transient liquid droplets at the lowest point of `MIX_BUS`, while `BPR_BUS` (`1,500 kPa` → Exterior Passive Vent) provides passive overpressure relief.
 * **7-Gas Parallel Filtration Spine (`F_N2`–`F_POL` + `WASTE_BUS`):**
@@ -24,6 +27,9 @@
 flowchart TD
     VEND_ICE["<b>VEND_ICE</b><br/>(Refrigerated Vending Machine | XFMR_5 d0)"]
     ICE["<b><u>ICE_CRUSHER</u></b><br/>(Ice Crusher | XFMR_5 Batch sbn)"]
+    IN_BASE(["From Base Atmospherics:<br/>Single Filter Waste [Yellow]"])
+    PA_WASTE["<b><u>PA_BASE_WASTE</u></b><br/>(Upstream Analyzer | XFMR_5 Batch lb)"]
+    PUMP_WASTE["<b><u>PUMP_BASE_WASTE</u></b><br/>(Volume Pump @ 10 L | XFMR_5 Batch sbn)"]
     IN_HX(["From Counterflow HX:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
     MIX_BUS["<b>MIX_BUS</b><br/>([Brown] Parallel Insulated Header)"]
@@ -55,7 +61,12 @@ flowchart TD
     %% Link 0: Chute Feed from Refrigerated Vending Machine
     VEND_ICE -. "Ice Chute" .-> ICE
 
-    %% Links 1-9: Bus Conditioning, Buffer & Failsafes
+    %% Links 1-3: Base Atmospherics Waste Feed -> MIX_BUS
+    IN_BASE -- "[Yellow]" --> PA_WASTE
+    PA_WASTE -- "[Yellow]" --> PUMP_WASTE
+    PUMP_WASTE -- "Pol + N2O (< 800 kPa) [Brown]" --> MIX_BUS
+
+    %% Links 4-12: Bus Conditioning, Buffer & Failsafes
     ICE -- "[Brown]" --> MIX_BUS
     IN_HX -- "[Brown]" --> MIX_BUS
     MIX_BUS -- "[Brown]" --> MIX_BUS_BUF
@@ -66,7 +77,7 @@ flowchart TD
     MIX_BUS -- "[Brown]" --> COND_BUS
     MIX_BUS -- "[Brown]" --> BPR_BUS
 
-    %% Links 10-16: Parallel MIX_BUS Feeds -> All 7 Intakes
+    %% Links 13-19: Parallel MIX_BUS Feeds -> All 7 Intakes
     MIX_BUS -- "[Brown]" --> F_N2
     MIX_BUS -- "[Brown]" --> F_O2
     MIX_BUS -- "[Brown]" --> F_H2
@@ -75,7 +86,7 @@ flowchart TD
     MIX_BUS -- "[Brown]" --> F_CO2
     MIX_BUS -- "[Brown]" --> F_POL
 
-    %% Links 17-24: All 7 Unfiltered Exhausts -> WASTE_BUS -> MIX_BUS
+    %% Links 20-27: All 7 Unfiltered Exhausts -> WASTE_BUS -> MIX_BUS
     F_N2 -- "Unfiltered [Yellow]" --> WASTE_BUS
     F_O2 -- "Unfiltered [Yellow]" --> WASTE_BUS
     F_H2 -- "Unfiltered [Yellow]" --> WASTE_BUS
@@ -85,7 +96,7 @@ flowchart TD
     F_POL -- "Unfiltered [Yellow]" --> WASTE_BUS
     WASTE_BUS -- "Direct Loop [Yellow]" --> MIX_BUS
 
-    %% Links 25-31: Filtered Outputs -> Subsystem 3 Turbo Volume Pumps
+    %% Links 28-34: Filtered Outputs -> Subsystem 3 Turbo Volume Pumps
     F_N2 -- "[Black]" --> OUT_N2
     F_O2 -- "[White]" --> OUT_O2
     F_H2 -- "[Red/Silver]" --> OUT_H2
@@ -96,6 +107,7 @@ flowchart TD
 
     %% Boundary & Pipe Node Styling
     style VEND_ICE fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style IN_BASE fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style IN_HX fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
     style MIX_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
     style MIX_BUS_BUF fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
@@ -108,14 +120,14 @@ flowchart TD
     style OUT_CO2 fill:#2c3034,stroke:#95a5a6,stroke-width:3px,color:#fff
     style OUT_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    %% Pipe Link Colors (1-to-1 Indexed 0 to 31)
+    %% Pipe Link Colors (1-to-1 Indexed 0 to 34)
     linkStyle 0 stroke:#3498db,stroke-width:3px,stroke-dasharray:5 5
-    linkStyle 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#a0522d,stroke-width:3px
-    linkStyle 17,18,19,20,21,22,23,24,31 stroke:#f1c40f,stroke-width:3px
-    linkStyle 25 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 26 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 27 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 28 stroke:#e74c3c,stroke-width:3px
-    linkStyle 29 stroke:#2ecc71,stroke-width:3px
-    linkStyle 30 stroke:#95a5a6,stroke-width:3px
+    linkStyle 1,2,20,21,22,23,24,25,26,27,34 stroke:#f1c40f,stroke-width:3px
+    linkStyle 3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 stroke:#a0522d,stroke-width:3px
+    linkStyle 28 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 29 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 30 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 31 stroke:#e74c3c,stroke-width:3px
+    linkStyle 32 stroke:#2ecc71,stroke-width:3px
+    linkStyle 33 stroke:#95a5a6,stroke-width:3px
 ```
