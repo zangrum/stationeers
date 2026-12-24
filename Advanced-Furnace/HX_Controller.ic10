@@ -1,104 +1,115 @@
-# Managed Counterflow Heat Exchanger Controller (Deadhead-Free Turbo Exhaust Pump)
-# Matches HeatExhangerSubDiagram.md & New-Advanced-Furnace-Wiring.md (XFMR_3)
+# Counterflow Heat Exchanger Controller (Managed N2_HOT Reheat & Exhaust Cooling)
+# Matches New-Advanced-Furnace-Wiring.md (XFMR_3) & HeatExhangerSubDiagram.md
 #
 # Device Pins:
-# d0: PA_EXH_IN    (Pipe Analyzer - Hot Exhaust Inlet)
-# d1: PA_N2_IN     (Pipe Analyzer - Cold N2 Inlet)
-# d2: PA_EXH_OUT   (Pipe Analyzer - Cooled Exhaust Outlet)
-# d3: VALVE_N2_RAW (Digital Valve - Fresh N2 Buffer Feed)
-# d4: VALVE_REHEAT (Digital Valve - N2_HOT Reheat Loop)
+# d0: PA_EXH_IN    (Pipe Analyzer on EXH_HOT -> HX Top 1 Inlet)
+# d1: PA_N2_IN     (Pipe Analyzer on N2 -> HX Bottom 1 Inlet)
+# d2: PA_EXH_OUT   (Pipe Analyzer on HX Top 2 Cooled Exhaust Outlet)
+# d3: PR_N2_RAW    (Pressure Regulator @ 3,500 kPa on N2_RAW -> HX Inlet)
+# d4: VALVE_REHEAT (Digital Valve on N2_HOT -> HX Reheat Loop)
 # d5: (Spare)
+#
+# Batch-Targeted Devices on XFMR_3 (Use Labeller for exact names):
+# - "PA_N2_HOT"     (StructurePipeAnalysizer on N2_HOT tank header)
+# - "PUMP_N2_OUT"   (StructureVolumePump - Regular 10L pump)
+# - "PUMP_EXH_OUT"  (StructureTurboVolumePump - Turbo pump @ 20-50L)
+# - "PA_MIX_BUS_HX" (StructurePipeAnalysizer - Duplicate #2 on MIX_BUS)
 
 alias paExhIn    d0
 alias paN2In     d1
 alias paExhOut   d2
-alias vN2Raw     d3
+alias prN2Raw    d3
 alias vReheat    d4
 
-# Batch-Targeted Devices on XFMR_3 Network (Use Labeller for exact names)
+define HASH_PA         HASH("StructurePipeAnalysizer")
+define NAME_PA_HOT     HASH("PA_N2_HOT")
+define NAME_BUS_HX     HASH("PA_MIX_BUS_HX")
+
 define HASH_PUMP_REG   HASH("StructureVolumePump")
-define NAME_N2_OUT     HASH("PUMP_N2_OUT")
+define NAME_PUMP_N2    HASH("PUMP_N2_OUT")
 
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_EX_OUT     HASH("PUMP_EXH_OUT")
+define NAME_PUMP_EXH   HASH("PUMP_EXH_OUT")
 
-define HASH_TANK       HASH("StructureTankInsulated")
-define NAME_N2_HOT     HASH("N2_HOT")
+# Thresholds
+define TARGET_HOT_K    2160.0   # Minimum N2_HOT target temperature (2,160 K)
+define MAX_HOT_KPA     44000.0  # Stop adding fresh N2_RAW above 44 MPa
+define MIN_EXH_KPA     5.0      # Minimum EXH_HOT pressure to run HX
+define MIN_DELTA_K     25.0     # Exhaust must be at least 25 K hotter than N2_HOT
+define MAX_DISCH_K     350.0    # Max cooled exhaust temperature allowed into MIX_BUS
+define MAX_BUS_KPA     1000.0   # Throttle discharge if MIX_BUS > 1,000 kPa
+define MIN_EXH_OUT_KPA 1.0      # Minimum pressure in PA_EXH_OUT to run discharge pump
 
-define HASH_PA         HASH("StructurePipeAnalysizer")
-define NAME_PA_BUS     HASH("PA_MIX_BUS_HX")
-
-# Operating Thresholds
-define TARGET_N2_K     2160.0   # Target N2_HOT temperature (K)
-define MAX_N2_KPA      44000.0  # Max safe N2_HOT pressure (< 45 MPa)
-define MAX_BUS_TEMP_K  350.0    # Safety cutoff temperature before MIX_BUS
-define MAX_BUS_KPA     1000.0   # Hold exhaust until MIX_BUS < 1,000 kPa
-define MIN_EXH_KPA     5.0      # Minimum exhaust pressure to run HX
-define MIN_DELTA_T     25.0     # Minimum temperature gradient (T_exh > T_n2 + 25 K)
-
+# Registers
 alias rExhTemp   r0
 alias rExhPress  r1
-alias rN2Temp    r2
-alias rN2Press   r3
+alias rHotTemp   r2
+alias rHotPress  r3
 alias rOutTemp   r4
 alias rOutPress  r5
 alias rBusPress  r6
-alias rTmp       r7
+alias rCanHeat   r7
+alias rNeedReht  r8
+alias rRawOpen   r9
+alias rRehtOpen  r10
+alias rN2Pump    r11
+alias rExhPump   r12
+alias rTmp       r13
 
 main:
     yield
+    move rRawOpen  0
+    move rRehtOpen 0
+    move rN2Pump   0
+    move rExhPump  0
 
-    # 1. Read Exhaust Inlet, Cooled Exhaust Outlet, N2_HOT, and PA_MIX_BUS_HX
-    l rExhTemp  paExhIn  Temperature
-    l rExhPress paExhIn  Pressure
-    l rOutTemp  paExhOut Temperature
-    l rOutPress paExhOut Pressure
+    # Read sensors
+    l  rExhTemp  paExhIn  Temperature
+    l  rExhPress paExhIn  Pressure
+    l  rOutTemp  paExhOut Temperature
+    l  rOutPress paExhOut Pressure
+    lb rHotTemp  HASH_PA NAME_PA_HOT Temperature Average
+    lb rHotPress HASH_PA NAME_PA_HOT Pressure    Average
+    lb rBusPress HASH_PA NAME_BUS_HX Pressure    Average
 
-    lb rN2Temp   HASH_TANK NAME_N2_HOT Temperature Average
-    lb rN2Press  HASH_TANK NAME_N2_HOT Pressure    Average
-    lb rBusPress HASH_PA   NAME_PA_BUS Pressure    Average
+    # 1. Check if hot exhaust is available and meaningfully hotter than N2_HOT
+    sgt rCanHeat rExhPress MIN_EXH_KPA
+    add rTmp rHotTemp MIN_DELTA_K
+    sgt rTmp rExhTemp rTmp
+    and rCanHeat rCanHeat rTmp
 
-    # 2. Direct Cooled Exhaust Transfer (Turbo Volume Pump - No Deadhead Valve):
-    # Run PUMP_EXH_OUT ONLY if:
-    #   PA_EXH_OUT <= 350 K AND PA_EXH_OUT > 1 kPa AND PA_MIX_BUS_HX < 1,000 kPa
-    sle rTmp rOutTemp  MAX_BUS_TEMP_K
-    sgt r7   rOutPress 1.0
-    and rTmp rTmp r7
-    slt r7   rBusPress MAX_BUS_KPA
-    and rTmp rTmp r7
+    beqz rCanHeat check_exhaust_discharge
 
-    sbn HASH_PUMP_TURBO NAME_EX_OUT On rTmp
+    # 2. Decide between Reheat Loop (< 2,160 K) and Fresh N2_RAW Charging (>= 2,160 K)
+    slt rNeedReht rHotTemp TARGET_HOT_K
+    bnez rNeedReht run_reheat
 
-    # 3. Determine if usable heat is available from EXH_HOT
-    sgt r7   rExhPress MIN_EXH_KPA
-    sub rTmp rExhTemp  rN2Temp
-    sgt r6   rTmp      MIN_DELTA_T
-    and r6   r6 r7
+    # Fresh N2_RAW charging mode (N2_HOT >= 2,160 K and < 44 MPa)
+    slt rTmp rHotPress MAX_HOT_KPA
+    beqz rTmp check_exhaust_discharge
+    move rRawOpen 1
+    move rN2Pump  1
+    j check_exhaust_discharge
 
-    slt r7   rN2Press  MAX_N2_KPA
-    and r6   r6 r7
-    beqz r6 idle_n2
+run_reheat:
+    # Recirculate N2_HOT through HX until >= 2,160 K (requires > 100 kPa in N2_HOT)
+    sgt rTmp rHotPress 100.0
+    beqz rTmp check_exhaust_discharge
+    move rRehtOpen 1
+    move rN2Pump   1
 
-    # 4. Select N2 Feed Mode (Reheat Loop vs. Fresh N2_RAW)
-    slt rTmp rN2Temp  TARGET_N2_K
-    sgt r7   rN2Press 500.0
-    and rTmp rTmp r7
-    bnez rTmp mode_reheat
+check_exhaust_discharge:
+    # 3. Discharge cooled exhaust to MIX_BUS only when <= 350 K and MIX_BUS < 1,000 kPa
+    sle rExhPump rOutTemp  MAX_DISCH_K
+    slt rTmp     rBusPress MAX_BUS_KPA
+    and rExhPump rExhPump  rTmp
+    sgt rTmp     rOutPress MIN_EXH_OUT_KPA
+    and rExhPump rExhPump  rTmp
 
-mode_raw:
-    s vReheat On 0
-    s vN2Raw  On 1
-    sbn HASH_PUMP_REG NAME_N2_OUT On 1
-    j main
+    # Apply actuator states
+    s   prN2Raw On rRawOpen
+    s   vReheat On rRehtOpen
+    sbn HASH_PUMP_REG   NAME_PUMP_N2  On rN2Pump
+    sbn HASH_PUMP_TURBO NAME_PUMP_EXH On rExhPump
 
-mode_reheat:
-    s vN2Raw  On 0
-    s vReheat On 1
-    sbn HASH_PUMP_REG NAME_N2_OUT On 1
-    j main
-
-idle_n2:
-    s vN2Raw  On 0
-    s vReheat On 0
-    sbn HASH_PUMP_REG NAME_N2_OUT On 0
     j main

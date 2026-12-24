@@ -82,7 +82,7 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — All Blue)
-*All 9 powered devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2` (`<u>N2_COLD</u>` is a passive tank read via `lb`).*
+*All 10 powered devices (`PA_COOL_LOOP`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PA_N2_COLD</u>`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`.*
 
 ```mermaid
 flowchart LR
@@ -90,25 +90,27 @@ flowchart LR
     BUS_2["<b>Block 2 Shared Bus [Blue]</b><br/>(Combined Power + IC10 Data)"]
     IC_COOL["<b>IC Housing: Cooler_BusHeater</b><br/>(Cooler_BusHeater.ic10)"]
 
-    PA_COLD["<b>PA_N2_COLD</b> (d0)"]
+    PA_LOOP["<b>PA_COOL_LOOP</b> (d0)"]
     COOLER["<b>COOLER</b> (d1)"]
     PA_RAW["<b>PA_N2_RAW</b> (d2)"]
     PA_BUS["<b>PA_MIX_BUS</b> (d3)"]
     HTR_BUS["<b>HEATER_BUS</b> (d4)"]
     PR_COOL["<b>PR_COOLER</b> (d5)"]
+    PA_COLD["<b><u>PA_N2_COLD</u></b> (Batch lb)"]
     P_COLD["<b><u>PUMP_N2_COLD</u></b> Turbo (Batch sbn)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
 
-    %% 0-10: Single Blue Domain
+    %% 0-11: Single Blue Domain
     XFMR_2 -- "Power + Data [Blue]" --> BUS_2
     BUS_2 -- "[Blue]" --> IC_COOL
-    BUS_2 -- "[Blue]" --> PA_COLD
+    BUS_2 -- "[Blue]" --> PA_LOOP
     BUS_2 -- "[Blue]" --> COOLER
     BUS_2 -- "[Blue]" --> PA_RAW
     BUS_2 -- "[Blue]" --> PA_BUS
     BUS_2 -- "[Blue]" --> HTR_BUS
     BUS_2 -- "[Blue]" --> PR_COOL
+    BUS_2 -- "[Blue]" --> PA_COLD
     BUS_2 -- "[Blue]" --> P_COLD
     BUS_2 -- "[Blue]" --> HTR_N2O
     BUS_2 -- "[Blue]" --> HTR_CO2
@@ -116,13 +118,13 @@ flowchart LR
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style BUS_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#3498db,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#3498db,stroke-width:3px
 ```
 
 ---
 
 ## Block 3: Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `VALVE_N2_RAW`, `VALVE_REHEAT`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
+*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PR_N2_RAW`, `VALVE_REHEAT`, `<u>PA_N2_HOT</u>`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
@@ -133,20 +135,22 @@ flowchart LR
     PA_EXH_IN["<b>PA_EXH_IN</b> (d0)"]
     PA_N2_IN["<b>PA_N2_IN</b> (d1)"]
     PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)"]
-    V_RAW["<b>VALVE_N2_RAW</b> (d3)"]
+    PR_RAW["<b>PR_N2_RAW</b> (d3)"]
     V_REHEAT["<b>VALVE_REHEAT</b> (d4)"]
+    PA_HOT["<b><u>PA_N2_HOT</u></b> (Batch lb)"]
     P_N2["<b><u>PUMP_N2_OUT</u></b> Reg (Batch sbn)"]
     P_EXH["<b><u>PUMP_EXH_OUT</u></b> Turbo (Batch sbn)"]
     PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lb)"]
 
-    %% 0-9: Single Purple Domain
+    %% 0-10: Single Purple Domain
     XFMR_3 -- "Power + Data [Purple]" --> BUS_3
     BUS_3 -- "[Purple]" --> IC_HX
     BUS_3 -- "[Purple]" --> PA_EXH_IN
     BUS_3 -- "[Purple]" --> PA_N2_IN
     BUS_3 -- "[Purple]" --> PA_EXH_OUT
-    BUS_3 -- "[Purple]" --> V_RAW
+    BUS_3 -- "[Purple]" --> PR_RAW
     BUS_3 -- "[Purple]" --> V_REHEAT
+    BUS_3 -- "[Purple]" --> PA_HOT
     BUS_3 -- "[Purple]" --> P_N2
     BUS_3 -- "[Purple]" --> P_EXH
     BUS_3 -- "[Purple]" --> PA_BUS_HX
@@ -154,7 +158,7 @@ flowchart LR
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#9b59b6,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#9b59b6,stroke-width:3px
 ```
 
 ---
@@ -256,10 +260,10 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
 | :--- | :--- | :--- | :--- |
 | **Block 2 (`XFMR_2` — Blue)** | `PUMP_N2_COLD` | **Turbo Volume Pump** *(`100 L` max)* | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 2 (`XFMR_2` — Blue)** | `N2_COLD` | Insulated Tank *(Passive — no wire)* | `Cooler_BusHeater.ic10` (`lb`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` tank line)* | `Cooler_BusHeater.ic10` (`lb`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3` — Purple)** | `N2_HOT` | Insulated Tank *(Passive — no wire)* | `HX_Controller.ic10` (`lb`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lb`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |

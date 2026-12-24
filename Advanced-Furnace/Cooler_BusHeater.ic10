@@ -2,16 +2,16 @@
 # Isolated Network: XFMR_2 (Blue Domain)
 #
 # Device Pins:
-# d0: PA_N2_COLD    (Pipe Analyzer inside closed COOLER recirculation loop)
-# d1: COOLER        (Medium Air Conditioner chilling COOLER_LOOP)
-# d2: PA_N2_RAW     (Pipe Analyzer on N2_RAW buffer line - skips if unwired)
-# d3: PA_MIX_BUS    (Pipe Analyzer #1 on main MIX_BUS manifold)
-# d4: HEATER_BUS    (Pipe Heater mounted directly on MIX_BUS)
-# d5: VALVE_COOL_IN (Digital Valve charging COOLER_LOOP from PR_COOLER)
+# d0: PA_COOL_LOOP (Pipe Analyzer inside closed COOLER recirculation loop)
+# d1: COOLER       (Medium Air Conditioner chilling COOLER_LOOP)
+# d2: PA_N2_RAW    (Pipe Analyzer on N2_RAW buffer line - skips if unwired)
+# d3: PA_MIX_BUS   (Pipe Analyzer #1 on main MIX_BUS manifold)
+# d4: HEATER_BUS   (Pipe Heater mounted directly on MIX_BUS)
+# d5: PR_COOLER    (Pressure Regulator @ 4,000 kPa - fills & isolates COOLER_LOOP)
 #
 # Batch-Targeted Devices on XFMR_2 (Use Labeller for exact names):
 # - "PUMP_N2_COLD" (StructureTurboVolumePump)
-# - "N2_COLD"      (StructureTankInsulated)
+# - "PA_N2_COLD"   (StructurePipeAnalysizer on N2_COLD tank line)
 # - "HTR_N2O"      (StructurePipeHeater)
 # - "HTR_CO2"      (StructurePipeHeater)
 
@@ -20,7 +20,7 @@ alias cooler      d1
 alias paRaw       d2
 alias paBus       d3
 alias heaterBus   d4
-alias vCoolIn     d5
+alias prCooler    d5
 
 define HASH_HEATER     HASH("StructurePipeHeater")
 define NAME_HTR_N2O    HASH("HTR_N2O")
@@ -29,8 +29,8 @@ define NAME_HTR_CO2    HASH("HTR_CO2")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 define NAME_PUMP_COLD  HASH("PUMP_N2_COLD")
 
-define HASH_TANK       HASH("StructureTankInsulated")
-define NAME_N2_COLD    HASH("N2_COLD")
+define HASH_PA         HASH("StructurePipeAnalysizer")
+define NAME_PA_COLD    HASH("PA_N2_COLD")
 
 # Closed-Loop Chilling Thresholds
 define TARGET_COLD_K   291.0    # Target chilled temperature (291 K = ~18°C)
@@ -63,13 +63,13 @@ main:
     # --- 1. Closed-Loop Batch Chiller State Machine ---
     l  rLoopTemp  paLoop Temperature
     l  rLoopPress paLoop Pressure
-    lb rTankPress HASH_TANK NAME_N2_COLD Pressure Average
+    lb rTankPress HASH_PA NAME_PA_COLD Pressure Average
 
     beq rState 1 state_chill
     beq rState 2 state_transfer
 
 state_fill:
-    # Idle/Fill: Stop if N2_COLD tank is already >= 38 MPa
+    # Idle/Fill: Stop if N2_COLD tank line is already >= 38 MPa
     s cooler On 0
     sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
     bge rTankPress MAX_TANK_KPA fill_close
@@ -80,23 +80,23 @@ state_fill:
     blt rTmp MIN_RAW_KPA fill_close
 
 fill_check_loop:
-    # Once loop reaches 3,500 kPa, close intake valve and switch to Chill state
+    # Once loop reaches 3,500 kPa, switch PR_COOLER Off and enter Chill state
     bge rLoopPress LOOP_CHARGE_KPA start_chill
-    s vCoolIn On 1
+    s prCooler On 1
     j bus_heater
 
 fill_close:
-    s vCoolIn On 0
+    s prCooler On 0
     j bus_heater
 
 start_chill:
-    s vCoolIn On 0
+    s prCooler On 0
     move rState 1
     j bus_heater
 
 state_chill:
-    # Recirculate inside closed loop with intake & transfer pump closed until <= 291 K
-    s vCoolIn On 0
+    # Recirculate inside closed loop with PR_COOLER & transfer pump off until <= 291 K
+    s prCooler On 0
     sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
     ble rLoopTemp TARGET_COLD_K start_transfer
     s cooler On 1
@@ -109,7 +109,7 @@ start_transfer:
 
 state_transfer:
     # Pump chilled (<= 291 K) batch into N2_COLD tank until loop < 50 kPa
-    s vCoolIn On 0
+    s prCooler On 0
     s cooler On 0
     ble rLoopPress LOOP_EMPTY_KPA finish_transfer
     bge rTankPress MAX_TANK_KPA finish_transfer

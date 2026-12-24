@@ -24,7 +24,7 @@ flowchart TD
     SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER + 1x Medium Radiator & <u>F_PUMP</u>)"]
     SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
     SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Turbo Volume Pumps, Overflow BPRs, Heaters & High-Pressure Tanks)"]
-    SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Closed-Loop Batch Cooler, <u>N2_HOT</u> & <u>N2_COLD</u>)"]
+    SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Closed-Loop Batch Cooler, <u>PA_N2_HOT</u> & <u>PA_N2_COLD</u>)"]
     SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x PR_* -> 1-Pipe 10L Stubs + <u>PA_STUB_*</u> -> 6x Valves -> AF_IN)"]
 
     %% 0: Furnace Exhaust -> Thermal Conditioning (Purple)
@@ -396,13 +396,15 @@ flowchart LR
 
 ---
 
-## Subsystem 4: Nitrogen Thermal Conditioning (Closed-Loop Batch Chiller)
+## Subsystem 4: Nitrogen Thermal Conditioning (Closed-Loop Batch Chiller & Tank Analyzers)
 
-* **`COOLER` Closed-Loop Batch Chiller (`18 °C` / `291 K` Guaranteed):**
-  * Because a Stationeers Air Conditioner lowers gas temperature incrementally on each pass, **`PR_COOLER` (`d5`, set to `4,000 kPa`)** switches `On = 1` to admit a `3,500 kPa` batch into **`COOLER_LOOP`**, then switches `On = 0` (acting as a shutoff/check valve) so `COOLER` recirculates the trapped gas (`COOLER` Output → `PA_N2_COLD` → `COOLER` Input) until `PA_N2_COLD` reaches **`≤ 291 K` (`18 °C`)**.
-  * Once `PA_N2_COLD ≤ 291 K`, **`<u>PUMP_N2_COLD</u>`** (Turbo Volume Pump @ `100 L`) transfers the verified cold Nitrogen into **`<u>N2_COLD</u>`** (`≤ 38,000 kPa` cap).
-  * **`COOLER` Waste Loop:** Closed plain-pipe loop filled with **`500–1,000 kPa` pure Nitrogen (`N2`)** connected to **`RAD_COOLER` (`3x Kit (Medium Radiator)`)** in Luna's exterior vacuum.
-  * *Note:* `N2_HOT` and `N2_COLD` run at full tank pressure across your walkway to **Subsystem 5**, where `PR_HOT` and `PR_COLD` mount right at the `1-Pipe (10 L)` metering stubs.
+* **`PA_N2_RAW` (`d2`) + `PR_COOLER` (`d5`) Batch Chiller (`18 °C` / `291 K` Guaranteed):**
+  * **`PA_N2_RAW` (`d2` on `XFMR_2` Blue)** monitors the `[Black]` `N2_RAW` supply line upstream of `PR_COOLER`, ensuring at least `200 kPa` is available before admitting a batch.
+  * **`PR_COOLER` (`d5`, set to `4,000 kPa`)** switches `On = 1` to fill **`COOLER_LOOP`** to `3,500 kPa`, then switches `On = 0` (acting as a shutoff/check valve) while `COOLER` recirculates the batch (`COOLER` Output → `PA_COOL_LOOP` `d0` → `COOLER` Input) until `PA_COOL_LOOP ≤ 291 K` (`18 °C`).
+  * Once `≤ 291 K`, **`<u>PUMP_N2_COLD</u>`** (Turbo Volume Pump @ `100 L`) transfers the verified cold Nitrogen past **`<u>PA_N2_COLD</u>`** into **`N2_COLD`** (`≤ 38,000 kPa` cap).
+* **Pipe-Analyzer Telemetry + Hardware `BPR` Burst Protection on `N2_HOT` & `N2_COLD`:**
+  * **Pipe Analyzers (`<u>PA_N2_HOT</u>` & `<u>PA_N2_COLD</u>`):** Because Insulated Tanks have no data port in Stationeers, batch-named Pipe Analyzers on each tank header provide `Pressure` and `Temperature` via `lb`, halting intake automatically at **`44 MPa` (`N2_HOT`)** and **`38 MPa` (`N2_COLD`)**.
+  * **Hardware Thermal Expansion Relief (`BPR_*`):** Both thermal tanks include an exterior-vented Back-Pressure Regulator (`BPR_N2_HOT` @ **`50 MPa`** and `BPR_N2_COLD` @ **`45 MPa`**) so thermal expansion during `N2_HOT` reheating can never approach the `60 MPa` tank burst limit.
 
 ```mermaid
 flowchart LR
@@ -410,32 +412,42 @@ flowchart LR
     IN_N2(["From Sub-System 3:<br/>Ambient N2 [Black]"])
 
     HX["<b>Counterflow HX Sub-Assembly</b><br/>(See HeatExhangerSubDiagram.md)"]
-    N2_HOT[("<b><u>N2_HOT</u> Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
+    PA_N2_HOT["<b><u>PA_N2_HOT</u></b><br/>(Tank Line Analyzer | XFMR_3)"]
+    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
+    BPR_HOT["<b>BPR_N2_HOT</b> (50 MPa) -> Vent"]
     OUT_HOT(["To Sub-System 5:<br/>Tank Hot N2 [Black/Red]"])
 
+    PA_N2_RAW["<b>PA_N2_RAW</b><br/>(Supply Analyzer d2 ≥ 200 kPa)"]
     PR_COOLER["<b>PR_COOLER</b><br/>(Pressure Reg @ 4,000 kPa | d5)"]
     COOLER["<b>COOLER</b><br/>(Medium Air Conditioner)"]
-    PA_N2_COLD["<b>PA_N2_COLD</b><br/>(Loop Analyzer ≤ 291 K)"]
+    PA_COOL_LOOP["<b>PA_COOL_LOOP</b><br/>(Loop Analyzer d0 ≤ 291 K)"]
     PUMP_N2_COLD["<b><u>PUMP_N2_COLD</u></b><br/>(Turbo Volume Pump @ 100 L)"]
+    PA_N2_COLD["<b><u>PA_N2_COLD</u></b><br/>(Tank Line Analyzer | XFMR_2)"]
     RAD_COOLER["<b>RAD_COOLER</b><br/>(3x Medium Radiators | Waste: 500-1,000 kPa N2)"]
-    N2_COLD[("<b><u>N2_COLD</u> Tank</b><br/>[Black/Blue] ~18°C | 38 MPa")]
+    N2_COLD[("<b>N2_COLD Tank</b><br/>[Black/Blue] ~18°C | 38 MPa")]
+    BPR_COLD["<b>BPR_N2_COLD</b> (45 MPa) -> Vent"]
     OUT_COLD(["To Sub-System 5:<br/>Tank Cold N2 [Black/Blue]"])
 
     OUT_BUS(["To Sub-System 2:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
-    %% Links 0-13
+    %% Links 0-18
     IN_EXH -- "[Purple]" --> HX
     HX -- "≤ 350 K [Brown]" --> OUT_BUS
     IN_N2 -- "[Black]" --> HX
-    HX -- "[Black/Red]" --> N2_HOT
+    HX -- "[Black/Red]" --> PA_N2_HOT
+    PA_N2_HOT -- "[Black/Red]" --> N2_HOT
+    N2_HOT -- "[Black/Red]" --> BPR_HOT
     N2_HOT -- "[Black/Red]" --> OUT_HOT
 
-    IN_N2 -- "[Black]" --> PR_COOLER
+    IN_N2 -- "[Black]" --> PA_N2_RAW
+    PA_N2_RAW -- "[Black]" --> PR_COOLER
     PR_COOLER -- "Fill 3,500 kPa [Black/Blue]" --> COOLER
-    COOLER -- "[Black/Blue]" --> PA_N2_COLD
-    PA_N2_COLD -. "Recirculate until ≤ 291 K [Black/Blue]" .-> COOLER
-    PA_N2_COLD -- "Transfer ≤ 291 K [Black/Blue]" --> PUMP_N2_COLD
-    PUMP_N2_COLD -- "[Black/Blue]" --> N2_COLD
+    COOLER -- "[Black/Blue]" --> PA_COOL_LOOP
+    PA_COOL_LOOP -. "Recirculate until ≤ 291 K [Black/Blue]" .-> COOLER
+    PA_COOL_LOOP -- "Transfer ≤ 291 K [Black/Blue]" --> PUMP_N2_COLD
+    PUMP_N2_COLD -- "[Black/Blue]" --> PA_N2_COLD
+    PA_N2_COLD -- "[Black/Blue]" --> N2_COLD
+    N2_COLD -- "[Black/Blue]" --> BPR_COLD
     COOLER -- "Waste Out [Black]" --> RAD_COOLER
     RAD_COOLER -- "Cooled Waste Return [Black]" --> COOLER
     N2_COLD -- "[Black/Blue]" --> OUT_COLD
@@ -455,9 +467,9 @@ flowchart LR
     %% Pipe Link Colors
     linkStyle 0 stroke:#9b59b6,stroke-width:3px
     linkStyle 1 stroke:#a0522d,stroke-width:3px
-    linkStyle 2,5,11,12 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 3,4 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 6,7,8,9,10,13 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 2,7,8,16,17 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 3,4,5,6 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 9,10,11,12,13,14,15,18 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
