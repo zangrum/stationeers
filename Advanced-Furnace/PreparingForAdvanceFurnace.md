@@ -5,25 +5,25 @@ This pre-build checklist calculates every **ingot** you need to smelt and every 
 
 * **All-Insulated Piping, Exterior Radiator Headers & Tanks (`3×` Routing Multiplier):** Sums the minimum straight-line insulated pipe segments across all 6 subsystems including the N2 chamber regulator/cooling loops, closed-loop `COOLER` recirculation chiller, and `1-Pipe (10 L)` manifold metering stubs (**150 segments**) and triples it (**450 segments**) using **100% `Kit (Pipe Insulated)`**, adds **15x `Kit (Pipe)`** (plain uninsulated pipe for exterior vacuum radiator headers), and includes **12x `Kit (Tank Insulated)`** (`MIX_BUS_BUF`, `EXH_HOT`, `N2_CHAMBER`, and 9 process tanks).
 * **Heavy Wiring (`3×` Routing Multiplier):** Sums the minimum power and data cable segments across all machines, pumps, heaters, analyzers, valves, transformers, vending machine, IC housings, and consoles (**130 segments**) and triples it (**390 segments**, or **39x `Cable Coil (Heavy)`**).
-* **Complete Transformer-Isolated & Anti-Liquefaction Coverage:** Includes all machines, 1x Refrigerated Vending Machine (`VEND_ICE`), 12x Small Insulated Tanks (with Large Tank delta notes), 14x Medium Gas Filters, 17x Pressure/Back-Pressure Regulators (with 6 `PR_*` mounted at the manifold ahead of `1-Pipe (10 L)` stubs), **11x Turbo Volume Pumps + 1x Regular Volume Pump**, **9x Digital Valves**, 2x Condensation Valves (`COND_BUS` + `COND_VALVE`), **4x Medium Radiators**, 10x Passive Vents, **17x Pipe Analyzers** (including 4 `10 L` stub analyzers `<u>PA_STUB_*</u>`), 5x Small Transformers (`XFMR_1`–`XFMR_5`), consoles, 12x IC10 chips, 6-sided welded Steel Frame chamber, and chutes from [BillOfMaterials.md](./BillOfMaterials.md).
+* **Complete Transformer-Isolated & Anti-Liquefaction Coverage:** Includes all machines, 1x Refrigerated Vending Machine (`VEND_ICE`), 12x Small Insulated Tanks (with Large Tank delta notes), 14x Medium Gas Filters, 17x Pressure/Back-Pressure Regulators (including `PR_COOLER` @ `4,000 kPa` on `d5` and 6 `PR_*` mounted at the manifold ahead of `1-Pipe (10 L)` stubs), **11x Turbo Volume Pumps + 1x Regular Volume Pump**, **8x Digital Valves** (`VALVE_COOL_IN` removed), 2x Condensation Valves (`COND_BUS` + `COND_VALVE`), **4x Medium Radiators**, 10x Passive Vents, **17x Pipe Analyzers** (including 4 `10 L` stub analyzers `<u>PA_STUB_*</u>`), 5x Small Transformers (`XFMR_1`–`XFMR_5`), consoles, 12x IC10 chips, 6-sided welded Steel Frame chamber, and chutes from [BillOfMaterials.md](./BillOfMaterials.md).
 
 ---
 
 ## 1. Raw Ores to Mine (Before Smelting)
 *Check off each 50g mining stack as you gather it. Totals include all pure metals plus the raw **Iron Ore + Coal** needed for **Steel** (`3:1`) and **Gold Ore + Silver Ore** needed for **Electrum** (`1:1`).*
 
-- [ ] **Iron Ore — 2,700 g (54 stacks of 50g)** *(Base metal for all kits, 450 insulated pipes `900 g`, 15 plain pipes `30 g`, 4 medium radiators `80 g`, 11 turbo pumps, 17 regulators, 17 analyzers `85 g`, 12 tanks, 5x transformers, vending machine, frames, plus `431 g` for Steel)*
+- [ ] **Iron Ore — 2,690 g (54 stacks of 50g)** *(Base metal for all kits, 450 insulated pipes `900 g`, 15 plain pipes `30 g`, 4 medium radiators `80 g`, 11 turbo pumps, 17 regulators, 17 analyzers `85 g`, 12 tanks, 5x transformers, vending machine, frames, plus `431 g` for Steel)*
   - [ ] Stack 1 | [ ] Stack 2 | [ ] Stack 3 | [ ] Stack 4 | [ ] Stack 5 | [ ] Stack 6 | [ ] Stack 7 | [ ] Stack 8 | [ ] Stack 9 | [ ] Stack 10
   - [ ] Stack 11 | [ ] Stack 12 | [ ] Stack 13 | [ ] Stack 14 | [ ] Stack 15 | [ ] Stack 16 | [ ] Stack 17 | [ ] Stack 18 | [ ] Stack 19 | [ ] Stack 20
   - [ ] Stack 21 | [ ] Stack 22 | [ ] Stack 23 | [ ] Stack 24 | [ ] Stack 25 | [ ] Stack 26 | [ ] Stack 27 | [ ] Stack 28 | [ ] Stack 29 | [ ] Stack 30
   - [ ] Stack 31 | [ ] Stack 32 | [ ] Stack 33 | [ ] Stack 34 | [ ] Stack 35 | [ ] Stack 36 | [ ] Stack 37 | [ ] Stack 38 | [ ] Stack 39 | [ ] Stack 40
   - [ ] Stack 41 | [ ] Stack 42 | [ ] Stack 43 | [ ] Stack 44 | [ ] Stack 45 | [ ] Stack 46 | [ ] Stack 47 | [ ] Stack 48 | [ ] Stack 49 | [ ] Stack 50
-  - [ ] Stack 51 | [ ] Stack 52 | [ ] Stack 53 | [ ] Stack 54 (50g)
+  - [ ] Stack 51 | [ ] Stack 52 | [ ] Stack 53 | [ ] Stack 54 (40g)
 
-- [ ] **Copper Ore — 1,442 g (29 stacks of 50g)** *(Insulated pipes `450 g`, 11 turbo pumps, 12 insulated tanks `60 g`, 4 medium radiators `80 g`, 17 analyzers `85 g`, heavy cables `195 g`, 5x transformers, vending machine, and electronics)*
+- [ ] **Copper Ore — 1,440 g (29 stacks of 50g)** *(Insulated pipes `450 g`, 11 turbo pumps, 12 insulated tanks `60 g`, 4 medium radiators `80 g`, 17 analyzers `85 g`, heavy cables `195 g`, 5x transformers, vending machine, and electronics)*
   - [ ] Stack 1 | [ ] Stack 2 | [ ] Stack 3 | [ ] Stack 4 | [ ] Stack 5 | [ ] Stack 6 | [ ] Stack 7 | [ ] Stack 8 | [ ] Stack 9 | [ ] Stack 10
   - [ ] Stack 11 | [ ] Stack 12 | [ ] Stack 13 | [ ] Stack 14 | [ ] Stack 15 | [ ] Stack 16 | [ ] Stack 17 | [ ] Stack 18 | [ ] Stack 19 | [ ] Stack 20
-  - [ ] Stack 21 | [ ] Stack 22 | [ ] Stack 23 | [ ] Stack 24 | [ ] Stack 25 | [ ] Stack 26 | [ ] Stack 27 | [ ] Stack 28 | [ ] Stack 29 (42g)
+  - [ ] Stack 21 | [ ] Stack 22 | [ ] Stack 23 | [ ] Stack 24 | [ ] Stack 25 | [ ] Stack 26 | [ ] Stack 27 | [ ] Stack 28 | [ ] Stack 29 (40g)
 
 - [ ] **Silicon Ore — 590 g (12 stacks of 50g)** *(Insulated pipe cladding `450 g`, 12 insulated tanks `60 g`, 12x IC10 chips, and display boards)*
   - [ ] Stack 1 | [ ] Stack 2 | [ ] Stack 3 | [ ] Stack 4 | [ ] Stack 5 | [ ] Stack 6
@@ -48,11 +48,11 @@ This pre-build checklist calculates every **ingot** you need to smelt and every 
 ## 2. Ingots to Smelt & Alloy (Before Printing Kits)
 *Smelt these exact ingot quantities first so your Autolathe, Electronics Printer, and Hydraulic Pipe Bender can run uninterrupted. Stack counts use standard **500g ingot stacks**.*
 
-- [ ] **Iron Ingots — 2,269 g (4.6 stacks of 500g)** *(Structural frames, pipe linings, 9 valves, 11 turbo + 1 regular pump, regulators, 17 analyzers, 4 medium radiators, transformers, vending machine, and housings)*
-  - [ ] Stack 1 (500g) | [ ] Stack 2 (500g) | [ ] Stack 3 (500g) | [ ] Stack 4 (500g) | [ ] Stack 5 (269g)
+- [ ] **Iron Ingots — 2,259 g (4.6 stacks of 500g)** *(Structural frames, pipe linings, 8 valves, 11 turbo + 1 regular pump, regulators, 17 analyzers, 4 medium radiators, transformers, vending machine, and housings)*
+  - [ ] Stack 1 (500g) | [ ] Stack 2 (500g) | [ ] Stack 3 (500g) | [ ] Stack 4 (500g) | [ ] Stack 5 (259g)
 
-- [ ] **Copper Ingots — 1,442 g (2.9 stacks of 500g)** *(Insulated pipe shells, 11 turbo pumps, 12 insulated tanks, 17 analyzers, 4 medium radiators, heavy cable cores, transformers, vending machine, and electronics)*
-  - [ ] Stack 1 (500g) | [ ] Stack 2 (500g) | [ ] Stack 3 (442g)
+- [ ] **Copper Ingots — 1,440 g (2.9 stacks of 500g)** *(Insulated pipe shells, 11 turbo pumps, 12 insulated tanks, 17 analyzers, 4 medium radiators, heavy cable cores, transformers, vending machine, and electronics)*
+  - [ ] Stack 1 (500g) | [ ] Stack 2 (500g) | [ ] Stack 3 (440g)
 
 - [ ] **Silicon Ingots — 590 g (1.2 stacks of 500g)** *(Insulated pipe thermal jackets, 12 insulated tanks, 12x IC10 chips, and display boards)*
   - [ ] Stack 1 (500g) | [ ] Stack 2 (90g)
@@ -80,7 +80,7 @@ Every pipe connection in the Master Diagram, 5 Subsystem Diagrams, and Counterfl
 | **1. Cooled 100 kPa N2 Furnace Chamber** | 16 | **48** | 15 | **45** | `AF_IN` entry, `F_PUMP` turbo exhaust run, `N2_CHAMBER` `PR`/`BPR` (`100–105 kPa`), and `VP_CHAMBER` turbo + `1x Medium Radiator` (`RAD_CHAMBER`) loop. |
 | **2. Filtration Spine & Ice Vending** | 26 | **78** | 35 | **105** | `VEND_ICE` -> `ICE_CRUSHER` + `HX` -> `MIX_BUS` -> 7x Filtration + `WASTE_BUS` + `XFMR_5` sensors. |
 | **3. Pure Gas Storage System** | 48 | **144** | 25 | **75** | 7x `100 L` filter-to-turbo-pump stubs (`VP_*`), 7x tank headers, and 7x `BPR_*` exterior vent lines (long walkway runs go upstream of `PR_*`). |
-| **4. Nitrogen Thermal Conditioning** | 24 | **72** | 25 | **75** | `N2_RAW` splits, `PR_COOLER` -> `VALVE_COOL_IN` -> `COOLER_LOOP` (`PA_N2_COLD` + `PUMP_N2_COLD`) -> `N2_COLD`, plus `15x` plain `Kit (Pipe)` exterior waste loop (`500–1,000 kPa` `N2`) + `3x Medium Radiators` (`RAD_COOLER`). |
+| **4. Nitrogen Thermal Conditioning** | 24 | **72** | 25 | **75** | `N2_RAW` splits, `PR_COOLER` (`d5`) -> `COOLER_LOOP` (`PA_N2_COLD` + `PUMP_N2_COLD`) -> `N2_COLD`, plus `15x` plain `Kit (Pipe)` exterior waste loop (`500–1,000 kPa` `N2`) + `3x Medium Radiators` (`RAD_COOLER`). |
 | **5. Furnace Injection Manifold** | 18 | **54** | 30 | **90** | 6x `PR_*` mounted at manifold -> **strictly `1-Pipe (10 L)` stubs** (`PA_STUB_*`) -> `VALVE_*` -> `AF_IN` manifold, `COND_VALVE`, 5x transformers, 5x IC housings, 4x LEDs, and Dial. |
 | **6. Counterflow HX Sub-Assembly** | 18 | **54** | *(incl. above)* | *(incl. above)* | `EXH_HOT` buffer, `VALVE_N2_RAW`, `VALVE_REHEAT` loop, `HX` ports, `PUMP_N2_OUT` (`10 L`), and `PUMP_EXH_OUT` turbo pump. |
 | **TOTAL** | **150** | **450 insulated** *(+15 plain)* | **130** | **390 cables** | **450x `Kit (Pipe Insulated)`** *(90 crafts of 5)* + **15x `Kit (Pipe)`** + **39x `Cable Coil (Heavy)`**. |
@@ -95,10 +95,10 @@ Every pipe connection in the Master Diagram, 5 Subsystem Diagrams, and Counterfl
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–450)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior vacuum radiator headers)* — `30 g Iron`
 - [ ] **12x `Kit (Tank Insulated)`** *(Small — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_CHAMBER`)* — `120 g Iron`, `120 g Steel`, `60 g Copper`, `60 g Silicon`
-- [ ] **17x `Kit (Pressure Regulator)`** *(9x Back-Pressure + 8x Pressure Regulator, with 6 manifold `PR_*` placed at `1-Pipe (10 L)` stubs)* — `170 g Iron`, `85 g Copper`
+- [ ] **17x `Kit (Pressure Regulator)`** *(9x Back-Pressure + 8x Pressure Regulator, including `PR_COOLER` on `d5` and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)* — `170 g Iron`, `85 g Copper`
 - [ ] **11x `Kit (Turbo Volume Pump)`** *(7x `VP_*` + `F_PUMP` + `VP_CHAMBER` + `PUMP_EXH_OUT` + `PUMP_N2_COLD`)* — `154 g Iron`, `110 g Copper`
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump for `PUMP_N2_OUT`)* — `10 g Iron`, `5 g Copper`
-- [ ] **9x `Kit (Pipe Valve)`** *(Digital Valve — includes `VALVE_COOL_IN` on `XFMR_2`)* — `90 g Iron`, `18 g Copper`
+- [ ] **8x `Kit (Pipe Valve)`** *(Digital Valve — `6x` manifold valves + `2x` Counterflow HX valves)* — `80 g Iron`, `16 g Copper`
 - [ ] **2x `Kit (Condensation Valve)`** (`COND_BUS` + `COND_VALVE`) — `20 g Iron`, `4 g Copper`
 - [ ] **4x `Kit (Medium Radiator)`** *(3x `RAD_COOLER` on `COOLER` waste loop + 1x `RAD_CHAMBER` on Luna chamber cooling loop)* — `80 g Iron`, `80 g Copper`, `40 g Gold`, `40 g Steel`
 - [ ] **10x `Kit (Passive Vent)`** — `50 g Iron`

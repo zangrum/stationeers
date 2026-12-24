@@ -399,7 +399,7 @@ flowchart LR
 ## Subsystem 4: Nitrogen Thermal Conditioning (Closed-Loop Batch Chiller)
 
 * **`COOLER` Closed-Loop Batch Chiller (`18 °C` / `291 K` Guaranteed):**
-  * Because a Stationeers Air Conditioner lowers gas temperature incrementally on each pass, `VALVE_COOL_IN` (`d5`) admits a `3,500 kPa` batch from `PR_COOLER` (`4,000 kPa`) into **`COOLER_LOOP`**, then closes so `COOLER` recirculates the trapped gas (`COOLER` Output → `PA_N2_COLD` → `COOLER` Input) until `PA_N2_COLD` reaches **`≤ 291 K` (`18 °C`)**.
+  * Because a Stationeers Air Conditioner lowers gas temperature incrementally on each pass, **`PR_COOLER` (`d5`, set to `4,000 kPa`)** switches `On = 1` to admit a `3,500 kPa` batch into **`COOLER_LOOP`**, then switches `On = 0` (acting as a shutoff/check valve) so `COOLER` recirculates the trapped gas (`COOLER` Output → `PA_N2_COLD` → `COOLER` Input) until `PA_N2_COLD` reaches **`≤ 291 K` (`18 °C`)**.
   * Once `PA_N2_COLD ≤ 291 K`, **`<u>PUMP_N2_COLD</u>`** (Turbo Volume Pump @ `100 L`) transfers the verified cold Nitrogen into **`<u>N2_COLD</u>`** (`≤ 38,000 kPa` cap).
   * **`COOLER` Waste Loop:** Closed plain-pipe loop filled with **`500–1,000 kPa` pure Nitrogen (`N2`)** connected to **`RAD_COOLER` (`3x Kit (Medium Radiator)`)** in Luna's exterior vacuum.
   * *Note:* `N2_HOT` and `N2_COLD` run at full tank pressure across your walkway to **Subsystem 5**, where `PR_HOT` and `PR_COLD` mount right at the `1-Pipe (10 L)` metering stubs.
@@ -413,8 +413,7 @@ flowchart LR
     N2_HOT[("<b><u>N2_HOT</u> Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
     OUT_HOT(["To Sub-System 5:<br/>Tank Hot N2 [Black/Red]"])
 
-    PR_COOLER["<b>PR_COOLER</b> (Pressure Reg @ 4,000 kPa)"]
-    VALVE_COOL_IN["<b>VALVE_COOL_IN</b> (Digital Valve d5)"]
+    PR_COOLER["<b>PR_COOLER</b><br/>(Pressure Reg @ 4,000 kPa | d5)"]
     COOLER["<b>COOLER</b><br/>(Medium Air Conditioner)"]
     PA_N2_COLD["<b>PA_N2_COLD</b><br/>(Loop Analyzer ≤ 291 K)"]
     PUMP_N2_COLD["<b><u>PUMP_N2_COLD</u></b><br/>(Turbo Volume Pump @ 100 L)"]
@@ -424,7 +423,7 @@ flowchart LR
 
     OUT_BUS(["To Sub-System 2:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
-    %% Links 0-14
+    %% Links 0-13
     IN_EXH -- "[Purple]" --> HX
     HX -- "≤ 350 K [Brown]" --> OUT_BUS
     IN_N2 -- "[Black]" --> HX
@@ -432,8 +431,7 @@ flowchart LR
     N2_HOT -- "[Black/Red]" --> OUT_HOT
 
     IN_N2 -- "[Black]" --> PR_COOLER
-    PR_COOLER -- "[Black]" --> VALVE_COOL_IN
-    VALVE_COOL_IN -- "Fill 3,500 kPa [Black/Blue]" --> COOLER
+    PR_COOLER -- "Fill 3,500 kPa [Black/Blue]" --> COOLER
     COOLER -- "[Black/Blue]" --> PA_N2_COLD
     PA_N2_COLD -. "Recirculate until ≤ 291 K [Black/Blue]" .-> COOLER
     PA_N2_COLD -- "Transfer ≤ 291 K [Black/Blue]" --> PUMP_N2_COLD
@@ -457,9 +455,9 @@ flowchart LR
     %% Pipe Link Colors
     linkStyle 0 stroke:#9b59b6,stroke-width:3px
     linkStyle 1 stroke:#a0522d,stroke-width:3px
-    linkStyle 2,5,6,12,13 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 2,5,11,12 stroke:#7f8c8d,stroke-width:3px
     linkStyle 3,4 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 7,8,9,10,11,14 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 6,7,8,9,10,13 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---

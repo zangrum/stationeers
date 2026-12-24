@@ -9,7 +9,7 @@
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard, `10 L` Stub Analyzers & LEDs — Power + Data).
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher & Storage Demand Sensors — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
-* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
+* **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Pressure Regulators**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
 * **Labeller Underlines (`<u>...</u>`):** Every component underlined below **must** be named with a **Labeller** using that exact case-sensitive string.
 
 ---
@@ -82,7 +82,7 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — All Blue)
-*All 9 powered devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `VALVE_COOL_IN`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2` (`<u>N2_COLD</u>` is a passive tank read via `lb`).*
+*All 9 powered devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2` (`<u>N2_COLD</u>` is a passive tank read via `lb`).*
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,7 @@ flowchart LR
     PA_RAW["<b>PA_N2_RAW</b> (d2)"]
     PA_BUS["<b>PA_MIX_BUS</b> (d3)"]
     HTR_BUS["<b>HEATER_BUS</b> (d4)"]
-    V_COOL["<b>VALVE_COOL_IN</b> (d5)"]
+    PR_COOL["<b>PR_COOLER</b> (d5)"]
     P_COLD["<b><u>PUMP_N2_COLD</u></b> Turbo (Batch sbn)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
@@ -108,7 +108,7 @@ flowchart LR
     BUS_2 -- "[Blue]" --> PA_RAW
     BUS_2 -- "[Blue]" --> PA_BUS
     BUS_2 -- "[Blue]" --> HTR_BUS
-    BUS_2 -- "[Blue]" --> V_COOL
+    BUS_2 -- "[Blue]" --> PR_COOL
     BUS_2 -- "[Blue]" --> P_COLD
     BUS_2 -- "[Blue]" --> HTR_N2O
     BUS_2 -- "[Blue]" --> HTR_CO2

@@ -9,10 +9,10 @@
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–450)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
 - [ ] **12x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_CHAMBER`)*
-- [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`, with 6 manifold `PR_*` mounted at `1-Pipe (10 L)` stubs)*
+- [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`, including `PR_COOLER` @ `4,000 kPa` on `d5` and 6 manifold `PR_*` mounted at `1-Pipe (10 L)` stubs)*
 - [ ] **11x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `F_PUMP` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `PUMP_EXH_OUT` @ `20–50 L` + 1x `PUMP_N2_COLD` @ `100 L`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump for `PUMP_N2_OUT` to maximize Counterflow HX dwell time)*
-- [ ] **9x `Kit (Pipe Valve)`** *(Place all **9x as Digital Valve** `VALVE_*` — includes `VALVE_COOL_IN` for the closed-loop `COOLER` batch chiller)*
+- [ ] **8x `Kit (Pipe Valve)`** *(Place all **8x as Digital Valve** `VALVE_*` — `6x` manifold valves + `2x` Counterflow HX valves)*
 - [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
 - [ ] **4x `Kit (Medium Radiator)`** *(**3x `RAD_COOLER`** on `COOLER`'s `500–1,000 kPa` `N2` waste loop + **1x `RAD_CHAMBER`** on Luna chamber cooling loop)*
 - [ ] **10x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents)*
@@ -78,8 +78,8 @@
 ## 4. Pumps, Regulators, Valves & Vents (Main System)
 - [ ] **10x `Kit (Turbo Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` @ `100 L` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` (`100 L`) on AF exhaust + 1x `VP_CHAMBER` (`20–30 L` continuous chamber radiator circulation) + 1x `<u>PUMP_N2_COLD</u>` (`100 L` transferring `≤ 291 K` batches from `COOLER_LOOP` into `<u>N2_COLD</u>`).
 - [ ] **9x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`).
-- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` (`4,000 kPa`) feeding `VALVE_COOL_IN` from `N2_RAW` + 6x manifold feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) mounted directly at the Furnace Injection Manifold (`2,500–5,000 kPa` for `O2`/`CH4`/`H2`/`HOT`/`COLD`; `1,200 kPa` for `N2O`), each separated from its `VALVE_*` by **strictly `1-Pipe (10 L)`**.
-- [ ] **7x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — 6x manifold valves (`VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `VALVE_N2_HOT`, `VALVE_N2_COLD`) + 1x `VALVE_COOL_IN` (`d5` on `XFMR_2` charging `COOLER_LOOP` to `3,500 kPa` per batch).
+- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` (`4,000 kPa`, wired to `d5` on `XFMR_2` to fill & isolate `COOLER_LOOP` batches) + 6x manifold feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) mounted directly at the Furnace Injection Manifold (`2,500–5,000 kPa` for `O2`/`CH4`/`H2`/`HOT`/`COLD`; `1,200 kPa` for `N2O`), each separated from its `VALVE_*` by **strictly `1-Pipe (10 L)`**.
+- [ ] **6x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — 6x manifold valves (`VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `VALVE_N2_HOT`, `VALVE_N2_COLD`) controlling gas injection into `AF_IN`.
 - [ ] **2x `Kit (Condensation Valve)`** — 1x `COND_BUS` at the lowest point of `MIX_BUS` + 1x `COND_VALVE` at the lowest point of `AF_IN` piped to liquid drains as failsafes against transient droplet formation.
 - [ ] **10x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`).
 
@@ -122,7 +122,7 @@
 - [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 18-item Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram, Labeller setup (`N2_HOT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PA_MIX_BUS_HX`), and `HX_Controller.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
-- [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller & `500–1,000 kPa` `N2` waste loop setup, Labeller setup (`PUMP_N2_COLD`, `N2_COLD`, `HTR_N2O`, `HTR_CO2`), and `Cooler_BusHeater.ic10` script.
+- [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller (`PR_COOLER` @ `d5` + `COOLER_LOOP`) & `500–1,000 kPa` `N2` waste loop setup, Labeller setup (`PUMP_N2_COLD`, `N2_COLD`, `HTR_N2O`, `HTR_CO2`), and `Cooler_BusHeater.ic10` script.
 - [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`), and `Ice_Demand_Controller.ic10` script for the Refrigerated Vending Machine (`VEND_ICE`).
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
 - [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, `10 L` stub pre-charge verification (`PA_STUB_*`), 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
