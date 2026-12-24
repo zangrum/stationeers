@@ -4,12 +4,12 @@
 *Check off each item as you fabricate it at your Autolathe, Electronics Printer, and Hydraulic Pipe Bender. Multi-stack items include individual stack checkboxes underneath.*
 
 ### Hydraulic Pipe Bender
-- [ ] **450x `Kit (Pipe Insulated)`** *(100% insulated piping across all 6 subsystems + N2 chamber & cooler recirculation loops — `3×` routing buffer)*
+- [ ] **450x `Kit (Pipe Insulated)`** *(100% insulated piping across all 6 subsystems + N2 chamber, cooler loop & 1-pipe `10 L` manifold stubs — `3×` routing buffer)*
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200) | [ ] Stack 5 (201–250)
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–450)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
 - [ ] **12x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_CHAMBER`)*
-- [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`)*
+- [ ] **17x `Kit (Pressure Regulator)`** *(Place **9x as Back-Pressure Regulator** `BPR_*` + **8x as Pressure Regulator** `PR_*`, with 6 manifold `PR_*` mounted at `1-Pipe (10 L)` stubs)*
 - [ ] **11x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `F_PUMP` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `PUMP_EXH_OUT` @ `20–50 L` + 1x `PUMP_N2_COLD` @ `100 L`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump for `PUMP_N2_OUT` to maximize Counterflow HX dwell time)*
 - [ ] **9x `Kit (Pipe Valve)`** *(Place all **9x as Digital Valve** `VALVE_*` — includes `VALVE_COOL_IN` for the closed-loop `COOLER` batch chiller)*
@@ -29,7 +29,7 @@
 - [ ] **12x `Integrated Circuit (IC10)`** *(5x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
 - [ ] **5x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_Recipe_Controller`, `HX_Controller`, `Ice_Demand_Controller`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **13x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `PA_MIX_BUS`, `PA_N2_COLD`, `PA_N2_RAW`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
+- [ ] **17x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `PA_STUB_O2`, `PA_STUB_CH4`, `PA_STUB_HOT`, `PA_STUB_COLD`, `PA_MIX_BUS`, `PA_N2_COLD`, `PA_N2_RAW`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PA_MIX_BUS_HX`, `PA_MIX_BUS_ICE`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
 - [ ] **4x `Kit (Console)`** *(Telemetry displays: `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, `LED_PRESS`)*
 - [ ] **4x `Circuitboard (Display)`** *(Installed inside the 4 `Kit (Console)` telemetry displays)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** inside N2 chamber for `100–105 kPa` & temperature verification)*
@@ -68,7 +68,7 @@
   - [ ] 2x `N2` | [ ] 2x `O2` | [ ] 2x `Hydrogen` | [ ] 2x `Methane` | [ ] 2x `N2O` | [ ] 2x `CO2` | [ ] 2x `Pollutants`
 
 ## 3. Pipes, Heaters & Radiators (Main System)
-- [ ] **396x `Kit (Pipe Insulated)`** — 100% insulated piping across all main subsystems + N2 chamber & cooler recirculation loops (`3×` routing buffer).
+- [ ] **396x `Kit (Pipe Insulated)`** — 100% insulated piping across all main subsystems + N2 chamber, cooler recirculation, and `1-Pipe (10 L)` manifold stubs (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200)
   - [ ] Stack 5 (201–250) | [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–396)
 - [ ] **15x `Kit (Pipe)`** — Plain uninsulated pipe for exterior `RAD_COOLER` (`500–1,000 kPa` `N2` waste loop) and `RAD_CHAMBER` vacuum radiator headers.
@@ -78,13 +78,13 @@
 ## 4. Pumps, Regulators, Valves & Vents (Main System)
 - [ ] **10x `Kit (Turbo Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` @ `100 L` keeping filter stubs at `~0 kPa`) + 1x `F_PUMP` (`100 L`) on AF exhaust + 1x `VP_CHAMBER` (`20–30 L` continuous chamber radiator circulation) + 1x `<u>PUMP_N2_COLD</u>` (`100 L` transferring `≤ 291 K` batches from `COOLER_LOOP` into `<u>N2_COLD</u>`).
 - [ ] **9x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`).
-- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` (`4,000 kPa`) feeding `VALVE_COOL_IN` from `N2_RAW` + 6x feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) stepping tank pressure down to `2,000–5,000 kPa` upstream of `AF_IN`.
+- [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` (`4,000 kPa`) feeding `VALVE_COOL_IN` from `N2_RAW` + 6x manifold feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) mounted directly at the Furnace Injection Manifold (`2,500–5,000 kPa` for `O2`/`CH4`/`H2`/`HOT`/`COLD`; `1,200 kPa` for `N2O`), each separated from its `VALVE_*` by **strictly `1-Pipe (10 L)`**.
 - [ ] **7x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — 6x manifold valves (`VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `VALVE_N2_HOT`, `VALVE_N2_COLD`) + 1x `VALVE_COOL_IN` (`d5` on `XFMR_2` charging `COOLER_LOOP` to `3,500 kPa` per batch).
 - [ ] **2x `Kit (Condensation Valve)`** — 1x `COND_BUS` at the lowest point of `MIX_BUS` + 1x `COND_VALVE` at the lowest point of `AF_IN` piped to liquid drains as failsafes against transient droplet formation.
 - [ ] **10x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators (`BPR_*`).
 
 ## 5. Sensors, Analyzers, Consoles & Automation (Main System)
-- [ ] **9x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, 1x `PA_MIX_BUS`, 1x `PA_N2_COLD` (inside `COOLER_LOOP`), 1x `PA_N2_RAW`, plus 5x on `XFMR_5` (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, and duplicate `PA_MIX_BUS_ICE`).
+- [ ] **13x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), 1x `PA_MIX_BUS`, 1x `PA_N2_COLD` (inside `COOLER_LOOP`), 1x `PA_N2_RAW`, plus 5x on `XFMR_5` (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, and duplicate `PA_MIX_BUS_ICE`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — Installed inside the N2 chamber to verify `100–105 kPa` pressure and `20–40 °C` temperature.
 - [ ] **1x `Kit (Logic I/O)`** *(Placed as Logic Dial)* — `DIAL_RECIPE` (`Mode = 9`) wired to `d0` of `AF_Recipe_Controller.ic10` for selecting alloy recipes `0`–`9`.
 - [ ] **4x `Kit (Console)`** + **4x `Circuitboard (Display)`** — Telemetry wall displays batch-named `LED_RECIPE`, `LED_STATUS`, `LED_TEMP`, and `LED_PRESS`.
@@ -118,13 +118,13 @@
 *Use this checklist to verify your repository directory contains only the 11 current, up-to-date Markdown files (plus the 6 `.ic10` script files) and remove any legacy files.*
 
 - [ ] **`README.md`** — Master repository index, pipe/wire color legend, Labeller reference, and commissioning troubleshooting guide.
-- [ ] **`New-Advanced-Furnace.md`** — Master System Overview + 5 color-coded Subsystem Diagrams (including `100–105 kPa` Actively Cooled N2 Chamber & Closed-Loop Batch Chiller), Labeller underlines, and links to all script guides.
-- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and complete Labeller checklist.
+- [ ] **`New-Advanced-Furnace.md`** — Master System Overview + 5 color-coded Subsystem Diagrams (including `100–105 kPa` Actively Cooled N2 Chamber, Closed-Loop Batch Chiller & `1-Pipe (10 L)` Uniform Metering Stubs), Labeller underlines, and links to all script guides.
+- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 18-item Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram, Labeller setup (`N2_HOT`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PA_MIX_BUS_HX`), and `HX_Controller.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller & `500–1,000 kPa` `N2` waste loop setup, Labeller setup (`PUMP_N2_COLD`, `N2_COLD`, `HTR_N2O`, `HTR_CO2`), and `Cooler_BusHeater.ic10` script.
 - [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`), and `Ice_Demand_Controller.ic10` script for the Refrigerated Vending Machine (`VEND_ICE`).
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
-- [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
+- [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, `10 L` stub pre-charge verification (`PA_STUB_*`), 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
 - [ ] **`BillOfMaterials.md`** — This checkable Master Fabrication Totals and subsystem BOM document.
 - [ ] **`PreparingForAdvanceFurnace.md`** — Mining stack counts, ingot smelting list, `3×` pipe/cable distance calculations, and printer fabrication queues.

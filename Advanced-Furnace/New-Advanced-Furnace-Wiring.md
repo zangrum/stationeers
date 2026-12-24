@@ -6,7 +6,7 @@
   * **Orange:** `XFMR_1` Isolated Network (Filtration Spine — Power + Data).
   * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning & Bus Heater — Power + Data).
   * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
-  * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard & LEDs — Power + Data).
+  * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard, `10 L` Stub Analyzers & LEDs — Power + Data).
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher & Storage Demand Sensors — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
 * **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Console LEDs**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
@@ -159,7 +159,8 @@ flowchart LR
 
 ---
 
-## Block 4: Furnace, Manifold Guard & Telemetry Network (`XFMR_4` — Green + White Data)
+## Block 4: Furnace, Manifold Guard, `10 L` Stub Analyzers & Telemetry (`XFMR_4` — Green + White Data)
+*All 4 `10 L` stub Pipe Analyzers (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`) are 1-port devices wired directly on the **Green** Power + Data bus behind `XFMR_4` so `AF_Recipe_Controller.ic10` can read them via `lb`.*
 
 ```mermaid
 flowchart LR
@@ -170,6 +171,7 @@ flowchart LR
 
     DIAL["<b>DIAL_RECIPE</b> (Rec d0)"]
     PA_GUARD["<b>PA_AF_IN</b> (Grd d0)"]
+    PA_STUBS["<b><u>PA_STUB_O2</u> / <u>PA_STUB_CH4</u><br/><u>PA_STUB_HOT</u> / <u>PA_STUB_COLD</u></b> (Batch lb)"]
     V_O2["<b>VALVE_O2</b> (Rec d3 / Grd d1)"]
     V_CH4["<b>VALVE_CH4</b> (Rec d2 / Grd d2)"]
     V_H2["<b>VALVE_H2</b> (Grd d3)"]
@@ -180,12 +182,13 @@ flowchart LR
     LEDS["<b><u>LED_RECIPE</u> / <u>LED_STATUS</u><br/><u>LED_TEMP</u> / <u>LED_PRESS</u></b> (Batch sbn)"]
     AF["<b>Advanced Furnace</b> (Rec d1 / Grd d5)<br/>(2-Port: Green Power + White Data)"]
 
-    %% 0-12: Green Power + Data Bus
+    %% 0-13: Green Power + Data Bus
     XFMR_4 -- "Power + Data [Green]" --> BUS_4
     BUS_4 -- "[Green]" --> IC_REC
     BUS_4 -- "[Green]" --> IC_GRD
     BUS_4 -- "[Green]" --> DIAL
     BUS_4 -- "[Green]" --> PA_GUARD
+    BUS_4 -- "[Green]" --> PA_STUBS
     BUS_4 -- "[Green]" --> V_O2
     BUS_4 -- "[Green]" --> V_CH4
     BUS_4 -- "[Green]" --> V_H2
@@ -195,15 +198,15 @@ flowchart LR
     BUS_4 -- "[Green]" --> FPUMP
     BUS_4 -- "[Green]" --> LEDS
 
-    %% 13-14: Advanced Furnace (Green Power Port + White Data-Only Port)
+    %% 14-15: Advanced Furnace (Green Power Port + White Data-Only Port)
     BUS_4 -- "Power Port [Green]" --> AF
     BUS_4 -. "Data-Only Port [White]" .-> AF
 
     style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style BUS_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13 stroke:#2ecc71,stroke-width:3px
-    linkStyle 14 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#2ecc71,stroke-width:3px
+    linkStyle 15 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
@@ -247,7 +250,7 @@ flowchart LR
 
 ---
 
-## Complete Labeller Checklist (All 14 Underlined Components)
+## Complete Labeller Checklist (All 18 Underlined Components)
 Use a **Labeller** with these exact case-sensitive strings before powering on the IC housings:
 
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
@@ -260,6 +263,10 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_O2` | Pipe Analyzer *(on `10 L` `O2` stub)* | `AF_Recipe_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_CH4` | Pipe Analyzer *(on `10 L` `CH4` stub)* | `AF_Recipe_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_HOT` | Pipe Analyzer *(on `10 L` `N2_HOT` stub)* | `AF_Recipe_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_COLD` | Pipe Analyzer *(on `10 L` `N2_COLD` stub)* | `AF_Recipe_Controller.ic10` (`lb`) |
 | **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | **Turbo Volume Pump** *(`100 L` max)* | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_RECIPE` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_STATUS` | Console LED Display | `AF_Recipe_Controller.ic10` (`sbn`) |

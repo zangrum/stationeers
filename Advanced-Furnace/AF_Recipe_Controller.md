@@ -4,9 +4,10 @@
 * **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
 
 ## Overview & Purpose
-`AF_Recipe_Controller.ic10` automates alloy smelting in the **Advanced Furnace** using a **Logic Dial** (`0`–`9`), a **Methane (`CH4`) + Oxygen (`O2`)** combustion boost stage, and your dual-tank **Nitrogen (`N2_HOT` / `N2_COLD`)** thermal battery—paired with a **4-screen LED Console telemetry wall**.
+`AF_Recipe_Controller.ic10` automates alloy smelting in the **Advanced Furnace** using a **Logic Dial** (`0`–`9`), a **Methane (`CH4`) + Oxygen (`O2`)** combustion boost stage, and your dual-tank **Nitrogen (`N2_HOT` / `N2_COLD`)** thermal battery—paired with **uniform `1-Pipe (10 L)` metered injection stubs** and a **4-screen LED Console telemetry wall**.
 
-* **Two-Stage Thermal Regulation:** Uses pulsed `2:1` `CH4:O2` combustion bursts for rapid high-temperature climbs (`> 1,300 K`), then switches to flameless `N2_HOT` (`≥ 2,160 K`) and `N2_COLD` (`15–20 °C`) trimming so tight temperature bands (such as **Hastelloy** `950–1,000 K`) never overshoot.
+* **Uniform `1-Pipe (10 L)` Metered Stubs + Pre-Charge Verification:** Each manifold Pressure Regulator (`PR_*`, set to **`2,500–5,000 kPa`**) mounts directly at the Furnace Injection Manifold separated from its Digital Valve (`VALVE_*`) by **strictly 1 single insulated pipe segment (`10 L`)** fitted with a batch-named **Pipe Analyzer** (`<u>PA_STUB_CH4</u>`, `<u>PA_STUB_O2</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`). `AF_Recipe_Controller.ic10` verifies each stub has recharged to **`≥ 2,000 kPa`** before opening its valve so every pulse injects an identical, full-pressure `10 L` molar slug.
+* **Two-Stage Thermal Regulation:** Uses pulsed `2:1` `CH4:O2` combustion bursts for rapid high-temperature climbs (`> 1,300 K`), then switches to flameless `N2_HOT` (`≥ 2,160 K`) and `N2_COLD` (`~18 °C`) trimming so tight temperature bands (such as **Hastelloy** `950–1,000 K`) never overshoot.
 * **Precision Pressure Control:** Uses `N2_HOT`/`N2_COLD` injection to build pressure and throttles the Advanced Furnace's internal output pump (`SettingOutput` from `25 L` down to `3 L` near target) while running the **`<u>F_PUMP</u>` Turbo Volume Pump** (`100 L` max) to nail narrow pressure windows like **Inconel** (`23.55–23.95 MPa`).
 * **4-Screen LED Telemetry Wall:** Drives four batch-named **Console LED Displays** (`<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`) without consuming any IC Housing screw pins (`d0`–`d5`).
 
@@ -42,23 +43,27 @@ Wire the 6 screw pins on the **IC Housing** (`XFMR_4` network) to the following 
 | :--- | :--- | :--- | :--- |
 | **`d0`** | `DIAL_RECIPE` | Logic Dial (`Mode = 9`) | Selects active recipe (`0` = Purge, `1`–`9` = Alloys). |
 | **`d1`** | `AF` | Advanced Furnace | Reads `Temperature`/`Pressure`/`RatioMethane`/`RatioOxygen`; sets `SettingInput`, `SettingOutput`, and `Activate`. |
-| **`d2`** | `VALVE_CH4` | Digital Valve | Meters Methane (`CH4`) into `AF_IN` for high-temp combustion boosts. |
-| **`d3`** | `VALVE_O2` | Digital Valve | Meters Oxygen (`O2`) into `AF_IN` (`1:2` `O2:CH4` ratio) for combustion boosts. |
-| **`d4`** | `VALVE_N2_HOT` | Digital Valve | Meters `N2_HOT` (`≥ 2,160 K`) into `AF_IN` for flameless heating & pressurization. |
-| **`d5`** | `VALVE_N2_COLD` | Digital Valve | Meters `N2_COLD` (`15–20 °C`) into `AF_IN` for cooling & pressurization. |
+| **`d2`** | `VALVE_CH4` | Digital Valve | Meters Methane (`CH4`) from `10 L` stub (`<u>PA_STUB_CH4</u>`) into `AF_IN`. |
+| **`d3`** | `VALVE_O2` | Digital Valve | Meters Oxygen (`O2`) from `10 L` stub (`<u>PA_STUB_O2</u>`) into `AF_IN`. |
+| **`d4`** | `VALVE_N2_HOT` | Digital Valve | Meters `N2_HOT` from `10 L` stub (`<u>PA_STUB_HOT</u>`) into `AF_IN`. |
+| **`d5`** | `VALVE_N2_COLD` | Digital Valve | Meters `N2_COLD` from `10 L` stub (`<u>PA_STUB_COLD</u>`) into `AF_IN`. |
 
-### 2. Labeller Names for Batch-Controlled (`sbn`) Devices
-Use a **Labeller** with the **exact** case-sensitive names below for the exhaust turbo pump and the 4 LED Console displays on the `XFMR_4` (**Green**) network:
+### 2. Labeller Names for Batch-Controlled (`lb` / `sbn`) Devices
+Use a **Labeller** with the **exact** case-sensitive names below for the 4 stub Pipe Analyzers, exhaust turbo pump, and 4 LED Console displays on the `XFMR_4` (**Green**) network:
 
-| Device Type | Exact Labeller Name | Display Mode / Color Meaning |
+| Device Type | Exact Labeller Name | Role / Display Mode |
 | :--- | :--- | :--- |
+| **Pipe Analyzer** *(on `PR_CH4`→`VALVE_CH4` `10 L` stub)* | `<u>PA_STUB_CH4</u>` | Verifies `CH4` `10 L` stub is charged `≥ 2,000 kPa` before opening `VALVE_CH4` (and requires `<u>PA_STUB_O2</u> ≥ 2,000 kPa` so combustion bursts stay balanced). |
+| **Pipe Analyzer** *(on `PR_O2`→`VALVE_O2` `10 L` stub)* | `<u>PA_STUB_O2</u>` | Verifies `O2` `10 L` stub is charged `≥ 2,000 kPa` before opening `VALVE_O2`. |
+| **Pipe Analyzer** *(on `PR_HOT`→`VALVE_N2_HOT` `10 L` stub)* | `<u>PA_STUB_HOT</u>` | Verifies `N2_HOT` `10 L` stub is charged `≥ 2,000 kPa` before opening `VALVE_N2_HOT`. |
+| **Pipe Analyzer** *(on `PR_COLD`→`VALVE_N2_COLD` `10 L` stub)* | `<u>PA_STUB_COLD</u>` | Verifies `N2_COLD` `10 L` stub is charged `≥ 2,000 kPa` before opening `VALVE_N2_COLD`. |
 | **Turbo Volume Pump** | `<u>F_PUMP</u>` | Must be **`StructureTurboVolumePump`** (`Kit (Turbo Volume Pump)`), set to **100 L**. Runs automatically whenever the furnace bleeds exhaust (`SettingOutput > 0`). |
 | **Console LED Display** | `<u>LED_RECIPE</u>` | Displays active Dial index (`0`–`9`). Color: **Blue (`0`)** when idle, **White (`6`)** when active. |
 | **Console LED Display** | `<u>LED_STATUS</u>` | Displays numeric status code (`0`–`6`, `99`). Color changes dynamically by state. |
 | **Console LED Display** | `<u>LED_TEMP</u>` | Displays current furnace temperature in **Kelvin (`K`)**. Color: **Red (`4`)** if too cold, **Orange (`3`)** if too hot, **Green (`2`)** in-band. |
 | **Console LED Display** | `<u>LED_PRESS</u>` | Displays current furnace pressure in **kPa**. Color: **Yellow (`5`)** if too low, **Orange (`3`)** if too high, **Green (`2`)** in-band, **Red (`4`)** if `> 56 MPa`. |
 
-> **Note on Console Variant:** `AF_Recipe_Controller.ic10` targets `StructureConsoleLED5` (standard 1x1 LED Display). If you use the 1x2 large display, change `HASH("StructureConsoleLED5")` on line 22 to `HASH("StructureConsoleLED1x2")`.
+> **Regulator Dial Setting Note:** Because `AF_Recipe_Controller.ic10` waits for each `10 L` stub to reach **`≥ 2,000 kPa`** (`MIN_STUB_KPA`) before opening its valve, set `PR_CH4`, `PR_O2`, `PR_HOT`, and `PR_COLD` to **`2,500–5,000 kPa`** (`≥ 2,500 kPa` so they fill past `2,000 kPa` within 1–2 ticks).
 
 ### 3. `LED_STATUS` Numeric Code Reference
 
@@ -66,10 +71,10 @@ Use a **Labeller** with the **exact** case-sensitive names below for the exhaust
 | :---: | :---: | :--- |
 | **`0`** | **Blue (`0`)** | **Idle / Chamber Evacuated** (`Dial = 0` and chamber `< 1 kPa`). |
 | **`1`** | **Yellow (`5`)** | **Purging / Bleeding Pressure** (`Dial = 0` evacuation or venting excess pressure). |
-| **`2`** | **Red (`4`)** | **Heating (`CH4 + O2` Combustion Boost)** (climbing rapidly toward `> 1,300 K`). |
-| **`3`** | **Orange (`3`)** | **Heating (`N2_HOT` Flameless Trim)** (raising temperature cleanly with Hot Nitrogen). |
-| **`4`** | **Blue (`0`)** | **Cooling (`N2_COLD` Trim)** (lowering temperature cleanly with Cold Nitrogen). |
-| **`5`** | **Yellow (`5`)** | **Pressurizing (`N2_HOT` / `N2_COLD`)** (temperature is in-band; building chamber pressure). |
+| **`2`** | **Red (`4`)** | **Heating (`CH4 + O2` Combustion Boost)** (climbing rapidly toward `> 1,300 K`; waits until both `CH4` & `O2` stubs are `≥ 2,000 kPa`). |
+| **`3`** | **Orange (`3`)** | **Heating (`N2_HOT` Flameless Trim)** (raising temperature cleanly once `PA_STUB_HOT ≥ 2,000 kPa`). |
+| **`4`** | **Blue (`0`)** | **Cooling (`N2_COLD` Trim)** (lowering temperature cleanly once `PA_STUB_COLD ≥ 2,000 kPa`). |
+| **`5`** | **Yellow (`5`)** | **Pressurizing (`N2_HOT` / `N2_COLD`)** (temperature is in-band; building chamber pressure once stub `≥ 2,000 kPa`). |
 | **`6`** | **Green (`2`)** | **Ready / Smelting (`Activate = 1`)** (both Temperature and Pressure are inside target band). |
 | **`99`** | **Red (`4`)** | **Over-Pressure Emergency Bleed** (`Pressure > 56,000 kPa` safety lockout). |
 
@@ -78,16 +83,16 @@ Use a **Labeller** with the **exact** case-sensitive names below for the exhaust
 ## IC10 Code (`AF_Recipe_Controller.ic10`)
 
 ```ic10
-# Recipe-Driven Advanced Furnace Controller with 4-Screen LED Telemetry
+# Recipe-Driven Advanced Furnace Controller with 10L Stub Pre-Charge Verification & 4 LEDs
 # Matches New-Advanced-Furnace-Wiring.md (XFMR_4) & AF_Recipe_Controller.md
 #
 # Device Pins:
 # d0: DIAL_RECIPE   (Logic Dial, Mode = 9)
 # d1: AF            (Advanced Furnace)
-# d2: VALVE_CH4     (Digital Valve - Methane Tank -> AF_IN)
-# d3: VALVE_O2      (Digital Valve - Oxygen Tank -> AF_IN)
-# d4: VALVE_N2_HOT  (Digital Valve - N2_HOT Tank -> AF_IN)
-# d5: VALVE_N2_COLD (Digital Valve - N2_COLD Tank -> AF_IN)
+# d2: VALVE_CH4     (Digital Valve - 10L CH4 Stub -> AF_IN)
+# d3: VALVE_O2      (Digital Valve - 10L O2 Stub -> AF_IN)
+# d4: VALVE_N2_HOT  (Digital Valve - 10L N2_HOT Stub -> AF_IN)
+# d5: VALVE_N2_COLD (Digital Valve - 10L N2_COLD Stub -> AF_IN)
 
 alias dialRecipe d0
 alias af         d1
@@ -96,26 +101,37 @@ alias vO2        d3
 alias vN2Hot     d4
 alias vN2Cold    d5
 
-# Batch-Targeted Device Hashes & Labeller Names on XFMR_4 Network
-define HASH_PUMP     HASH("StructureTurboVolumePump")
-define NAME_FPUMP    HASH("F_PUMP")
+# Batch-Targeted Pipe Analyzers on 1-Pipe (10L) Metering Stubs (XFMR_4 Green Network)
+define HASH_PA        HASH("StructurePipeAnalysizer")
+define NAME_STUB_CH4  HASH("PA_STUB_CH4")
+define NAME_STUB_O2   HASH("PA_STUB_O2")
+define NAME_STUB_HOT  HASH("PA_STUB_HOT")
+define NAME_STUB_COLD HASH("PA_STUB_COLD")
 
-define HASH_LED      HASH("StructureConsoleLED5")
-define NAME_LED_REC  HASH("LED_RECIPE")
-define NAME_LED_STAT HASH("LED_STATUS")
-define NAME_LED_TEMP HASH("LED_TEMP")
-define NAME_LED_PRES HASH("LED_PRESS")
+# Minimum 10L Stub Pre-Charge Pressure (kPa) before opening any valve
+# Set PR_CH4, PR_O2, PR_HOT, PR_COLD to 2,500 - 5,000 kPa
+define MIN_STUB_KPA   2000.0
+
+# Batch-Targeted Exhaust Turbo Pump & 4 LED Consoles (XFMR_4 Green Network)
+define HASH_PUMP      HASH("StructureTurboVolumePump")
+define NAME_FPUMP     HASH("F_PUMP")
+
+define HASH_LED       HASH("StructureConsoleLED5")
+define NAME_LED_REC   HASH("LED_RECIPE")
+define NAME_LED_STAT  HASH("LED_STATUS")
+define NAME_LED_TEMP  HASH("LED_TEMP")
+define NAME_LED_PRES  HASH("LED_PRESS")
 
 # Stationeers Console LED Color Constants
-define COL_BLUE      0
-define COL_GREEN     2
-define COL_ORANGE    3
-define COL_RED       4
-define COL_YELLOW    5
-define COL_WHITE     6
+define COL_BLUE       0
+define COL_GREEN      2
+define COL_ORANGE     3
+define COL_RED        4
+define COL_YELLOW     5
+define COL_WHITE      6
 
 # Hard Safety Ceiling (Furnace bursts at 60 MPa)
-define HARD_MAX_KPA  56000.0
+define HARD_MAX_KPA   56000.0
 
 # Registers
 alias rRecipe    r0
@@ -264,17 +280,26 @@ control_loop:
 
 combustion_boost:
     move rStatus 2
+    # Verify BOTH 10L stubs (PA_STUB_CH4 & PA_STUB_O2) are full (>= 2,000 kPa)
+    lb r15 HASH_PA NAME_STUB_CH4 Pressure Average
+    blt r15 MIN_STUB_KPA boost_wait_stub
+    lb r15 HASH_PA NAME_STUB_O2  Pressure Average
+    blt r15 MIN_STUB_KPA boost_wait_stub
+
     l r15 af RatioMethane
     slt rFuelOpen r15 0.04
     l r15 af RatioOxygen
     slt rOxOpen   r15 0.02
+boost_wait_stub:
     move rInFlow 20.0
     s af Activate 1
     j check_pressure
 
 heat_with_n2:
     move rStatus 3
-    move rHotOpen 1
+    # Verify 10L N2_HOT stub (PA_STUB_HOT) is full (>= 2,000 kPa) before opening
+    lb r15 HASH_PA NAME_STUB_HOT Pressure Average
+    sge rHotOpen r15 MIN_STUB_KPA
     move rInFlow 30.0
     slt r15 rCurPress rMaxPress
     bnez r15 apply_outputs
@@ -283,7 +308,9 @@ heat_with_n2:
 
 cool_with_n2:
     move rStatus 4
-    move rColdOpen 1
+    # Verify 10L N2_COLD stub (PA_STUB_COLD) is full (>= 2,000 kPa) before opening
+    lb r15 HASH_PA NAME_STUB_COLD Pressure Average
+    sge rColdOpen r15 MIN_STUB_KPA
     move rInFlow 30.0
     slt r15 rCurPress rMaxPress
     bnez r15 apply_outputs
@@ -301,12 +328,16 @@ check_pressure:
 pressurize_n2:
     move rStatus 5
     blt rCurTemp rTgtTemp press_hot
-    move rColdOpen 1
+    # Verify 10L N2_COLD stub (PA_STUB_COLD) is full (>= 2,000 kPa)
+    lb r15 HASH_PA NAME_STUB_COLD Pressure Average
+    sge rColdOpen r15 MIN_STUB_KPA
     move rInFlow 25.0
     j apply_outputs
 
 press_hot:
-    move rHotOpen 1
+    # Verify 10L N2_HOT stub (PA_STUB_HOT) is full (>= 2,000 kPa)
+    lb r15 HASH_PA NAME_STUB_HOT Pressure Average
+    sge rHotOpen r15 MIN_STUB_KPA
     move rInFlow 25.0
     j apply_outputs
 

@@ -23,9 +23,9 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 flowchart TD
     SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER + 1x Medium Radiator & <u>F_PUMP</u>)"]
     SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
-    SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Turbo Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
+    SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Turbo Volume Pumps, Overflow BPRs, Heaters & High-Pressure Tanks)"]
     SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Closed-Loop Batch Cooler, <u>N2_HOT</u> & <u>N2_COLD</u>)"]
-    SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x Digital Valves, AF_IN Pipe, PA_AF_IN & COND_VALVE)"]
+    SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x PR_* -> 1-Pipe 10L Stubs + <u>PA_STUB_*</u> -> 6x Valves -> AF_IN)"]
 
     %% 0: Furnace Exhaust -> Thermal Conditioning (Purple)
     SYS_1 -- "Hot Exhaust [Purple]" --> SYS_4
@@ -45,15 +45,15 @@ flowchart TD
     %% 9: Ambient N2 Buffer -> Thermal Conditioning (Black)
     SYS_3 -- "Ambient N2 Buffer Feed [Black]" --> SYS_4
 
-    %% 10-13: 4 Regulated Process Gases -> Furnace Injection Manifold
-    SYS_3 -- "Regulated O2 [White]" --> SYS_5
-    SYS_3 -- "Regulated CH4 [Red]" --> SYS_5
-    SYS_3 -- "Regulated H2 [Red/Silver]" --> SYS_5
-    SYS_3 -- "Regulated N2O [Green]" --> SYS_5
+    %% 10-13: 4 Tank-Pressure Process Gases -> Furnace Injection Manifold PR_*
+    SYS_3 -- "Tank O2 [White]" --> SYS_5
+    SYS_3 -- "Tank CH4 [Red]" --> SYS_5
+    SYS_3 -- "Tank H2 [Red/Silver]" --> SYS_5
+    SYS_3 -- "Tank N2O [Green]" --> SYS_5
 
-    %% 14-15: 2 Regulated Thermal N2 Feeds -> Furnace Injection Manifold
-    SYS_4 -- "Regulated Hot N2 [Black/Red]" --> SYS_5
-    SYS_4 -- "Regulated Cold N2 [Black/Blue]" --> SYS_5
+    %% 14-15: 2 Tank-Pressure Thermal N2 Feeds -> Furnace Injection Manifold PR_*
+    SYS_4 -- "Tank Hot N2 [Black/Red]" --> SYS_5
+    SYS_4 -- "Tank Cold N2 [Black/Blue]" --> SYS_5
 
     %% 16: Combined Injection Charge -> Furnace Chamber (Orange)
     SYS_5 -- "Injected Charge [Orange]" --> SYS_1
@@ -252,6 +252,8 @@ flowchart TD
 
 ## Subsystem 3: Pure Gas Storage System
 
+*High-pressure gas trunks (`T_O2`, `T_H2`, `T_CH4`, `T_N2O`) run directly at full tank pressure across your walkway to **Subsystem 5**, where all Pressure Regulators (`PR_*`) mount immediately upstream of the `1-Pipe (10 L)` metering stubs.*
+
 ```mermaid
 flowchart LR
     %% Incoming Filtered Lines from Sub-System 2
@@ -275,32 +277,28 @@ flowchart LR
     BPR_O2["<b>BPR_O2</b> (40 MPa) -> Vent"]
     PA_S_O2["<b>PA_STORE_O2</b> (XFMR_5)"]
     T_O2[("<b>O2 Tank</b><br/>[White] 40 MPa")]
-    PR_O2["<b>PR_O2</b> (Pressure Reg)"]
-    OUT_O2_AF(["To Sub-System 5: Reg. O2 [White]"])
+    OUT_O2_AF(["To Sub-System 5: Tank O2 [White]"])
 
     %% H2 Line
     VP_H2["<b>VP_H2</b> (Turbo Pump @ 100 L)"]
     BPR_H2["<b>BPR_H2</b> (40 MPa) -> Vent"]
     PA_S_H2["<b>PA_STORE_H2</b> (XFMR_5)"]
     T_H2[("<b>H2 Tank</b><br/>[Red/Silver] 40 MPa")]
-    PR_H2["<b>PR_H2</b> (Pressure Reg)"]
-    OUT_H2_AF(["To Sub-System 5: Reg. H2 [Red/Silver]"])
+    OUT_H2_AF(["To Sub-System 5: Tank H2 [Red/Silver]"])
 
     %% CH4 Line
     VP_CH4["<b>VP_CH4</b> (Turbo Pump @ 100 L)"]
     BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Vent"]
     PA_S_CH4["<b>PA_STORE_CH4</b> (XFMR_5)"]
     T_CH4[("<b>CH4 Tank</b><br/>[Red] 40 MPa")]
-    PR_CH4["<b>PR_CH4</b> (Pressure Reg)"]
-    OUT_CH4_AF(["To Sub-System 5: Reg. CH4 [Red]"])
+    OUT_CH4_AF(["To Sub-System 5: Tank CH4 [Red]"])
 
     %% N2O Line
     VP_N2O["<b>VP_N2O</b> (Turbo Pump @ 100 L)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Pipe Heater ≥ 295 K)"]
     BPR_N2O["<b>BPR_N2O</b> (1.5 MPa) -> Vent"]
     T_N2O[("<b>N2O Tank</b><br/>[Green] 1.5 MPa")]
-    PR_N2O["<b>PR_N2O</b> (Pressure Reg)"]
-    OUT_N2O_AF(["To Sub-System 5: Reg. N2O [Green]"])
+    OUT_N2O_AF(["To Sub-System 5: Tank N2O [Green]"])
 
     %% CO2 Line
     VP_CO2["<b>VP_CO2</b> (Turbo Pump @ 100 L)"]
@@ -320,45 +318,41 @@ flowchart LR
     PA_S_N2 -- "[Black]" --> N2_RAW
     N2_RAW -- "[Black]" --> OUT_N2_TC
 
-    %% 5-10: O2 Connections
+    %% 5-9: O2 Connections
     IN_O2 -- "[White]" --> VP_O2
     VP_O2 -- "[White]" --> BPR_O2
     VP_O2 -- "[White]" --> PA_S_O2
     PA_S_O2 -- "[White]" --> T_O2
-    T_O2 -- "[White]" --> PR_O2
-    PR_O2 -- "[White]" --> OUT_O2_AF
+    T_O2 -- "[White]" --> OUT_O2_AF
 
-    %% 11-16: H2 Connections
+    %% 10-14: H2 Connections
     IN_H2 -- "[Red/Silver]" --> VP_H2
     VP_H2 -- "[Red/Silver]" --> BPR_H2
     VP_H2 -- "[Red/Silver]" --> PA_S_H2
     PA_S_H2 -- "[Red/Silver]" --> T_H2
-    T_H2 -- "[Red/Silver]" --> PR_H2
-    PR_H2 -- "[Red/Silver]" --> OUT_H2_AF
+    T_H2 -- "[Red/Silver]" --> OUT_H2_AF
 
-    %% 17-22: CH4 Connections
+    %% 15-19: CH4 Connections
     IN_CH4 -- "[Red]" --> VP_CH4
     VP_CH4 -- "[Red]" --> BPR_CH4
     VP_CH4 -- "[Red]" --> PA_S_CH4
     PA_S_CH4 -- "[Red]" --> T_CH4
-    T_CH4 -- "[Red]" --> PR_CH4
-    PR_CH4 -- "[Red]" --> OUT_CH4_AF
+    T_CH4 -- "[Red]" --> OUT_CH4_AF
 
-    %% 23-28: N2O Connections
+    %% 20-24: N2O Connections
     IN_N2O -- "[Green]" --> VP_N2O
     VP_N2O -- "[Green]" --> HTR_N2O
     HTR_N2O -- "[Green]" --> BPR_N2O
     HTR_N2O -- "[Green]" --> T_N2O
-    T_N2O -- "[Green]" --> PR_N2O
-    PR_N2O -- "[Green]" --> OUT_N2O_AF
+    T_N2O -- "[Green]" --> OUT_N2O_AF
 
-    %% 29-32: CO2 Connections
+    %% 25-28: CO2 Connections
     IN_CO2 -- "[Grey]" --> VP_CO2
     VP_CO2 -- "[Grey]" --> HTR_CO2
     HTR_CO2 -- "[Grey]" --> BPR_CO2
     HTR_CO2 -- "[Grey]" --> T_CO2
 
-    %% 33-35: Pol Connections
+    %% 29-31: Pol Connections
     IN_POL -- "[Yellow]" --> VP_POL
     VP_POL -- "[Yellow]" --> BPR_POL
     VP_POL -- "[Yellow]" --> T_POL
@@ -392,12 +386,12 @@ flowchart LR
 
     %% Pipe Link Colors
     linkStyle 0,1,2,3,4 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 5,6,7,8,9,10 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 11,12,13,14,15,16 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 17,18,19,20,21,22 stroke:#e74c3c,stroke-width:3px
-    linkStyle 23,24,25,26,27,28 stroke:#2ecc71,stroke-width:3px
-    linkStyle 29,30,31,32 stroke:#95a5a6,stroke-width:3px
-    linkStyle 33,34,35 stroke:#f1c40f,stroke-width:3px
+    linkStyle 5,6,7,8,9 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 10,11,12,13,14 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 15,16,17,18,19 stroke:#e74c3c,stroke-width:3px
+    linkStyle 20,21,22,23,24 stroke:#2ecc71,stroke-width:3px
+    linkStyle 25,26,27,28 stroke:#95a5a6,stroke-width:3px
+    linkStyle 29,30,31 stroke:#f1c40f,stroke-width:3px
 ```
 
 ---
@@ -408,6 +402,7 @@ flowchart LR
   * Because a Stationeers Air Conditioner lowers gas temperature incrementally on each pass, `VALVE_COOL_IN` (`d5`) admits a `3,500 kPa` batch from `PR_COOLER` (`4,000 kPa`) into **`COOLER_LOOP`**, then closes so `COOLER` recirculates the trapped gas (`COOLER` Output → `PA_N2_COLD` → `COOLER` Input) until `PA_N2_COLD` reaches **`≤ 291 K` (`18 °C`)**.
   * Once `PA_N2_COLD ≤ 291 K`, **`<u>PUMP_N2_COLD</u>`** (Turbo Volume Pump @ `100 L`) transfers the verified cold Nitrogen into **`<u>N2_COLD</u>`** (`≤ 38,000 kPa` cap).
   * **`COOLER` Waste Loop:** Closed plain-pipe loop filled with **`500–1,000 kPa` pure Nitrogen (`N2`)** connected to **`RAD_COOLER` (`3x Kit (Medium Radiator)`)** in Luna's exterior vacuum.
+  * *Note:* `N2_HOT` and `N2_COLD` run at full tank pressure across your walkway to **Subsystem 5**, where `PR_HOT` and `PR_COLD` mount right at the `1-Pipe (10 L)` metering stubs.
 
 ```mermaid
 flowchart LR
@@ -416,8 +411,7 @@ flowchart LR
 
     HX["<b>Counterflow HX Sub-Assembly</b><br/>(See HeatExhangerSubDiagram.md)"]
     N2_HOT[("<b><u>N2_HOT</u> Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
-    PR_HOT["<b>PR_HOT</b> (Pressure Reg)"]
-    OUT_HOT(["To Sub-System 5:<br/>Reg. Hot N2 [Black/Red]"])
+    OUT_HOT(["To Sub-System 5:<br/>Tank Hot N2 [Black/Red]"])
 
     PR_COOLER["<b>PR_COOLER</b> (Pressure Reg @ 4,000 kPa)"]
     VALVE_COOL_IN["<b>VALVE_COOL_IN</b> (Digital Valve d5)"]
@@ -426,18 +420,16 @@ flowchart LR
     PUMP_N2_COLD["<b><u>PUMP_N2_COLD</u></b><br/>(Turbo Volume Pump @ 100 L)"]
     RAD_COOLER["<b>RAD_COOLER</b><br/>(3x Medium Radiators | Waste: 500-1,000 kPa N2)"]
     N2_COLD[("<b><u>N2_COLD</u> Tank</b><br/>[Black/Blue] ~18°C | 38 MPa")]
-    PR_COLD["<b>PR_COLD</b> (Pressure Reg)"]
-    OUT_COLD(["To Sub-System 5:<br/>Reg. Cold N2 [Black/Blue]"])
+    OUT_COLD(["To Sub-System 5:<br/>Tank Cold N2 [Black/Blue]"])
 
     OUT_BUS(["To Sub-System 2:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
-    %% Links 0-16
+    %% Links 0-14
     IN_EXH -- "[Purple]" --> HX
     HX -- "≤ 350 K [Brown]" --> OUT_BUS
     IN_N2 -- "[Black]" --> HX
     HX -- "[Black/Red]" --> N2_HOT
-    N2_HOT -- "[Black/Red]" --> PR_HOT
-    PR_HOT -- "[Black/Red]" --> OUT_HOT
+    N2_HOT -- "[Black/Red]" --> OUT_HOT
 
     IN_N2 -- "[Black]" --> PR_COOLER
     PR_COOLER -- "[Black]" --> VALVE_COOL_IN
@@ -448,8 +440,7 @@ flowchart LR
     PUMP_N2_COLD -- "[Black/Blue]" --> N2_COLD
     COOLER -- "Waste Out [Black]" --> RAD_COOLER
     RAD_COOLER -- "Cooled Waste Return [Black]" --> COOLER
-    N2_COLD -- "[Black/Blue]" --> PR_COLD
-    PR_COLD -- "[Black/Blue]" --> OUT_COLD
+    N2_COLD -- "[Black/Blue]" --> OUT_COLD
 
     %% Boundary & Tank Node Styling
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
@@ -466,23 +457,40 @@ flowchart LR
     %% Pipe Link Colors
     linkStyle 0 stroke:#9b59b6,stroke-width:3px
     linkStyle 1 stroke:#a0522d,stroke-width:3px
-    linkStyle 2,6,7,13,14 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 3,4,5 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 8,9,10,11,12,15,16 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 2,5,6,12,13 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 3,4 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 7,8,9,10,11,14 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
 
-## Subsystem 5: Furnace Injection Manifold (`AF_IN`)
+## Subsystem 5: Furnace Injection Manifold (`AF_IN` — `1-Pipe (10 L)` Uniform Metering Stubs)
+
+* **Why Regulators (`PR_*`) Mount at the Furnace Manifold:** Every insulated pipe segment holds **`10 L`**. Running long, unequal pipe spans *between* a Pressure Regulator and a Digital Valve creates unequal gas slugs that skew `CH4:O2` combustion ratios. Always run long walkway spans **upstream** of the regulators (at full tank pressure) and mount all 6 `PR_*` regulators directly at the furnace manifold separated from their `VALVE_*` by **strictly `1-Pipe (10 L)`** each.
+* **Stub Pre-Charge Verification (`<u>PA_STUB_*</u>`):** Attach batch-named Pipe Analyzers **`<u>PA_STUB_O2</u>`**, **`<u>PA_STUB_CH4</u>`**, **`<u>PA_STUB_HOT</u>`**, and **`<u>PA_STUB_COLD</u>`** (wired to the **`XFMR_4` Green** bus) onto those four `10 L` stubs and set `PR_*` to **`2,500–5,000 kPa`**. `AF_Recipe_Controller.ic10` verifies each stub is charged **`≥ 2,000 kPa`** before opening its valve so every injection burst delivers an exact, repeatable `10 L` molar slug.
 
 ```mermaid
 flowchart LR
-    IN_O2(["From Sub-System 3: Reg. O2 [White]"])
-    IN_CH4(["From Sub-System 3: Reg. CH4 [Red]"])
-    IN_H2(["From Sub-System 3: Reg. H2 [Red/Silver]"])
-    IN_N2O(["From Sub-System 3: Reg. N2O [Green]"])
-    IN_HOT(["From Sub-System 4: Reg. Hot N2 [Black/Red]"])
-    IN_COLD(["From Sub-System 4: Reg. Cold N2 [Black/Blue]"])
+    IN_O2(["From Sub-System 3: Tank O2 [White]"])
+    IN_CH4(["From Sub-System 3: Tank CH4 [Red]"])
+    IN_H2(["From Sub-System 3: Tank H2 [Red/Silver]"])
+    IN_N2O(["From Sub-System 3: Tank N2O [Green]"])
+    IN_HOT(["From Sub-System 4: Tank Hot N2 [Black/Red]"])
+    IN_COLD(["From Sub-System 4: Tank Cold N2 [Black/Blue]"])
+
+    PR_O2["<b>PR_O2</b> (2.5-5 MPa)"]
+    PR_CH4["<b>PR_CH4</b> (2.5-5 MPa)"]
+    PR_H2["<b>PR_H2</b> (2.5-5 MPa)"]
+    PR_N2O["<b>PR_N2O</b> (1.2 MPa)"]
+    PR_HOT["<b>PR_HOT</b> (2.5-5 MPa)"]
+    PR_COLD["<b>PR_COLD</b> (2.5-5 MPa)"]
+
+    STUB_O2["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_O2</u>"]
+    STUB_CH4["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_CH4</u>"]
+    STUB_H2["<b>1-Pipe (10 L) Stub</b><br/>(Uniform 10 L)"]
+    STUB_N2O["<b>1-Pipe (10 L) Stub</b><br/>(Uniform 10 L)"]
+    STUB_HOT["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_HOT</u>"]
+    STUB_COLD["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_COLD</u>"]
 
     VALVE_O2["<b>VALVE_O2</b> (Digital Valve)"]
     VALVE_CH4["<b>VALVE_CH4</b> (Digital Valve)"]
@@ -496,15 +504,31 @@ flowchart LR
     COND_VALVE["<b>COND_VALVE</b><br/>(Condensation Valve -> Liquid Drain)"]
     OUT_AF(["To Sub-System 1:<br/>Injected Charge [Orange]"])
 
-    %% Links 0-5: Feeds -> Valves
-    IN_O2 -- "[White]" --> VALVE_O2
-    IN_CH4 -- "[Red]" --> VALVE_CH4
-    IN_H2 -- "[Red/Silver]" --> VALVE_H2
-    IN_N2O -- "[Green]" --> VALVE_N2O
-    IN_HOT -- "[Black/Red]" --> VALVE_N2_HOT
-    IN_COLD -- "[Black/Blue]" --> VALVE_N2_COLD
+    %% Links 0-5: Tank Trunks -> Manifold Regulators
+    IN_O2 -- "[White]" --> PR_O2
+    IN_CH4 -- "[Red]" --> PR_CH4
+    IN_H2 -- "[Red/Silver]" --> PR_H2
+    IN_N2O -- "[Green]" --> PR_N2O
+    IN_HOT -- "[Black/Red]" --> PR_HOT
+    IN_COLD -- "[Black/Blue]" --> PR_COLD
 
-    %% Links 6-11: Valves -> AF_IN Pipe
+    %% Links 6-11: Regulators -> 1-Pipe (10 L) Uniform Stubs
+    PR_O2 -- "1 Pipe (10 L) [White]" --> STUB_O2
+    PR_CH4 -- "1 Pipe (10 L) [Red]" --> STUB_CH4
+    PR_H2 -- "1 Pipe (10 L) [Red/Silver]" --> STUB_H2
+    PR_N2O -- "1 Pipe (10 L) [Green]" --> STUB_N2O
+    PR_HOT -- "1 Pipe (10 L) [Black/Red]" --> STUB_HOT
+    PR_COLD -- "1 Pipe (10 L) [Black/Blue]" --> STUB_COLD
+
+    %% Links 12-17: 1-Pipe (10 L) Stubs -> Digital Valves
+    STUB_O2 -- "[White]" --> VALVE_O2
+    STUB_CH4 -- "[Red]" --> VALVE_CH4
+    STUB_H2 -- "[Red/Silver]" --> VALVE_H2
+    STUB_N2O -- "[Green]" --> VALVE_N2O
+    STUB_HOT -- "[Black/Red]" --> VALVE_N2_HOT
+    STUB_COLD -- "[Black/Blue]" --> VALVE_N2_COLD
+
+    %% Links 18-23: Valves -> AF_IN Pipe
     VALVE_O2 -- "[White]" --> AF_IN
     VALVE_CH4 -- "[Red]" --> AF_IN
     VALVE_H2 -- "[Red/Silver]" --> AF_IN
@@ -512,7 +536,7 @@ flowchart LR
     VALVE_N2_HOT -- "[Black/Red]" --> AF_IN
     VALVE_N2_COLD -- "[Black/Blue]" --> AF_IN
 
-    %% Links 12-14: AF_IN -> Attachments & Furnace
+    %% Links 24-26: AF_IN -> Attachments & Furnace
     AF_IN -- "[Orange]" --> COND_VALVE
     AF_IN -- "[Orange]" --> PA_AF_IN
     PA_AF_IN -- "[Orange]" --> OUT_AF
@@ -528,11 +552,11 @@ flowchart LR
     style OUT_AF fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
 
     %% Pipe Link Colors
-    linkStyle 0,6 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 1,7 stroke:#e74c3c,stroke-width:3px
-    linkStyle 2,8 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 3,9 stroke:#2ecc71,stroke-width:3px
-    linkStyle 4,10 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 5,11 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 12,13,14 stroke:#e67e22,stroke-width:3px
+    linkStyle 0,6,12,18 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 1,7,13,19 stroke:#e74c3c,stroke-width:3px
+    linkStyle 2,8,14,20 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 3,9,15,21 stroke:#2ecc71,stroke-width:3px
+    linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
 ```
