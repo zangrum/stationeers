@@ -82,7 +82,7 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — All Blue)
-*All 7 devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`. (`d5` is left spare; the Ice Crusher is isolated in Block 5).*
+*All 9 powered devices (`PA_N2_COLD`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `VALVE_COOL_IN`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2` (`<u>N2_COLD</u>` is a passive tank read via `lb`).*
 
 ```mermaid
 flowchart LR
@@ -95,10 +95,12 @@ flowchart LR
     PA_RAW["<b>PA_N2_RAW</b> (d2)"]
     PA_BUS["<b>PA_MIX_BUS</b> (d3)"]
     HTR_BUS["<b>HEATER_BUS</b> (d4)"]
+    V_COOL["<b>VALVE_COOL_IN</b> (d5)"]
+    P_COLD["<b><u>PUMP_N2_COLD</u></b> Turbo (Batch sbn)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
 
-    %% 0-8: Single Blue Domain
+    %% 0-10: Single Blue Domain
     XFMR_2 -- "Power + Data [Blue]" --> BUS_2
     BUS_2 -- "[Blue]" --> IC_COOL
     BUS_2 -- "[Blue]" --> PA_COLD
@@ -106,19 +108,21 @@ flowchart LR
     BUS_2 -- "[Blue]" --> PA_RAW
     BUS_2 -- "[Blue]" --> PA_BUS
     BUS_2 -- "[Blue]" --> HTR_BUS
+    BUS_2 -- "[Blue]" --> V_COOL
+    BUS_2 -- "[Blue]" --> P_COLD
     BUS_2 -- "[Blue]" --> HTR_N2O
     BUS_2 -- "[Blue]" --> HTR_CO2
 
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style BUS_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8 stroke:#3498db,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#3498db,stroke-width:3px
 ```
 
 ---
 
 ## Block 3: Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `VALVE_N2_RAW`, `VALVE_REHEAT`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`. (`VALVE_BUS` was removed so `<u>PUMP_EXH_OUT</u>` never pumps against a closed valve).*
+*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `VALVE_N2_RAW`, `VALVE_REHEAT`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
@@ -243,11 +247,13 @@ flowchart LR
 
 ---
 
-## Complete Labeller Checklist (All 12 Underlined Components)
+## Complete Labeller Checklist (All 14 Underlined Components)
 Use a **Labeller** with these exact case-sensitive strings before powering on the IC housings:
 
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
 | :--- | :--- | :--- | :--- |
+| **Block 2 (`XFMR_2` — Blue)** | `PUMP_N2_COLD` | **Turbo Volume Pump** *(`100 L` max)* | `Cooler_BusHeater.ic10` (`sbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `N2_COLD` | Insulated Tank *(Passive — no wire)* | `Cooler_BusHeater.ic10` (`lb`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `N2_HOT` | Insulated Tank *(Passive — no wire)* | `HX_Controller.ic10` (`lb`) |

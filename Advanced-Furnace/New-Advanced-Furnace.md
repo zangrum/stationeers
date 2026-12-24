@@ -21,10 +21,10 @@ This document covers the **piping topology**, **gas color coding**, and **subsys
 
 ```mermaid
 flowchart TD
-    SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER Turbo Loop & <u>F_PUMP</u>)"]
+    SYS_1["<b>1. Actively Cooled 100 kPa N2 Furnace Chamber</b><br/>(Advanced Furnace, PR/BPR 100-105 kPa, VP_CHAMBER + 1x Medium Radiator & <u>F_PUMP</u>)"]
     SYS_2["<b>2. Filtration Spine & Ice Feed</b><br/>(VEND_ICE + <u>ICE_CRUSHER</u> + MIX_BUS + 7x Filtration)"]
     SYS_3["<b>3. Pure Gas Storage System</b><br/>(7x Turbo Volume Pumps, Overflow BPRs, Heaters, Tanks & Feed PRs)"]
-    SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Cooler, <u>N2_HOT</u> & N2_COLD)"]
+    SYS_4["<b>4. Nitrogen Thermal Conditioning</b><br/>(Counterflow HX Sub-Assembly, Closed-Loop Batch Cooler, <u>N2_HOT</u> & <u>N2_COLD</u>)"]
     SYS_5["<b>5. Furnace Injection Manifold</b><br/>(6x Digital Valves, AF_IN Pipe, PA_AF_IN & COND_VALVE)"]
 
     %% 0: Furnace Exhaust -> Thermal Conditioning (Purple)
@@ -94,8 +94,8 @@ flowchart TD
   * **Exterior Buffer Tank (`N2_CHAMBER`):** Small Insulated Tank pre-charged to **`2,000–5,000 kPa`** with `20 °C` (`293 K`) Nitrogen (`[Black]`).
   * **Fill Regulator (`PR_CHAMBER`):** Pressure Regulator set to **`100 kPa`** feeding from `N2_CHAMBER` into `P_VENT_IN`.
   * **Thermal Relief Regulator (`BPR_CHAMBER`):** Back-Pressure Regulator set to **`105 kPa`** bleeding expanded warm Nitrogen from `P_VENT_OUT` back into `N2_CHAMBER` (`5 kPa` deadband prevents regulator oscillation).
-* **Continuous Active Heat Rejection (`VP_CHAMBER` Turbo Pump + `RAD_CHAMBER`):**
-  * **Circulation Turbo Pump (`VP_CHAMBER`):** **Turbo Volume Pump** (`Kit (Turbo Volume Pump)`, `100 L` max) set to **`20–30 L`** (wired to constant power on `Red`) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (5–8x `Kit (Pipe Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
+* **Continuous Active Heat Rejection (`VP_CHAMBER` Turbo Pump + `1x Medium Radiator`):**
+  * **Circulation Turbo Pump (`VP_CHAMBER`):** **Turbo Volume Pump** (`Kit (Turbo Volume Pump)`, `100 L` max) set to **`20–30 L`** (wired to constant power on `Red`) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (`1x Kit (Medium Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
   * **Hardware Hardening:** Mount the **Advanced Furnace** flush against the welded steel frame wall so chutes exit the cell immediately, and use **`Cable Coil (Heavy)`** exclusively inside the cell.
 
 ```mermaid
@@ -111,7 +111,7 @@ flowchart LR
     PR_CHAMBER["<b>PR_CHAMBER</b><br/>(Pressure Reg @ 100 kPa)"]
     BPR_CHAMBER["<b>BPR_CHAMBER</b><br/>(Back-Pressure Reg @ 105 kPa)"]
     VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Turbo Volume Pump @ 20-30 L)"]
-    RAD_CHAMBER["<b>RAD_CHAMBER</b><br/>(5-8x Pipe Radiators in Luna Vacuum)"]
+    RAD_CHAMBER["<b>RAD_CHAMBER</b><br/>(1x Medium Radiator in Luna Vacuum)"]
 
     %% Links 0-2: Furnace Charge & Exhaust
     IN_MANIFOLD -- "[Orange]" --> AF
@@ -402,7 +402,12 @@ flowchart LR
 
 ---
 
-## Subsystem 4: Nitrogen Thermal Conditioning
+## Subsystem 4: Nitrogen Thermal Conditioning (Closed-Loop Batch Chiller)
+
+* **`COOLER` Closed-Loop Batch Chiller (`18 °C` / `291 K` Guaranteed):**
+  * Because a Stationeers Air Conditioner lowers gas temperature incrementally on each pass, `VALVE_COOL_IN` (`d5`) admits a `3,500 kPa` batch from `PR_COOLER` (`4,000 kPa`) into **`COOLER_LOOP`**, then closes so `COOLER` recirculates the trapped gas (`COOLER` Output → `PA_N2_COLD` → `COOLER` Input) until `PA_N2_COLD` reaches **`≤ 291 K` (`18 °C`)**.
+  * Once `PA_N2_COLD ≤ 291 K`, **`<u>PUMP_N2_COLD</u>`** (Turbo Volume Pump @ `100 L`) transfers the verified cold Nitrogen into **`<u>N2_COLD</u>`** (`≤ 38,000 kPa` cap).
+  * **`COOLER` Waste Loop:** Closed plain-pipe loop filled with **`500–1,000 kPa` pure Nitrogen (`N2`)** connected to **`RAD_COOLER` (`3x Kit (Medium Radiator)`)** in Luna's exterior vacuum.
 
 ```mermaid
 flowchart LR
@@ -414,15 +419,19 @@ flowchart LR
     PR_HOT["<b>PR_HOT</b> (Pressure Reg)"]
     OUT_HOT(["To Sub-System 5:<br/>Reg. Hot N2 [Black/Red]"])
 
-    PR_COOLER["<b>PR_COOLER</b> (Pressure Reg)"]
+    PR_COOLER["<b>PR_COOLER</b> (Pressure Reg @ 4,000 kPa)"]
+    VALVE_COOL_IN["<b>VALVE_COOL_IN</b> (Digital Valve d5)"]
     COOLER["<b>COOLER</b><br/>(Medium Air Conditioner)"]
-    N2_COLD[("<b>N2_COLD Tank</b><br/>[Black/Blue] 15-20°C | 40 MPa")]
+    PA_N2_COLD["<b>PA_N2_COLD</b><br/>(Loop Analyzer ≤ 291 K)"]
+    PUMP_N2_COLD["<b><u>PUMP_N2_COLD</u></b><br/>(Turbo Volume Pump @ 100 L)"]
+    RAD_COOLER["<b>RAD_COOLER</b><br/>(3x Medium Radiators | Waste: 500-1,000 kPa N2)"]
+    N2_COLD[("<b><u>N2_COLD</u> Tank</b><br/>[Black/Blue] ~18°C | 38 MPa")]
     PR_COLD["<b>PR_COLD</b> (Pressure Reg)"]
     OUT_COLD(["To Sub-System 5:<br/>Reg. Cold N2 [Black/Blue]"])
 
     OUT_BUS(["To Sub-System 2:<br/>Cooled Exhaust ≤ 350 K [Brown]"])
 
-    %% Links 0-10
+    %% Links 0-16
     IN_EXH -- "[Purple]" --> HX
     HX -- "≤ 350 K [Brown]" --> OUT_BUS
     IN_N2 -- "[Black]" --> HX
@@ -431,8 +440,14 @@ flowchart LR
     PR_HOT -- "[Black/Red]" --> OUT_HOT
 
     IN_N2 -- "[Black]" --> PR_COOLER
-    PR_COOLER -- "[Black]" --> COOLER
-    COOLER -- "[Black/Blue]" --> N2_COLD
+    PR_COOLER -- "[Black]" --> VALVE_COOL_IN
+    VALVE_COOL_IN -- "Fill 3,500 kPa [Black/Blue]" --> COOLER
+    COOLER -- "[Black/Blue]" --> PA_N2_COLD
+    PA_N2_COLD -. "Recirculate until ≤ 291 K [Black/Blue]" .-> COOLER
+    PA_N2_COLD -- "Transfer ≤ 291 K [Black/Blue]" --> PUMP_N2_COLD
+    PUMP_N2_COLD -- "[Black/Blue]" --> N2_COLD
+    COOLER -- "Waste Out [Black]" --> RAD_COOLER
+    RAD_COOLER -- "Cooled Waste Return [Black]" --> COOLER
     N2_COLD -- "[Black/Blue]" --> PR_COLD
     PR_COLD -- "[Black/Blue]" --> OUT_COLD
 
@@ -444,15 +459,16 @@ flowchart LR
     style N2_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
 
+    style RAD_COOLER fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style N2_COLD fill:#16222f,stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_COLD fill:#16222f,stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4,color:#fff
 
     %% Pipe Link Colors
     linkStyle 0 stroke:#9b59b6,stroke-width:3px
     linkStyle 1 stroke:#a0522d,stroke-width:3px
-    linkStyle 2,6,7 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 2,6,7,13,14 stroke:#7f8c8d,stroke-width:3px
     linkStyle 3,4,5 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 8,9,10 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 8,9,10,11,12,15,16 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
