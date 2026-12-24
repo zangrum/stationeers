@@ -4,7 +4,7 @@
 * **Color = Isolation Domain (Not Gas Type):** In Stationeers, all cables touching each other share the same electrical and logic data network regardless of color. Therefore, **every cable inside a single transformer-isolated domain uses one solid color**, and wire colors **only change across a Transformer firewall** or when separating a **Data-Only** port:
   * **Red:** Main Heavy Power Trunk (upstream of all Transformers — **do not connect IC10 data devices here**; also powers continuous chamber cooling pump `VP_CHAMBER`).
   * **Orange:** `XFMR_1` Isolated Network (Filtration Spine — Power + Data).
-  * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning & Bus Heater — Power + Data).
+  * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning, Bus Heater & Storage Line Heaters — Power + Data).
   * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard, `10 L` Stub Analyzers & LEDs — Power + Data).
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher & Storage Demand Sensors — Power + Data).
@@ -81,8 +81,8 @@ flowchart LR
 
 ---
 
-## Block 2: Thermal Conditioning & Bus Heater Network (`XFMR_2` — All Blue)
-*All 10 powered devices (`PA_COOL_LOOP`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PA_N2_COLD</u>`, `<u>PUMP_N2_COLD</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`.*
+## Block 2: Thermal Conditioning, Bus Heater & Storage Line Heaters (`XFMR_2` — All Blue)
+*All 12 powered devices (`PA_COOL_LOOP`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PA_N2_COLD</u>`, `<u>PUMP_N2_COLD</u>`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`.*
 
 ```mermaid
 flowchart LR
@@ -98,10 +98,12 @@ flowchart LR
     PR_COOL["<b>PR_COOLER</b> (d5)"]
     PA_COLD["<b><u>PA_N2_COLD</u></b> (Batch lb)"]
     P_COLD["<b><u>PUMP_N2_COLD</u></b> Turbo (Batch sbn)"]
+    PA_N2O["<b><u>PA_HTR_N2O</u></b> (Batch lb)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
+    PA_CO2["<b><u>PA_HTR_CO2</u></b> (Batch lb)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
 
-    %% 0-11: Single Blue Domain
+    %% 0-13: Single Blue Domain
     XFMR_2 -- "Power + Data [Blue]" --> BUS_2
     BUS_2 -- "[Blue]" --> IC_COOL
     BUS_2 -- "[Blue]" --> PA_LOOP
@@ -112,13 +114,15 @@ flowchart LR
     BUS_2 -- "[Blue]" --> PR_COOL
     BUS_2 -- "[Blue]" --> PA_COLD
     BUS_2 -- "[Blue]" --> P_COLD
+    BUS_2 -- "[Blue]" --> PA_N2O
     BUS_2 -- "[Blue]" --> HTR_N2O
+    BUS_2 -- "[Blue]" --> PA_CO2
     BUS_2 -- "[Blue]" --> HTR_CO2
 
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style BUS_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#3498db,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13 stroke:#3498db,stroke-width:3px
 ```
 
 ---
@@ -254,15 +258,17 @@ flowchart LR
 
 ---
 
-## Complete Labeller Checklist (All 18 Underlined Components)
+## Complete Labeller Checklist (All 20 Underlined Components)
 Use a **Labeller** with these exact case-sensitive strings before powering on the IC housings:
 
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
 | :--- | :--- | :--- | :--- |
 | **Block 2 (`XFMR_2` — Blue)** | `PUMP_N2_COLD` | **Turbo Volume Pump** *(`100 L` max)* | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` tank line)* | `Cooler_BusHeater.ic10` (`lb`) |
-| **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater | `Cooler_BusHeater.ic10` (`sbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_N2O` | Pipe Analyzer *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`lb`) |
+| **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`lb`) |
+| **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lb`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |

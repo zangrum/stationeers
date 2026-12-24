@@ -1,4 +1,4 @@
-# Closed-Loop Batch N2_COLD Chiller, MIX_BUS Heater & Storage Heater Controller
+# Closed-Loop Batch N2_COLD Chiller, MIX_BUS Heater & Independent Storage Heater Controller
 # Isolated Network: XFMR_2 (Blue Domain)
 #
 # Device Pins:
@@ -12,8 +12,10 @@
 # Batch-Targeted Devices on XFMR_2 (Use Labeller for exact names):
 # - "PUMP_N2_COLD" (StructureTurboVolumePump)
 # - "PA_N2_COLD"   (StructurePipeAnalysizer on N2_COLD tank line)
-# - "HTR_N2O"      (StructurePipeHeater)
-# - "HTR_CO2"      (StructurePipeHeater)
+# - "PA_HTR_N2O"   (StructurePipeAnalysizer on [Green] N2O storage line)
+# - "HTR_N2O"      (StructurePipeHeater on [Green] N2O storage line)
+# - "PA_HTR_CO2"   (StructurePipeAnalysizer on [Grey] CO2 storage line)
+# - "HTR_CO2"      (StructurePipeHeater on [Grey] CO2 storage line)
 
 alias paLoop      d0
 alias cooler      d1
@@ -31,6 +33,8 @@ define NAME_PUMP_COLD  HASH("PUMP_N2_COLD")
 
 define HASH_PA         HASH("StructurePipeAnalysizer")
 define NAME_PA_COLD    HASH("PA_N2_COLD")
+define NAME_PA_N2O     HASH("PA_HTR_N2O")
+define NAME_PA_CO2     HASH("PA_HTR_CO2")
 
 # Closed-Loop Chilling Thresholds
 define TARGET_COLD_K   291.0    # Target chilled temperature (291 K = ~18°C)
@@ -42,20 +46,28 @@ define MIN_RAW_KPA     200.0    # Minimum N2_RAW pressure to draw a new batch
 # MIX_BUS Anti-Liquefaction Thresholds (20°C - 22°C)
 define BUS_HEAT_ON_K   293.0
 define BUS_HEAT_OFF_K  295.0
-define MIN_BUS_KPA     5.0
+define MIN_GAS_KPA     5.0
+
+# N2O & CO2 Storage Line Heater Thresholds (22°C - 25°C)
+define STORE_HEAT_ON_K  295.0
+define STORE_HEAT_OFF_K 298.0
 
 # Registers
 alias rLoopTemp    r0
 alias rLoopPress   r1
 alias rTankPress   r2
-alias rBusTemp     r3
-alias rBusPress    r4
+alias rLineTemp    r3
+alias rLinePress   r4
 alias rState       r5   # 0 = Idle/Fill, 1 = Recirculate & Chill, 2 = Pump to N2_COLD
-alias rHeatState   r6
-alias rTmp         r7
+alias rBusHeat     r6
+alias rN2OHeat     r7
+alias rCO2Heat     r8
+alias rTmp         r9
 
-move rState 0
-move rHeatState 0
+move rState   0
+move rBusHeat 0
+move rN2OHeat 0
+move rCO2Heat 0
 
 main:
     yield
@@ -120,24 +132,50 @@ finish_transfer:
     sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
     move rState 0
 
-    # --- 2. MIX_BUS & Storage Line Anti-Liquefaction Heaters (293 K - 295 K) ---
+    # --- 2. MIX_BUS Anti-Liquefaction Heater (293 K - 295 K) ---
 bus_heater:
-    l rBusTemp  paBus Temperature
-    l rBusPress paBus Pressure
+    l rLineTemp  paBus Temperature
+    l rLinePress paBus Pressure
 
-    slt rTmp rBusTemp BUS_HEAT_ON_K
-    or  rHeatState rHeatState rTmp
-    sge rTmp rBusTemp BUS_HEAT_OFF_K
+    slt rTmp rLineTemp BUS_HEAT_ON_K
+    or  rBusHeat rBusHeat rTmp
+    sge rTmp rLineTemp BUS_HEAT_OFF_K
     beqz rTmp check_bus_press
-    move rHeatState 0
+    move rBusHeat 0
 
 check_bus_press:
-    sgt rTmp rBusPress MIN_BUS_KPA
-    and rHeatState rHeatState rTmp
-    s heaterBus On rHeatState
+    sgt rTmp rLinePress MIN_GAS_KPA
+    and rBusHeat rBusHeat rTmp
+    s heaterBus On rBusHeat
 
-    # Warm N2O & CO2 storage lines when bus < 295 K
-    sbn HASH_HEATER NAME_HTR_N2O On rHeatState
-    sbn HASH_HEATER NAME_HTR_CO2 On rHeatState
+    # --- 3. Independent N2O Storage Line Heater (PA_HTR_N2O: 295 K - 298 K) ---
+    lb rLineTemp  HASH_PA NAME_PA_N2O Temperature Average
+    lb rLinePress HASH_PA NAME_PA_N2O Pressure    Average
+
+    slt rTmp rLineTemp STORE_HEAT_ON_K
+    or  rN2OHeat rN2OHeat rTmp
+    sge rTmp rLineTemp STORE_HEAT_OFF_K
+    beqz rTmp check_n2o_press
+    move rN2OHeat 0
+
+check_n2o_press:
+    sgt rTmp rLinePress MIN_GAS_KPA
+    and rN2OHeat rN2OHeat rTmp
+    sbn HASH_HEATER NAME_HTR_N2O On rN2OHeat
+
+    # --- 4. Independent CO2 Storage Line Heater (PA_HTR_CO2: 295 K - 298 K) ---
+    lb rLineTemp  HASH_PA NAME_PA_CO2 Temperature Average
+    lb rLinePress HASH_PA NAME_PA_CO2 Pressure    Average
+
+    slt rTmp rLineTemp STORE_HEAT_ON_K
+    or  rCO2Heat rCO2Heat rTmp
+    sge rTmp rLineTemp STORE_HEAT_OFF_K
+    beqz rTmp check_co2_press
+    move rCO2Heat 0
+
+check_co2_press:
+    sgt rTmp rLinePress MIN_GAS_KPA
+    and rCO2Heat rCO2Heat rTmp
+    sbn HASH_HEATER NAME_HTR_CO2 On rCO2Heat
 
     j main
