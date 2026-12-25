@@ -85,8 +85,7 @@ s vendIce RequestHash rTargetIce
 move rTimer VEND_COOLDOWN
 
 check_crusher:
-lbn rHasIce HASH_CRUSHER NAME_CRUSHER Quantity Sum
-sgt rHasIce rHasIce 0
+lbns rHasIce HASH_CRUSHER NAME_CRUSHER 0 Occupied Maximum
 slt rTmp rMinPress MAX_STORE_KPA
 or rCrushOn rHasIce rTmp
 slt rTmp rBusPress CRUSH_MAX_KPA

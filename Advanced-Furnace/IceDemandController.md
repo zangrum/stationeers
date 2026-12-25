@@ -8,7 +8,7 @@
 This controller manages your **Refrigerated Vending Machine (`VEND_ICE`)**, **Ice Crusher (`<u>ICE_CRUSHER</u>`)**, and **Base Atmospherics Waste Transfer (`<u>PA_BASE_WASTE</u>` + `<u>PUMP_BASE_WASTE</u>`)** on the isolated `XFMR_5` (**Yellow**) network:
 1. **Base Atmospherics Waste Recovery (`<u>PA_BASE_WASTE</u>` + `<u>PUMP_BASE_WASTE</u>`):** Transfers `Pol` + `N2O` (and any base `N2` carryover) from your base's single filtration waste pipe into `MIX_BUS` via a regular `10 L` Volume Pump (`<u>PUMP_BASE_WASTE</u>`), running **only** when upstream pressure (`<u>PA_BASE_WASTE</u>`) is `> 10 kPa`, `PA_MIX_BUS_ICE < 800 kPa`, and `PA_MIX_BUS_ICE ≥ 285 K`.
 2. **Storage-Balanced Ice Selection (`VEND_ICE`):** Reads `PA_STORE_N2` (`d1`), `PA_STORE_O2` (`d2`), `PA_STORE_CH4` (`d3`), and `PA_STORE_H2` (`d4`)—dispensing whichever ice stack (**Nitrogen**, **Oxite**, or **Volatiles**) corresponds to the lowest-pressure storage tank, and halting automatically at **`37,240 kPa` (`98%` of `38 MPa`)**.
-3. **`MIX_BUS` Condensation & Overpressure Interlock (`<u>ICE_CRUSHER</u>`):** Pauses `<u>ICE_CRUSHER</u>` whenever `PA_MIX_BUS_ICE` exceeds `1,000 kPa` or dips below `285 K` (`12 °C`), and shuts `<u>ICE_CRUSHER</u>` completely `Off` once all tanks reach `≥ 98%` and no ice remains inside.
+3. **`MIX_BUS` Condensation & Overpressure Interlock (`<u>ICE_CRUSHER</u>`):** Pauses `<u>ICE_CRUSHER</u>` whenever `PA_MIX_BUS_ICE` exceeds `1,000 kPa` or dips below `285 K` (`12 °C`), and shuts `<u>ICE_CRUSHER</u>` completely `Off` once all tanks reach `≥ 98%` and import slot `0` (`lbns ... 0 Occupied`) is empty.
 
 ---
 
@@ -22,7 +22,7 @@ This controller manages your **Refrigerated Vending Machine (`VEND_ICE`)**, **Ic
 | **`d3`** | `PA_STORE_CH4` | Pipe Analyzer | Reads `T_CH4` storage line pressure (`0–38 MPa`). |
 | **`d4`** | `PA_STORE_H2` | Pipe Analyzer | Reads `T_H2` storage line pressure (`0–38 MPa`). |
 | **`d5`** | `PA_MIX_BUS_ICE` | Pipe Analyzer *(Duplicate #3)* | Monitors `MIX_BUS` pressure (`< 500 kPa` dispense / `< 800 kPa` waste pump / `< 1,000 kPa` crusher) and temperature (`≥ 285 K`). |
-| **Label `<u>ICE_CRUSHER</u>`** | `ICE_CRUSHER` | Ice Crusher *(2-Port)* | Melts dispensed ice into `MIX_BUS` (`Yellow` Power + `White` Data-Only port; read via `lbn` / `sbn`). |
+| **Label `<u>ICE_CRUSHER</u>`** | `ICE_CRUSHER` | Ice Crusher *(2-Port)* | Melts dispensed ice into `MIX_BUS` (`Yellow` Power + `White` Data-Only port; slot `0` read via `lbns ... 0 Occupied`, controlled via `sbn`). |
 | **Label `<u>PA_BASE_WASTE</u>`** | `PA_BASE_WASTE` | Pipe Analyzer *(Upstream of waste pump)* | Verifies base atmospherics waste pipe has `> 10 kPa` before running `<u>PUMP_BASE_WASTE</u>` (read via `lbn`). |
 | **Label `<u>PUMP_BASE_WASTE</u>`** | `PUMP_BASE_WASTE` | Volume Pump *(Regular `10 L`)* | Transfers `Pol` + `N2O` from base atmospherics waste line into `MIX_BUS` when bus pressure `< 800 kPa` and temp `≥ 285 K` (controlled via `sbn`). |
 
@@ -118,8 +118,7 @@ s vendIce RequestHash rTargetIce
 move rTimer VEND_COOLDOWN
 
 check_crusher:
-lbn rHasIce HASH_CRUSHER NAME_CRUSHER Quantity Sum
-sgt rHasIce rHasIce 0
+lbns rHasIce HASH_CRUSHER NAME_CRUSHER 0 Occupied Maximum
 slt rTmp rMinPress MAX_STORE_KPA
 or rCrushOn rHasIce rTmp
 slt rTmp rBusPress CRUSH_MAX_KPA
