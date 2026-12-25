@@ -30,8 +30,7 @@
 - [ ] **5x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_Recipe_Controller`, `HX_Controller`, `Ice_Demand_Controller`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
 - [ ] **22x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`, `PA_MIX_BUS`, `PA_COOL_LOOP`, `<u>PA_N2_COLD</u>`, `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
-- [ ] **4x `Kit (Console)`** *(Telemetry displays: `<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`)*
-- [ ] **4x `Circuitboard (Display)`** *(Installed inside the 4 `Kit (Console)` telemetry displays)*
+- [ ] **6x `Kit (Console)`** *(Place **2x as Small LED Display** [`1x` each: `<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`] + **2x as Medium LED Display** [`2x` each: `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`] — zero circuitboards required)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** `GAS_SENSOR_CHAMBER` inside N2 chamber for `100–105 kPa` & temperature verification)*
 - [ ] **1x `Kit (Logic I/O)`** *(Place as **Logic Dial** `DIAL_RECIPE`, `Mode = 9`)*
 
@@ -88,7 +87,7 @@
 - [ ] **17x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), 1x `PA_MIX_BUS`, 1x `PA_COOL_LOOP` (`d0`), 1x `<u>PA_N2_COLD</u>` (`N2_COLD` tank line analyzer on `XFMR_2`), 1x `PA_N2_RAW` (`d2`), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and **`<u>PA_BASE_WASTE</u>`** upstream of `<u>PUMP_BASE_WASTE</u>`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber to verify `100–105 kPa` pressure and `20–40 °C` temperature.
 - [ ] **1x `Kit (Logic I/O)`** *(Placed as Logic Dial)* — `DIAL_RECIPE` (`Mode = 9`) wired to `d0` of `AF_Recipe_Controller.ic10` for selecting alloy recipes `0`–`9`.
-- [ ] **4x `Kit (Console)`** + **4x `Circuitboard (Display)`** — Telemetry wall displays batch-named `<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`, `<u>LED_TEMP</u>`, and `<u>LED_PRESS</u>`.
+- [ ] **6x `Kit (Console)`** — Place **2x as Small LED Display** (`1x` console each: `<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>` -> `StructureConsoleLED5`) and **2x as Medium LED Display** (`2x` consoles each: `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>` -> `StructureConsoleLED8`) — no circuitboards required.
 - [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
 - [ ] **4x `Kit (IC Housing)`** — `Cooler_BusHeater.ic10`, `AF_Manifold_Guard.ic10`, `AF_Recipe_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
 - [ ] **11x `Integrated Circuit (IC10)`** — 4x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
@@ -125,12 +124,12 @@
 - [ ] **`Subsystem2-FiltrationSpine.md`** — Build diagram & setup for the Refrigerated Ice Feed, Base Waste Recovery (`PA_BASE_WASTE` + `PUMP_BASE_WASTE`) & 7-Gas Filtration Spine (`VEND_ICE`, `ICE_CRUSHER`, `MIX_BUS`, `MIX_BUS_BUF`, `HEATER_BUS`, 3x `PA_MIX_BUS*`, `COND_BUS`, `BPR_BUS`, 7x Filtration Units, `WASTE_BUS`).
 - [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage & Dedicated Heater Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`).
 - [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`PA_N2_RAW`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `N2_HOT`, `BPR_N2_HOT`).
-- [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety & 4-LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, 4x `LED_*`).
+- [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety & 4-Screen LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, 2x Small LED + 2x Medium LED Displays).
 - [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 22-item Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram (`PR_N2_RAW` @ `3,500 kPa` + `PA_N2_HOT` + `BPR_N2_HOT` @ `50 MPa`), Labeller setup, and `HX_Controller.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller & independent `PA_HTR_N2O` / `PA_HTR_CO2` storage heater setup, Labeller setup, and `Cooler_BusHeater.ic10` script.
 - [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`), and `Ice_Demand_Controller.ic10` script for `VEND_ICE` and base waste recovery.
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
-- [ ] **`AF_Recipe_Controller.md`** — Alloy Dial (`0`–`9`) lookup table, `10 L` stub pre-charge verification (`PA_STUB_*`), 4-LED telemetry setup, and `AF_Recipe_Controller.ic10`.
+- [ ] **`AF_Recipe_Controller.md`** — Furnace Control & Telemetry Panel diagram, Alloy Dial (`0`–`9`) lookup table, `10 L` stub pre-charge verification (`PA_STUB_*`), 2x Small + 2x Medium LED setup, and `AF_Recipe_Controller.ic10`.
 - [ ] **`PreparingForAdvanceFurnace.md`** — Mining stack counts, ingot smelting list, `3×` pipe/cable distance calculations, and printer fabrication queues.

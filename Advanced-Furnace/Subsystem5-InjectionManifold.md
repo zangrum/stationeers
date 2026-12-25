@@ -12,9 +12,11 @@
 * **Manifold Safety & Liquid Drain (`PA_AF_IN` + `COND_VALVE`):**
   * **`PA_AF_IN` (`d0` on `AF_Manifold_Guard.ic10`):** Monitors `[Orange]` `AF_IN` and slams `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, and `VALVE_N2O` shut if fuel and oxidizer coexist above `300 K`.
   * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
-* **Operator Control & 4-Screen Telemetry Wall (`DIAL_RECIPE` + `<u>LED_*</u>`):**
-  * **`DIAL_RECIPE` (`d0` on `AF_Recipe_Controller.ic10`, `Mode = 9`):** Selects active mode (`0` = Purge/Idle, `1`–`9` = Alloys).
-  * **`<u>LED_RECIPE</u>`, `<u>LED_STATUS</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>` (Batch `sbn` on `XFMR_4` Green):** Live 4-screen Console LED wall displaying active recipe, status code, furnace Kelvin temperature, and kPa pressure.
+* **Operator Control & 4-Screen LED Telemetry Wall (`6x Kit (Console)` Total, Zero Circuitboards):**
+  * **`DIAL_RECIPE` (`d0` on `IC_REC`, `Mode = 9`):** Logic Dial (`Kit (Logic I/O)`) selecting active mode (`0` = Purge/Idle, `1`–`9` = Alloys).
+  * **`IC_REC` & `IC_GRD` (`2x Kit (IC Housing)`):** Run `AF_Recipe_Controller.ic10` and `AF_Manifold_Guard.ic10` on `XFMR_4` (**Green**).
+  * **`<u>LED_RECIPE</u>` & `<u>LED_STATUS</u>` (`2x Small LED Display` — `1x Kit (Console)` each, `StructureConsoleLED5`):** Display active dial recipe (`0`–`9`) and state code (`0`–`4`).
+  * **`<u>LED_TEMP</u>` & `<u>LED_PRESS</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `StructureConsoleLED8`):** Display full 4-digit Kelvin temperature (`K`) and 5-digit pressure (`kPa`) without truncation.
 
 ---
 
@@ -56,7 +58,12 @@ flowchart LR
     OUT_AF(["To Subsystem 1:<br/>Injected Charge [Orange]"])
 
     DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=9 | Rec d0)"]
-    LEDS["<b><u>LED_RECIPE</u> / <u>LED_STATUS</u><br/><u>LED_TEMP</u> / <u>LED_PRESS</u></b><br/>(4x Console LEDs | XFMR_4 Batch sbn)"]
+    IC_REC["<b>IC_REC</b><br/>(IC Housing: AF_Recipe_Controller.ic10)"]
+    IC_GRD["<b>IC_GRD</b><br/>(IC Housing: AF_Manifold_Guard.ic10)"]
+    LED_REC["<b><u>LED_RECIPE</u></b><br/>(Small LED Display | 1x Kit Console)"]
+    LED_STAT["<b><u>LED_STATUS</u></b><br/>(Small LED Display | 1x Kit Console)"]
+    LED_TEMP["<b><u>LED_TEMP</u></b><br/>(Medium LED Display | 2x Kit Console)"]
+    LED_PRESS["<b><u>LED_PRESS</u></b><br/>(Medium LED Display | 2x Kit Console)"]
 
     %% Links 0-5: Tank Trunks -> Manifold Regulators
     IN_O2 -- "[White]" --> PR_O2
@@ -95,9 +102,14 @@ flowchart LR
     AF_IN -- "[Orange]" --> PA_AF_IN
     PA_AF_IN -- "[Orange]" --> OUT_AF
 
-    %% Links 27-28: Operator Dial & 4-LED Telemetry Wall (Green Data)
-    DIAL -. "Recipe 0-9 [Green Data]" .-> OUT_AF
-    OUT_AF -. "4-Screen Telemetry [Green Data]" .-> LEDS
+    %% Links 27-33: Operator Dial, IC Housings & 4-LED Telemetry Wall (Green Data)
+    DIAL -. "Recipe 0-9 [Green Data]" .-> IC_REC
+    PA_AF_IN -. "Manifold Temp/Mix [Green Data]" .-> IC_GRD
+    IC_GRD -. "Safety Interlock [Green Data]" .-> IC_REC
+    IC_REC -. "[Green Data]" .-> LED_REC
+    IC_REC -. "[Green Data]" .-> LED_STAT
+    IC_REC -. "[Green Data]" .-> LED_TEMP
+    IC_REC -. "[Green Data]" .-> LED_PRESS
 
     %% Boundary & Pipe Node Styling
     style IN_O2 fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
@@ -109,7 +121,12 @@ flowchart LR
     style AF_IN fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style OUT_AF fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style DIAL fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
-    style LEDS fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style IC_REC fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style IC_GRD fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style LED_REC fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style LED_STAT fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style LED_TEMP fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style LED_PRESS fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
     %% Pipe & Data Link Colors
     linkStyle 0,6,12,18 stroke:#ecf0f1,stroke-width:3px
@@ -119,5 +136,5 @@ flowchart LR
     linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
-    linkStyle 27,28 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 27,28,29,30,31,32,33 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
 ```
