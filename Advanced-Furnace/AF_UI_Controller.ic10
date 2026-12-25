@@ -1,0 +1,194 @@
+# Advanced Furnace UI, Confirm Button & Alloy Name Display Controller (IC_UI)
+# Isolated Network: XFMR_4 (Green Domain + White Data-Only Port for AF)
+#
+# Device Pins:
+# d0: DIAL_RECIPE (Logic Dial, Mode = 10 -> values 0-10)
+# d1: AF          (Advanced Furnace)
+#
+# Batch-Targeted Devices on XFMR_4 (Use Labeller for exact names):
+# - "BTN_CONFIRM"    (StructureLogicButton)
+# - "MEM_TGT_TEMP"   (StructureLogicMemory - Target Kelvin)
+# - "MEM_TGT_PRESS"  (StructureLogicMemory - Target kPa)
+# - "MEM_SEL_RECIPE" (StructureLogicMemory - Active Recipe 0-10)
+# - "LED_PREVIEW"    (StructureConsoleLED8 - Medium LED, Mode=10 String)
+# - "LED_PREP"       (StructureConsoleLED8 - Medium LED, Mode=10 String + Ready Color)
+
+alias dialRecipe d0
+alias furnace    d1
+
+define HASH_BTN      HASH("StructureLogicButton")
+define NAME_BTN      HASH("BTN_CONFIRM")
+
+define HASH_MEM      HASH("StructureLogicMemory")
+define NAME_MEM_T    HASH("MEM_TGT_TEMP")
+define NAME_MEM_P    HASH("MEM_TGT_PRESS")
+define NAME_MEM_R    HASH("MEM_SEL_RECIPE")
+
+define HASH_LED_MD   HASH("StructureConsoleLED8")
+define NAME_LED_PREV HASH("LED_PREVIEW")
+define NAME_LED_PREP HASH("LED_PREP")
+
+# Colors: 2=Green (Ready), 5=Yellow (Conditioning / Unconfirmed), 6=White (Purge), 7=Cyan
+define COL_GREEN     2
+define COL_YELLOW    5
+define COL_WHITE     6
+define COL_CYAN      7
+
+# Smeltable Readiness Window (+/- 90 K = 180 K band; +/- 900 kPa = 1.8 MPa band)
+define READY_TEMP_K   90.0
+define READY_PRESS_KP 900.0
+
+# Registers
+alias rDial       r0
+alias rActive     r1
+alias rBtn        r2
+alias rPrevBtn    r3
+alias rTgtTemp    r4
+alias rTgtPress   r5
+alias rStrHash    r6
+alias rCurTemp    r7
+alias rCurPress   r8
+alias rDiff       r9
+alias rReady      r10
+
+move rActive  0
+move rPrevBtn 0
+
+# Initialize Medium LEDs to Mode 10 (String Hash Display) & reset Memory to Purge (0)
+sbn HASH_LED_MD NAME_LED_PREV On   1
+sbn HASH_LED_MD NAME_LED_PREV Mode 10
+sbn HASH_LED_MD NAME_LED_PREP On   1
+sbn HASH_LED_MD NAME_LED_PREP Mode 10
+sbn HASH_LED_MD NAME_LED_PREP Setting HASH("PURGE")
+sbn HASH_LED_MD NAME_LED_PREP Color   COL_WHITE
+sbn HASH_MEM    NAME_MEM_T    Setting 0
+sbn HASH_MEM    NAME_MEM_P    Setting 0
+sbn HASH_MEM    NAME_MEM_R    Setting 0
+
+main:
+    yield
+    l  rDial dialRecipe Setting
+    lb rBtn  HASH_BTN NAME_BTN Setting Maximum
+
+    # Lookup Dial Preview String Hash (0-10)
+    move r0 rDial
+    jal lookup_recipe
+    sbn HASH_LED_MD NAME_LED_PREV Setting rStrHash
+
+    # Highlight LED_PREVIEW Yellow if dial differs from active recipe, else Cyan
+    beq rDial rActive prev_match
+    sbn HASH_LED_MD NAME_LED_PREV Color COL_YELLOW
+    j check_button
+prev_match:
+    sbn HASH_LED_MD NAME_LED_PREV Color COL_CYAN
+
+check_button:
+    # Rising-edge detect on BTN_CONFIRM (rBtn > 0 and rPrevBtn == 0)
+    beqz rBtn btn_done
+    bnez rPrevBtn btn_done
+
+    move rActive rDial
+    move r0 rActive
+    jal lookup_recipe
+    sbn HASH_LED_MD NAME_LED_PREP Setting rStrHash
+    sbn HASH_MEM    NAME_MEM_T    Setting rTgtTemp
+    sbn HASH_MEM    NAME_MEM_P    Setting rTgtPress
+    sbn HASH_MEM    NAME_MEM_R    Setting rActive
+
+btn_done:
+    move rPrevBtn rBtn
+
+    # Update LED_PREP Color: White for Purge (0), Green if ready (+/-90K & +/-0.9MPa), else Yellow
+    beqz rActive prep_purge
+    lb rTgtTemp  HASH_MEM NAME_MEM_T Average
+    lb rTgtPress HASH_MEM NAME_MEM_P Average
+    l  rCurTemp  furnace  Temperature
+    l  rCurPress furnace  Pressure
+
+    sub rDiff rCurTemp rTgtTemp
+    abs rDiff rDiff
+    sle rReady rDiff READY_TEMP_K
+
+    sub rDiff rCurPress rTgtPress
+    abs rDiff rDiff
+    sle rDiff rDiff READY_PRESS_KP
+    and rReady rReady rDiff
+
+    beqz rReady prep_warming
+    sbn HASH_LED_MD NAME_LED_PREP Color COL_GREEN
+    j main
+
+prep_warming:
+    sbn HASH_LED_MD NAME_LED_PREP Color COL_YELLOW
+    j main
+
+prep_purge:
+    sbn HASH_LED_MD NAME_LED_PREP Color COL_WHITE
+    j main
+
+# Subroutine: r0 = Recipe ID (0-10) -> sets rTgtTemp, rTgtPress, rStrHash
+lookup_recipe:
+    beq r0 1  l_steel
+    beq r0 2  l_electrum
+    beq r0 3  l_solder
+    beq r0 4  l_invar
+    beq r0 5  l_const
+    beq r0 6  l_inconel
+    beq r0 7  l_waspaloy
+    beq r0 8  l_hasteloy
+    beq r0 9  l_astroloy
+    beq r0 10 l_stellite
+    move rTgtTemp  0
+    move rTgtPress 0
+    move rStrHash  HASH("PURGE")
+    j ra
+l_steel:
+    move rTgtTemp  1000
+    move rTgtPress 2000
+    move rStrHash  HASH("STEEL")
+    j ra
+l_electrum:
+    move rTgtTemp  800
+    move rTgtPress 1500
+    move rStrHash  HASH("ELECTRUM")
+    j ra
+l_solder:
+    move rTgtTemp  500
+    move rTgtPress 1500
+    move rStrHash  HASH("SOLDER")
+    j ra
+l_invar:
+    move rTgtTemp  1350
+    move rTgtPress 19000
+    move rStrHash  HASH("INVAR")
+    j ra
+l_const:
+    move rTgtTemp  1150
+    move rTgtPress 21000
+    move rStrHash  HASH("CONSTNTN")
+    j ra
+l_inconel:
+    move rTgtTemp  1400
+    move rTgtPress 24000
+    move rStrHash  HASH("INCONEL")
+    j ra
+l_waspaloy:
+    move rTgtTemp  1600
+    move rTgtPress 52000
+    move rStrHash  HASH("WASPALOY")
+    j ra
+l_hasteloy:
+    move rTgtTemp  1100
+    move rTgtPress 27000
+    move rStrHash  HASH("HASTELOY")
+    j ra
+l_astroloy:
+    move rTgtTemp  1900
+    move rTgtPress 35000
+    move rStrHash  HASH("ASTROLOY")
+    j ra
+l_stellite:
+    move rTgtTemp  1900
+    move rTgtPress 15000
+    move rStrHash  HASH("STELLITE")
+    j ra
