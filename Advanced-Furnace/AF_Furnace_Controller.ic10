@@ -1,189 +1,152 @@
-# Closed-Loop Advanced Furnace Temp/Pressure Regulator & Color Gauge Controller (IC_FURN)
-# Isolated Network: XFMR_4 (Green Domain + White Data-Only Port for AF)
-#
-# Device Pins:
-# d0: AF            (Advanced Furnace)
-# d1: VALVE_CH4     (Digital Valve on 10 L CH4 stub)
-# d2: VALVE_O2      (Digital Valve on 10 L O2 stub)
-# d3: VALVE_N2_HOT  (Digital Valve on 10 L N2_HOT stub)
-# d4: VALVE_N2_COLD (Digital Valve on 10 L N2_COLD stub)
-#
-# Batch-Targeted Devices on XFMR_4 (Use Labeller for exact names):
-# - "MEM_TGT_TEMP"  (StructureLogicMemory - Target Kelvin from IC_UI)
-# - "MEM_TGT_PRESS" (StructureLogicMemory - Target kPa from IC_UI)
-# - "PA_STUB_O2"    (StructurePipeAnalysizer on 10 L O2 stub)
-# - "PA_STUB_CH4"   (StructurePipeAnalysizer on 10 L CH4 stub)
-# - "PA_STUB_HOT"   (StructurePipeAnalysizer on 10 L N2_HOT stub)
-# - "PA_STUB_COLD"  (StructurePipeAnalysizer on 10 L N2_COLD stub)
-# - "F_PUMP"        (StructureTurboVolumePump @ 100 L)
-# - "LED_TEMP"      (StructureConsoleLED8 - Medium LED, Live K + Green/Yellow/Red)
-# - "LED_PRESS"     (StructureConsoleLED8 - Medium LED, Live kPa + Green/Yellow/Red)
+# Docs: AF_Recipe_Controller.md | Network: XFMR_4 (Green + White Data)
+alias furnace d0
+alias vCH4 d1
+alias vO2 d2
+alias vHot d3
+alias vCold d4
 
-alias furnace  d0
-alias vCH4     d1
-alias vO2      d2
-alias vHot     d3
-alias vCold    d4
-
-define HASH_MEM        HASH("StructureLogicMemory")
-define NAME_MEM_T      HASH("MEM_TGT_TEMP")
-define NAME_MEM_P      HASH("MEM_TGT_PRESS")
-
-define HASH_PA         HASH("StructurePipeAnalysizer")
-define NAME_STUB_O2    HASH("PA_STUB_O2")
-define NAME_STUB_CH4   HASH("PA_STUB_CH4")
-define NAME_STUB_HOT   HASH("PA_STUB_HOT")
-define NAME_STUB_COLD  HASH("PA_STUB_COLD")
-
+define HASH_MEM HASH("StructureLogicMemory")
+define NAME_MEM_T HASH("MEM_TGT_TEMP")
+define NAME_MEM_P HASH("MEM_TGT_PRESS")
+define HASH_PA HASH("StructurePipeAnalysizer")
+define NAME_STUB_O2 HASH("PA_STUB_O2")
+define NAME_STUB_CH4 HASH("PA_STUB_CH4")
+define NAME_STUB_HOT HASH("PA_STUB_HOT")
+define NAME_STUB_COLD HASH("PA_STUB_COLD")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_FPUMP      HASH("F_PUMP")
+define NAME_FPUMP HASH("F_PUMP")
+define HASH_LED_MD HASH("StructureConsoleLED8")
+define NAME_LED_TEMP HASH("LED_TEMP")
+define NAME_LED_PRESS HASH("LED_PRESS")
 
-define HASH_LED_MD     HASH("StructureConsoleLED8")
-define NAME_LED_TEMP   HASH("LED_TEMP")
-define NAME_LED_PRESS  HASH("LED_PRESS")
+define COL_GREEN 2
+define COL_RED 4
+define COL_YELLOW 5
+define COL_WHITE 6
 
-# Colors: 2=Green (<=30% band), 4=Red (>100% band), 5=Yellow (30%-100% band), 6=White (Purge)
-define COL_GREEN       2
-define COL_RED         4
-define COL_YELLOW      5
-define COL_WHITE       6
+define MIN_STUB_KPA 2000.0
+define T_BAND_30 27.0
+define T_BAND_100 90.0
+define P_BAND_30 270.0
+define P_BAND_100 900.0
 
-# Tolerance Bands: 180 K total (+/- 90 K) & 1.8 MPa total (+/- 900 kPa)
-# 30% Inner Green Zone: +/- 27 K (0.3 * 90) & +/- 270 kPa (0.3 * 900)
-define MIN_STUB_KPA    2000.0
-define T_BAND_30       27.0
-define T_BAND_100      90.0
-define P_BAND_30       270.0
-define P_BAND_100      900.0
+alias rTgtTemp r0
+alias rTgtPress r1
+alias rCurTemp r2
+alias rCurPress r3
+alias rOpenCH4 r4
+alias rOpenO2 r5
+alias rOpenHot r6
+alias rOpenCold r7
+alias rFPumpOn r8
+alias rInSet r9
+alias rOutSet r10
+alias rDiffT r11
+alias rDiffP r12
+alias rColT r13
+alias rColP r14
+alias rTmp r15
 
-# Registers
-alias rTgtTemp     r0
-alias rTgtPress    r1
-alias rCurTemp     r2
-alias rCurPress    r3
-alias rOpenCH4     r4
-alias rOpenO2      r5
-alias rOpenHot     r6
-alias rOpenCold    r7
-alias rFPumpOn     r8
-alias rInSet       r9
-alias rOutSet      r10
-alias rDiffT       r11
-alias rDiffP       r12
-alias rColT        r13
-alias rColP        r14
-alias rTmp         r15
-
-sbn HASH_LED_MD NAME_LED_TEMP  On   1
-sbn HASH_LED_MD NAME_LED_TEMP  Mode 0
-sbn HASH_LED_MD NAME_LED_PRESS On   1
+sbn HASH_LED_MD NAME_LED_TEMP On 1
+sbn HASH_LED_MD NAME_LED_TEMP Mode 0
+sbn HASH_LED_MD NAME_LED_PRESS On 1
 sbn HASH_LED_MD NAME_LED_PRESS Mode 0
 
 main:
-    yield
-    move rOpenCH4  0
-    move rOpenO2   0
-    move rOpenHot  0
-    move rOpenCold 0
-    move rFPumpOn  0
-    move rInSet    100
-    move rOutSet   0
+yield
+move rOpenCH4 0
+move rOpenO2 0
+move rOpenHot 0
+move rOpenCold 0
+move rFPumpOn 0
+move rInSet 100
+move rOutSet 0
 
-    lb rTgtTemp  HASH_MEM NAME_MEM_T Setting Average
-    lb rTgtPress HASH_MEM NAME_MEM_P Setting Average
-    l  rCurTemp  furnace  Temperature
-    l  rCurPress furnace  Pressure
+lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
+lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
+l rCurTemp furnace Temperature
+l rCurPress furnace Pressure
 
-    # If Target Temp <= 0 -> Purge Mode
-    blez rTgtTemp purge_mode
+blez rTgtTemp purge_mode
 
-    # Calculate absolute deviations |Cur - Tgt|
-    sub rDiffT rCurTemp  rTgtTemp
-    abs rDiffT rDiffT
-    sub rDiffP rCurPress rTgtPress
-    abs rDiffP rDiffP
+sub rDiffT rCurTemp rTgtTemp
+abs rDiffT rDiffT
+sub rDiffP rCurPress rTgtPress
+abs rDiffP rDiffP
 
-    # Set LED_TEMP Color: Green <= 27 K, Yellow <= 90 K, Red > 90 K
-    move rColT COL_GREEN
-    ble  rDiffT T_BAND_30 set_col_p
-    move rColT COL_YELLOW
-    ble  rDiffT T_BAND_100 set_col_p
-    move rColT COL_RED
+move rColT COL_GREEN
+ble rDiffT T_BAND_30 set_col_p
+move rColT COL_YELLOW
+ble rDiffT T_BAND_100 set_col_p
+move rColT COL_RED
 
 set_col_p:
-    # Set LED_PRESS Color: Green <= 270 kPa, Yellow <= 900 kPa, Red > 900 kPa
-    move rColP COL_GREEN
-    ble  rDiffP P_BAND_30 regulate
-    move rColP COL_YELLOW
-    ble  rDiffP P_BAND_100 regulate
-    move rColP COL_RED
+move rColP COL_GREEN
+ble rDiffP P_BAND_30 regulate
+move rColP COL_YELLOW
+ble rDiffP P_BAND_100 regulate
+move rColP COL_RED
 
 regulate:
-    # 1. Trim over-pressure first if > Tgt + 900 kPa
-    add rTmp rTgtPress P_BAND_100
-    bgt rCurPress rTmp trim_overpress
+add rTmp rTgtPress P_BAND_100
+bgt rCurPress rTmp trim_overpress
 
-    # 2. Cool if temperature > Tgt + 27 K (prevents drifting past +90 K)
-    add rTmp rTgtTemp T_BAND_30
-    bgt rCurTemp rTmp need_cool
+add rTmp rTgtTemp T_BAND_30
+bgt rCurTemp rTmp need_cool
 
-    # 3. Heat if temperature < Tgt - 27 K (compensates immediately when cold ore drops in)
-    sub rTmp rTgtTemp T_BAND_30
-    blt rCurTemp rTmp need_heat
+sub rTmp rTgtTemp T_BAND_30
+blt rCurTemp rTmp need_heat
 
-    # 4. Pressurize with N2_HOT if pressure < Tgt - 270 kPa
-    sub rTmp rTgtPress P_BAND_30
-    blt rCurPress rTmp need_press_hot
+sub rTmp rTgtPress P_BAND_30
+blt rCurPress rTmp need_press_hot
 
-    # Inside inner 30% window on both Temp & Press -> Activate smelt if ingots loaded
-    s furnace Activate 1
-    j apply_outputs
+s furnace Activate 1
+j apply_outputs
 
 need_heat:
-    # Use CH4 + O2 combustion if pressure has >= 2,500 kPa headroom; else N2_HOT
-    sub rTmp rTgtPress 2500.0
-    bge rCurPress rTmp need_press_hot
-    lb  rOpenCH4 HASH_PA NAME_STUB_CH4 Pressure Average
-    lb  rOpenO2  HASH_PA NAME_STUB_O2  Pressure Average
-    sge rOpenCH4 rOpenCH4 MIN_STUB_KPA
-    sge rOpenO2  rOpenO2  MIN_STUB_KPA
-    and rOpenCH4 rOpenCH4 rOpenO2
-    move rOpenO2 rOpenCH4
-    j apply_outputs
+sub rTmp rTgtPress 2500.0
+bge rCurPress rTmp need_press_hot
+lbn rOpenCH4 HASH_PA NAME_STUB_CH4 Pressure Average
+lbn rOpenO2 HASH_PA NAME_STUB_O2 Pressure Average
+sge rOpenCH4 rOpenCH4 MIN_STUB_KPA
+sge rOpenO2 rOpenO2 MIN_STUB_KPA
+and rOpenCH4 rOpenCH4 rOpenO2
+move rOpenO2 rOpenCH4
+j apply_outputs
 
 need_press_hot:
-    lb  rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
-    sge rOpenHot rOpenHot MIN_STUB_KPA
-    j apply_outputs
+lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
+sge rOpenHot rOpenHot MIN_STUB_KPA
+j apply_outputs
 
 need_cool:
-    lb  rOpenCold HASH_PA NAME_STUB_COLD Pressure Average
-    sge rOpenCold rOpenCold MIN_STUB_KPA
-    j apply_outputs
+lbn rOpenCold HASH_PA NAME_STUB_COLD Pressure Average
+sge rOpenCold rOpenCold MIN_STUB_KPA
+j apply_outputs
 
 trim_overpress:
-    move rOutSet  25
-    move rFPumpOn 1
-    j apply_outputs
+move rOutSet 25
+move rFPumpOn 1
+j apply_outputs
 
 purge_mode:
-    move rColT    COL_WHITE
-    move rColP    COL_WHITE
-    move rInSet   0
-    move rOutSet  100
-    move rFPumpOn 1
+move rColT COL_WHITE
+move rColP COL_WHITE
+move rInSet 0
+move rOutSet 100
+move rFPumpOn 1
 
 apply_outputs:
-    s   vCH4    On rOpenCH4
-    s   vO2     On rOpenO2
-    s   vHot    On rOpenHot
-    s   vCold   On rOpenCold
-    s   furnace SettingInput  rInSet
-    s   furnace SettingOutput rOutSet
-    sbn HASH_PUMP_TURBO NAME_FPUMP On rFPumpOn
+s vCH4 On rOpenCH4
+s vO2 On rOpenO2
+s vHot On rOpenHot
+s vCold On rOpenCold
+s furnace SettingInput rInSet
+s furnace SettingOutput rOutSet
+sbn HASH_PUMP_TURBO NAME_FPUMP On rFPumpOn
 
-    sbn HASH_LED_MD NAME_LED_TEMP  Setting rCurTemp
-    sbn HASH_LED_MD NAME_LED_TEMP  Color   rColT
-    sbn HASH_LED_MD NAME_LED_PRESS Setting rCurPress
-    sbn HASH_LED_MD NAME_LED_PRESS Color   rColP
-    j main
+sbn HASH_LED_MD NAME_LED_TEMP Setting rCurTemp
+sbn HASH_LED_MD NAME_LED_TEMP Color rColT
+sbn HASH_LED_MD NAME_LED_PRESS Setting rCurPress
+sbn HASH_LED_MD NAME_LED_PRESS Color rColP
+j main

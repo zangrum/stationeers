@@ -1,115 +1,86 @@
-# Counterflow Heat Exchanger Controller (Managed N2_HOT Reheat & Exhaust Cooling)
-# Matches New-Advanced-Furnace-Wiring.md (XFMR_3) & HeatExhangerSubDiagram.md
-#
-# Device Pins:
-# d0: PA_EXH_IN    (Pipe Analyzer on EXH_HOT -> HX Top 1 Inlet)
-# d1: PA_N2_IN     (Pipe Analyzer on N2 -> HX Bottom 1 Inlet)
-# d2: PA_EXH_OUT   (Pipe Analyzer on HX Top 2 Cooled Exhaust Outlet)
-# d3: PR_N2_RAW    (Pressure Regulator @ 3,500 kPa on N2_RAW -> HX Inlet)
-# d4: VALVE_REHEAT (Digital Valve on N2_HOT -> HX Reheat Loop)
-# d5: (Spare)
-#
-# Batch-Targeted Devices on XFMR_3 (Use Labeller for exact names):
-# - "PA_N2_HOT"     (StructurePipeAnalysizer on N2_HOT tank header)
-# - "PUMP_N2_OUT"   (StructureVolumePump - Regular 10L pump)
-# - "PUMP_EXH_OUT"  (StructureTurboVolumePump - Turbo pump @ 20-50L)
-# - "PA_MIX_BUS_HX" (StructurePipeAnalysizer - Duplicate #2 on MIX_BUS)
+# Docs: HeatExhangerSubDiagram.md | Network: XFMR_3 (Purple)
+alias paExhIn d0
+alias paN2In d1
+alias paExhOut d2
+alias prN2Raw d3
+alias vReheat d4
 
-alias paExhIn    d0
-alias paN2In     d1
-alias paExhOut   d2
-alias prN2Raw    d3
-alias vReheat    d4
-
-define HASH_PA         HASH("StructurePipeAnalysizer")
-define NAME_PA_HOT     HASH("PA_N2_HOT")
-define NAME_BUS_HX     HASH("PA_MIX_BUS_HX")
-
-define HASH_PUMP_REG   HASH("StructureVolumePump")
-define NAME_PUMP_N2    HASH("PUMP_N2_OUT")
-
+define HASH_PA HASH("StructurePipeAnalysizer")
+define NAME_PA_HOT HASH("PA_N2_HOT")
+define NAME_PA_BUS HASH("PA_MIX_BUS_HX")
+define HASH_PUMP_REG HASH("StructureVolumePump")
+define NAME_PUMP_N2 HASH("PUMP_N2_OUT")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_PUMP_EXH   HASH("PUMP_EXH_OUT")
+define NAME_PUMP_EXH HASH("PUMP_EXH_OUT")
 
-# Thresholds
-define TARGET_HOT_K    2160.0   # Minimum N2_HOT target temperature (2,160 K)
-define MAX_HOT_KPA     44000.0  # Stop adding fresh N2_RAW above 44 MPa
-define MIN_EXH_KPA     5.0      # Minimum EXH_HOT pressure to run HX
-define MIN_DELTA_K     25.0     # Exhaust must be at least 25 K hotter than N2_HOT
-define MAX_DISCH_K     350.0    # Max cooled exhaust temperature allowed into MIX_BUS
-define MAX_BUS_KPA     1000.0   # Throttle discharge if MIX_BUS > 1,000 kPa
-define MIN_EXH_OUT_KPA 1.0      # Minimum pressure in PA_EXH_OUT to run discharge pump
+define TARGET_HOT_K 2160.0
+define MAX_HOT_KPA 44000.0
+define MAX_EXH_OUT_K 350.0
+define MAX_BUS_KPA 1000.0
+define MIN_GAS_KPA 5.0
+define MIN_DELTA_K 25.0
 
-# Registers
-alias rExhTemp   r0
-alias rExhPress  r1
-alias rHotTemp   r2
-alias rHotPress  r3
-alias rOutTemp   r4
-alias rOutPress  r5
-alias rBusPress  r6
-alias rCanHeat   r7
-alias rNeedReht  r8
-alias rRawOpen   r9
-alias rRehtOpen  r10
-alias rN2Pump    r11
-alias rExhPump   r12
-alias rTmp       r13
+alias rExhInT r0
+alias rExhInP r1
+alias rN2InT r2
+alias rN2InP r3
+alias rExhOutT r4
+alias rExhOutP r5
+alias rHotT r6
+alias rHotP r7
+alias rBusP r8
+alias rNeedHeat r9
+alias rReheat r10
+alias rDrawFresh r11
+alias rPumpN2 r12
+alias rPumpExh r13
+alias rTmp r14
 
 main:
-    yield
-    move rRawOpen  0
-    move rRehtOpen 0
-    move rN2Pump   0
-    move rExhPump  0
+yield
+l rExhInT paExhIn Temperature
+l rExhInP paExhIn Pressure
+l rN2InT paN2In Temperature
+l rN2InP paN2In Pressure
+l rExhOutT paExhOut Temperature
+l rExhOutP paExhOut Pressure
+lbn rHotT HASH_PA NAME_PA_HOT Temperature Average
+lbn rHotP HASH_PA NAME_PA_HOT Pressure Average
+lbn rBusP HASH_PA NAME_PA_BUS Pressure Average
 
-    # Read sensors
-    l  rExhTemp  paExhIn  Temperature
-    l  rExhPress paExhIn  Pressure
-    l  rOutTemp  paExhOut Temperature
-    l  rOutPress paExhOut Pressure
-    lb rHotTemp  HASH_PA NAME_PA_HOT Temperature Average
-    lb rHotPress HASH_PA NAME_PA_HOT Pressure    Average
-    lb rBusPress HASH_PA NAME_BUS_HX Pressure    Average
+# 1. Determine if N2_HOT needs heating (< 2,160 K) or fresh fill (< 44 MPa)
+slt rReheat rHotT TARGET_HOT_K
+sgt rTmp rHotP MIN_GAS_KPA
+and rReheat rReheat rTmp
 
-    # 1. Check if hot exhaust is available and meaningfully hotter than N2_HOT
-    sgt rCanHeat rExhPress MIN_EXH_KPA
-    add rTmp rHotTemp MIN_DELTA_K
-    sgt rTmp rExhTemp rTmp
-    and rCanHeat rCanHeat rTmp
+slt rDrawFresh rHotP MAX_HOT_KPA
+seq rTmp rReheat 0
+and rDrawFresh rDrawFresh rTmp
 
-    beqz rCanHeat check_exhaust_discharge
+or rNeedHeat rReheat rDrawFresh
 
-    # 2. Decide between Reheat Loop (< 2,160 K) and Fresh N2_RAW Charging (>= 2,160 K)
-    slt rNeedReht rHotTemp TARGET_HOT_K
-    bnez rNeedReht run_reheat
+# Only transfer heat if EXH_HOT has gas (> 5 kPa) and is >= 25 K hotter than N2_HOT
+sgt rTmp rExhInP MIN_GAS_KPA
+and rNeedHeat rNeedHeat rTmp
+add rTmp rHotT MIN_DELTA_K
+sgt rTmp rExhInT rTmp
+and rNeedHeat rNeedHeat rTmp
 
-    # Fresh N2_RAW charging mode (N2_HOT >= 2,160 K and < 44 MPa)
-    slt rTmp rHotPress MAX_HOT_KPA
-    beqz rTmp check_exhaust_discharge
-    move rRawOpen 1
-    move rN2Pump  1
-    j check_exhaust_discharge
+and rReheat rReheat rNeedHeat
+and rDrawFresh rDrawFresh rNeedHeat
 
-run_reheat:
-    # Recirculate N2_HOT through HX until >= 2,160 K (requires > 100 kPa in N2_HOT)
-    sgt rTmp rHotPress 100.0
-    beqz rTmp check_exhaust_discharge
-    move rRehtOpen 1
-    move rN2Pump   1
+sgt rTmp rN2InP MIN_GAS_KPA
+and rPumpN2 rNeedHeat rTmp
 
-check_exhaust_discharge:
-    # 3. Discharge cooled exhaust to MIX_BUS only when <= 350 K and MIX_BUS < 1,000 kPa
-    sle rExhPump rOutTemp  MAX_DISCH_K
-    slt rTmp     rBusPress MAX_BUS_KPA
-    and rExhPump rExhPump  rTmp
-    sgt rTmp     rOutPress MIN_EXH_OUT_KPA
-    and rExhPump rExhPump  rTmp
+# 2. Discharge cooled exhaust (<= 350 K) to MIX_BUS when bus < 1,000 kPa
+sgt rPumpExh rExhOutP MIN_GAS_KPA
+sle rTmp rExhOutT MAX_EXH_OUT_K
+and rPumpExh rPumpExh rTmp
+slt rTmp rBusP MAX_BUS_KPA
+and rPumpExh rPumpExh rTmp
 
-    # Apply actuator states
-    s   prN2Raw On rRawOpen
-    s   vReheat On rRehtOpen
-    sbn HASH_PUMP_REG   NAME_PUMP_N2  On rN2Pump
-    sbn HASH_PUMP_TURBO NAME_PUMP_EXH On rExhPump
-
-    j main
+s prN2Raw On rDrawFresh
+s vReheat On rReheat
+sbn HASH_PUMP_REG NAME_PUMP_N2 On rPumpN2
+sbn HASH_PUMP_TURBO NAME_PUMP_EXH On rPumpExh
+j main
