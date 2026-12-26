@@ -1,50 +1,44 @@
-# Docs: IceDemandController.md | Network: XFMR_5 (Yellow + White Data)
-alias vendIce d0
+# Docs: IceDemandController.md | Network: XFMR_5 (Yellow)
 alias paStoreN2 d1
 alias paStoreO2 d2
 alias paStoreCH4 d3
 alias paStoreH2 d4
-alias paBus d5
 
-define HASH_CRUSHER HASH("StructureIceCrusher")
-define NAME_CRUSHER HASH("ICE_CRUSHER")
-define HASH_PA HASH("StructurePipeAnalysizer")
-define NAME_PA_WASTE HASH("PA_BASE_WASTE")
-define HASH_PUMP_REG HASH("StructureVolumePump")
-define NAME_PUMP_WASTE HASH("PUMP_BASE_WASTE")
+define HASH_VEND HASH("StructureRefrigeratedVendingMachine")
+define NAME_VEND HASH("VEND_ICE")
+define HASH_MEM HASH("StructureLogicMemory")
+define NAME_MEM_WASTE HASH("MEM_WASTE_ACTIVE")
+define NAME_MEM_CRUSH HASH("MEM_CRUSHER_BUSY")
 
-define HASH_ICE_N2 HASH("ItemIceNitrogen")
-define HASH_ICE_OXITE HASH("ItemIceOxite")
-define HASH_ICE_VOL HASH("ItemIceVolatiles")
+define HASH_ICE_N2 HASH("ItemNitrice")
+define HASH_ICE_OXITE HASH("ItemOxite")
+define HASH_ICE_VOL HASH("ItemVolatiles")
 
 define MAX_STORE_KPA 37240.0
-define VEND_MAX_BUS_KPA 500.0
-define VEND_MIN_BUS_K 288.0
-define CRUSH_MAX_KPA 1000.0
-define CRUSH_MIN_K 285.0
-define WASTE_MAX_KPA 800.0
-define WASTE_MIN_SRC 10.0
-define VEND_COOLDOWN 12
+define VEND_COOLDOWN 16
 
 alias rPressN2 r0
 alias rPressO2 r1
 alias rPressCH4 r2
 alias rPressH2 r3
 alias rPressVol r4
-alias rBusPress r5
-alias rBusTemp r6
-alias rMinPress r7
-alias rTargetIce r8
-alias rTimer r9
-alias rHasIce r10
-alias rCrushOn r11
-alias rWasteOn r12
-alias rTmp r13
+alias rMinPress r5
+alias rTargetIce r6
+alias rTargetBit r7
+alias rTimer r8
+alias rWasteBusy r9
+alias rCrushBusy r10
+alias rSkipMask r11
+alias rTmp r12
 
 move rTimer 0
+move rSkipMask 0
+sbn HASH_VEND NAME_VEND On 1
+sbn HASH_VEND NAME_VEND RequestHash 0
 
 main:
 yield
+sbn HASH_VEND NAME_VEND On 1
 sub rTimer rTimer 1
 max rTimer rTimer 0
 
@@ -52,45 +46,55 @@ l rPressN2 paStoreN2 Pressure
 l rPressO2 paStoreO2 Pressure
 l rPressCH4 paStoreCH4 Pressure
 l rPressH2 paStoreH2 Pressure
-l rBusPress paBus Pressure
-l rBusTemp paBus Temperature
+lbn rWasteBusy HASH_MEM NAME_MEM_WASTE Setting Average
+lbn rCrushBusy HASH_MEM NAME_MEM_CRUSH Setting Average
 
-lbn rTmp HASH_PA NAME_PA_WASTE Pressure Average
-sgt rWasteOn rTmp WASTE_MIN_SRC
-slt rTmp rBusPress WASTE_MAX_KPA
-and rWasteOn rWasteOn rTmp
-sge rTmp rBusTemp CRUSH_MIN_K
-and rWasteOn rWasteOn rTmp
-sbn HASH_PUMP_REG NAME_PUMP_WASTE On rWasteOn
+# Reset skip mask once crusher loads and starts melting
+beqz rCrushBusy pick_ice
+move rSkipMask 0
 
-min rPressVol rPressCH4 rPressH2
+pick_ice:
+max rPressVol rPressCH4 rPressH2
+move rMinPress 999999.0
+move rTargetIce 0
+move rTargetBit 0
+
+and rTmp rSkipMask 1
+bnez rTmp try_o2
+bge rPressN2 MAX_STORE_KPA try_o2
 move rMinPress rPressN2
 move rTargetIce HASH_ICE_N2
+move rTargetBit 1
 
-bge rPressO2 rMinPress check_vol
+try_o2:
+and rTmp rSkipMask 2
+bnez rTmp try_vol
+bge rPressO2 rMinPress try_vol
 move rMinPress rPressO2
 move rTargetIce HASH_ICE_OXITE
+move rTargetBit 2
 
-check_vol:
+try_vol:
+and rTmp rSkipMask 4
+bnez rTmp check_dispense
 bge rPressVol rMinPress check_dispense
 move rMinPress rPressVol
 move rTargetIce HASH_ICE_VOL
+move rTargetBit 4
 
 check_dispense:
-bgtz rTimer check_crusher
-bge rMinPress MAX_STORE_KPA check_crusher
-bge rBusPress VEND_MAX_BUS_KPA check_crusher
-blt rBusTemp VEND_MIN_BUS_K check_crusher
-s vendIce RequestHash rTargetIce
-move rTimer VEND_COOLDOWN
+bgtz rWasteBusy skip_dispense
+bgtz rCrushBusy skip_dispense
+bgtz rTimer skip_dispense
+bge rMinPress MAX_STORE_KPA skip_dispense
 
-check_crusher:
-lbns rHasIce HASH_CRUSHER NAME_CRUSHER 0 Occupied Maximum
-slt rTmp rMinPress MAX_STORE_KPA
-or rCrushOn rHasIce rTmp
-slt rTmp rBusPress CRUSH_MAX_KPA
-and rCrushOn rCrushOn rTmp
-sge rTmp rBusTemp CRUSH_MIN_K
-and rCrushOn rCrushOn rTmp
-sbn HASH_CRUSHER NAME_CRUSHER On rCrushOn
+sbn HASH_VEND NAME_VEND RequestHash rTargetIce
+move rTimer VEND_COOLDOWN
+or rSkipMask rSkipMask rTargetBit
+blt rSkipMask 7 main
+move rSkipMask 0
+j main
+
+skip_dispense:
+sbn HASH_VEND NAME_VEND RequestHash 0
 j main

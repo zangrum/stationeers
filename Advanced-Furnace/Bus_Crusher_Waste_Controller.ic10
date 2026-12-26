@@ -1,0 +1,89 @@
+# Docs: IceDemandController.md | Network: XFMR_5 (Yellow + White Data)
+alias paBus d0
+
+define HASH_PA HASH("StructurePipeAnalysizer")
+define NAME_PA_WASTE HASH("PA_BASE_WASTE")
+define HASH_PUMP_REG HASH("StructureVolumePump")
+define NAME_PUMP_WASTE HASH("PUMP_BASE_WASTE")
+define HASH_CRUSHER HASH("StructureIceCrusher")
+define NAME_CRUSHER HASH("ICE_CRUSHER")
+define HASH_MEM HASH("StructureLogicMemory")
+define NAME_MEM_WASTE HASH("MEM_WASTE_ACTIVE")
+define NAME_MEM_CRUSH HASH("MEM_CRUSHER_BUSY")
+
+define WASTE_ON_KPA 15.0
+define WASTE_OFF_KPA 2.0
+define WASTE_MAX_BUS_KPA 800.0
+define CRUSH_MAX_KPA 1000.0
+define CRUSH_MIN_K 285.0
+define CRUSH_EMPTY_KPA 5.0
+define BOOT_PRESS_KPA 10.0
+
+alias rWastePress r0
+alias rBusPress r1
+alias rBusTemp r2
+alias rWasteReady r3
+alias rPumpOn r4
+alias rHasIce r5
+alias rCrushBusy r6
+alias rCrushOn r7
+alias rTmp r8
+
+move rWasteReady 0
+sbn HASH_MEM NAME_MEM_WASTE Setting 0
+sbn HASH_MEM NAME_MEM_CRUSH Setting 0
+
+main:
+yield
+l rBusPress paBus Pressure
+l rBusTemp paBus Temperature
+
+# 1. Base Waste Hysteresis (ON >= 15 kPa, OFF <= 2 kPa, NaN-safe)
+lbn rWastePress HASH_PA NAME_PA_WASTE Pressure Average
+bnan rWastePress waste_empty
+ble rWastePress WASTE_OFF_KPA waste_empty
+blt rWastePress WASTE_ON_KPA publish_waste
+move rWasteReady 1
+j publish_waste
+
+waste_empty:
+move rWasteReady 0
+
+publish_waste:
+s db Setting rWasteReady
+sbn HASH_MEM NAME_MEM_WASTE Setting rWasteReady
+
+slt rTmp rBusPress WASTE_MAX_BUS_KPA
+and rPumpOn rWasteReady rTmp
+ble rBusPress BOOT_PRESS_KPA apply_pump
+bnan rBusTemp pump_off
+sge rTmp rBusTemp CRUSH_MIN_K
+and rPumpOn rPumpOn rTmp
+j apply_pump
+
+pump_off:
+move rPumpOn 0
+
+apply_pump:
+sbn HASH_PUMP_REG NAME_PUMP_WASTE On rPumpOn
+
+# 2. Ice Crusher Control & Busy Flag (Occupied OR MIX_BUS > 5 kPa)
+lbns rHasIce HASH_CRUSHER NAME_CRUSHER 0 Occupied Maximum
+sgt rTmp rBusPress CRUSH_EMPTY_KPA
+or rCrushBusy rHasIce rTmp
+sbn HASH_MEM NAME_MEM_CRUSH Setting rCrushBusy
+
+slt rTmp rBusPress CRUSH_MAX_KPA
+and rCrushOn rCrushBusy rTmp
+ble rBusPress BOOT_PRESS_KPA apply_crusher
+bnan rBusTemp crusher_off
+sge rTmp rBusTemp CRUSH_MIN_K
+and rCrushOn rCrushOn rTmp
+j apply_crusher
+
+crusher_off:
+move rCrushOn 0
+
+apply_crusher:
+sbn HASH_CRUSHER NAME_CRUSHER On rCrushOn
+j main
