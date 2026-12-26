@@ -29,7 +29,7 @@
 - [ ] **13x `Integrated Circuit (IC10)`** *(6x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
 - [ ] **6x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_UI_Controller`, `AF_Furnace_Controller`, `HX_Controller`, `Ice_Demand_Controller`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **22x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`, `PA_MIX_BUS`, `PA_COOL_LOOP`, `<u>PA_N2_COLD</u>`, `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
+- [ ] **23x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`, `PA_MIX_BUS`, `PA_COOL_LOOP`, `<u>PA_N2_COLD</u>`, `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
 - [ ] **8x `Kit (Console)`** *(Place all **8x as 4x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>` — zero circuitboards required)*
 - [ ] **3x `Kit (Logic Memory)`** *(`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` — interfaces `IC_UI` to `IC_FURN`)*
 - [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, `Mode = 10` + **1x as Logic Button** `<u>BTN_CONFIRM</u>`)*
@@ -85,7 +85,7 @@
 - [ ] **12x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators + 2x exterior vents on `BPR_N2_HOT` and `BPR_N2_COLD`.
 
 ## 5. Sensors, Analyzers, Consoles, Memory & Automation (Main System)
-- [ ] **17x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), 1x `PA_MIX_BUS`, 1x `PA_COOL_LOOP` (`d0`), 1x `<u>PA_N2_COLD</u>` (`N2_COLD` tank line analyzer on `XFMR_2`), 1x `PA_N2_RAW` (`d2`), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
+- [ ] **17x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), 1x `PA_MIX_BUS`, 1x `PA_COOL_LOOP` (`d0`), 1x `<u>PA_N2_COLD</u>` (`N2_COLD` tank line analyzer on `XFMR_2`), 1x `PA_N2_RAW` (`d2`, enforcing `≥ 4,000 kPa` reserve), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber to verify `100–105 kPa` pressure and `20–40 °C` temperature.
 - [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, `Mode = 10` for `0`–`10` including separate Astroloy `9` & Stellite `10`) + **1x as Logic Button** (`<u>BTN_CONFIRM</u>`).
 - [ ] **3x `Kit (Logic Memory)`** — `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, and `<u>MEM_SEL_RECIPE</u>` interfacing `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`).
@@ -103,8 +103,8 @@
 
 - [ ] **1x `Kit (Counterflow Heat Exchanger)`** (`HX`) — Transfers heat from `EXH_HOT` into `N2_RAW` / reheat loop without mixing gases.
 - [ ] **1x `Kit (Tank Insulated)`** (`EXH_HOT`) — High-temperature exhaust buffer tank stabilizing flow from `<u>F_PUMP</u>` into the HX Hot Inlet.
-- [ ] **5x `Kit (Pipe Analyzer)`** (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Monitors exhaust inlet, N2 inlet, cooled exhaust outlet, `N2_HOT` tank line (`< 2,160 K` / `< 44 MPa`), plus duplicate `<u>PA_MIX_BUS_HX</u>` on `MIX_BUS` (`Transformer 3` network).
-- [ ] **1x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator: `PR_N2_RAW` @ `3,500 kPa`, `d3`)* — Steps `40 MPa` `N2_RAW` down to `3,500 kPa` for high-dwell HX heating and switches `On`/`Off` to isolate the reheat loop.
+- [ ] **6x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 4,000 kPa` `N2_RAW` reserve (`<u>PA_N2_RAW_HX</u>`), monitors exhaust inlet, N2 inlet, cooled exhaust outlet, `N2_HOT` tank line (`< 2,160 K` / `< 44 MPa`), plus duplicate `<u>PA_MIX_BUS_HX</u>` on `MIX_BUS` (`XFMR_3` Purple network).
+- [ ] **1x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator: `PR_N2_RAW` @ `3,500 kPa`, `d3`)* — Steps `N2_RAW` (`≥ 4,000 kPa`) down to `3,500 kPa` for high-dwell HX heating and switches `On`/`Off` to isolate the reheat loop.
 - [ ] **1x `Kit (Pipe Valve)`** *(Placed as Digital Valve: `VALVE_REHEAT`, `d4`)* — Routes `N2_HOT` back through the reheat loop whenever `<u>PA_N2_HOT</u> < 2,160 K`.
 - [ ] **1x `Kit (Volume Pump)`** (`<u>PUMP_N2_OUT</u>` @ `10 L`) — Regular `10 L` pump driving heated N2 into `N2_HOT` with maximum HX dwell time.
 - [ ] **1x `Kit (Turbo Volume Pump)`** (`<u>PUMP_EXH_OUT</u>` @ `20–50 L`) — Turbo pump discharging cooled exhaust (`≤ 350 K`) directly into `MIX_BUS` when `< 1,000 kPa`.
@@ -120,17 +120,17 @@
 ## 7. Complete Repository File Checklist (All 15 Markdown Files + 7 `.ic10` Scripts)
 *Use this checklist to verify your repository directory contains all 15 current, up-to-date Markdown files (plus the 7 `.ic10` script files) and remove any legacy files.*
 
-- [ ] **`README.md`** — Master repository index, pipe/wire color legend, 26-item Labeller reference, and commissioning troubleshooting guide.
+- [ ] **`README.md`** — Master repository index, pipe/wire color legend, 27-item Labeller reference, and commissioning troubleshooting guide.
 - [ ] **`New-Advanced-Furnace.md`** — Master Overview & Navigation Hub linking the cross-subsystem diagram to all 5 modular subsystem build pages.
 - [ ] **`Subsystem1-FurnaceChamber.md`** — Build diagram & setup for the `100–105 kPa` Actively Cooled Luna Nitrogen Furnace Chamber (`AF`, `F_PUMP`, `N2_CHAMBER`, `PR_CHAMBER`, `BPR_CHAMBER`, `VP_CHAMBER`, `RAD_CHAMBER`, `GAS_SENSOR_CHAMBER`).
 - [ ] **`Subsystem2-FiltrationSpine.md`** — Build diagram & setup for the Refrigerated Ice Feed, Base Waste Recovery (`PA_BASE_WASTE` + `PUMP_BASE_WASTE`) & 7-Gas Filtration Spine (`VEND_ICE`, `ICE_CRUSHER`, `MIX_BUS`, `MIX_BUS_BUF`, `HEATER_BUS`, 3x `PA_MIX_BUS*`, `COND_BUS`, `BPR_BUS`, 7x Filtration Units, `WASTE_BUS`).
-- [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage & Dedicated Heater Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`).
-- [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`PA_N2_RAW`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `N2_HOT`, `BPR_N2_HOT`).
+- [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage, Dedicated Heater Analyzers & Dual `N2_RAW` Reserve Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`, `PA_N2_RAW_HX`).
+- [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `N2_HOT`, `BPR_N2_HOT`).
 - [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface & 4-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, 3x `MEM_*`, 4x Medium LED Displays).
-- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 26-item Labeller checklist.
-- [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram (`PR_N2_RAW` @ `3,500 kPa` + `PA_N2_HOT` + `BPR_N2_HOT` @ `50 MPa`), Labeller setup, and `HX_Controller.ic10`.
-- [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script for the 7 Filtration Units.
-- [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller & independent `PA_HTR_N2O` / `PA_HTR_CO2` storage heater setup, Labeller setup, and `Cooler_BusHeater.ic10` script.
+- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 27-item Labeller checklist.
+- [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram (`PA_N2_RAW_HX` ≥ `4,000 kPa` + `PR_N2_RAW` @ `3,500 kPa` + `PA_N2_HOT` + `BPR_N2_HOT` @ `50 MPa`), Labeller setup, and `HX_Controller.ic10`.
+- [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle) for the 7 Filtration Units.
+- [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller (`PA_N2_RAW` ≥ `4,000 kPa` reserve) & independent `PA_HTR_N2O` / `PA_HTR_CO2` storage heater setup, Labeller setup, and `Cooler_BusHeater.ic10` script.
 - [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`), and `Ice_Demand_Controller.ic10` script for `VEND_ICE` and base waste recovery.
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
 - [ ] **`AF_Recipe_Controller.md`** — Furnace Control, Memory & Telemetry Panel diagram, Alloy Dial (`0`–`10`, including separate Astroloy `9` & Stellite `10`) lookup table, `AF_UI_Controller.ic10`, and `AF_Furnace_Controller.ic10`.

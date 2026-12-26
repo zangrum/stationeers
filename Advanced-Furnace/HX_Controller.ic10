@@ -8,6 +8,7 @@ alias vReheat d4
 define HASH_PA HASH("StructurePipeAnalysizer")
 define NAME_PA_HOT HASH("PA_N2_HOT")
 define NAME_PA_BUS HASH("PA_MIX_BUS_HX")
+define NAME_PA_RAW HASH("PA_N2_RAW_HX")
 define HASH_PUMP_REG HASH("StructureVolumePump")
 define NAME_PUMP_N2 HASH("PUMP_N2_OUT")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
@@ -17,6 +18,7 @@ define TARGET_HOT_K 2160.0
 define MAX_HOT_KPA 44000.0
 define MAX_EXH_OUT_K 350.0
 define MAX_BUS_KPA 1000.0
+define MIN_RAW_KPA 4000.0
 define MIN_GAS_KPA 5.0
 define MIN_DELTA_K 25.0
 
@@ -48,7 +50,6 @@ lbn rHotT HASH_PA NAME_PA_HOT Temperature Average
 lbn rHotP HASH_PA NAME_PA_HOT Pressure Average
 lbn rBusP HASH_PA NAME_PA_BUS Pressure Average
 
-# 1. Determine if N2_HOT needs heating (< 2,160 K) or fresh fill (< 44 MPa)
 slt rReheat rHotT TARGET_HOT_K
 sgt rTmp rHotP MIN_GAS_KPA
 and rReheat rReheat rTmp
@@ -57,9 +58,12 @@ slt rDrawFresh rHotP MAX_HOT_KPA
 seq rTmp rReheat 0
 and rDrawFresh rDrawFresh rTmp
 
+lbn rTmp HASH_PA NAME_PA_RAW Pressure Average
+sge rTmp rTmp MIN_RAW_KPA
+and rDrawFresh rDrawFresh rTmp
+
 or rNeedHeat rReheat rDrawFresh
 
-# Only transfer heat if EXH_HOT has gas (> 5 kPa) and is >= 25 K hotter than N2_HOT
 sgt rTmp rExhInP MIN_GAS_KPA
 and rNeedHeat rNeedHeat rTmp
 add rTmp rHotT MIN_DELTA_K
@@ -72,7 +76,6 @@ and rDrawFresh rDrawFresh rNeedHeat
 sgt rTmp rN2InP MIN_GAS_KPA
 and rPumpN2 rNeedHeat rTmp
 
-# 2. Discharge cooled exhaust (<= 350 K) to MIX_BUS when bus < 1,000 kPa
 sgt rPumpExh rExhOutP MIN_GAS_KPA
 sle rTmp rExhOutT MAX_EXH_OUT_K
 and rPumpExh rPumpExh rTmp

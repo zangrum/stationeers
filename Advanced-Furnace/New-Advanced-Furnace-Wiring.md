@@ -5,7 +5,7 @@
   * **Red:** Main Heavy Power Trunk (upstream of all Transformers — **do not connect IC10 data devices here**; also powers continuous chamber cooling pump `VP_CHAMBER`).
   * **Orange:** `XFMR_1` Isolated Network (Filtration Spine — Power + Data).
   * **Blue:** `XFMR_2` Isolated Network (Thermal Conditioning, Bus Heater & Storage Line Heaters — Power + Data).
-  * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger — Power + Data).
+  * **Purple:** `XFMR_3` Isolated Network (Counterflow Heat Exchanger & `N2_RAW` HX Reserve Analyzer — Power + Data).
   * **Green:** `XFMR_4` Isolated Network (Advanced Furnace, Manifold Guard, `10 L` Stub Analyzers, UI Controls, Logic Memory & 4 Medium LED Displays — Power + Data).
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher, Base Waste Recovery & Storage Demand Sensors — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
@@ -96,11 +96,11 @@ flowchart LR
     PA_BUS["<b>PA_MIX_BUS</b> (d3)"]
     HTR_BUS["<b>HEATER_BUS</b> (d4)"]
     PR_COOL["<b>PR_COOLER</b> (d5)"]
-    PA_COLD["<b><u>PA_N2_COLD</u></b> (Batch lb)"]
+    PA_COLD["<b><u>PA_N2_COLD</u></b> (Batch lbn)"]
     P_COLD["<b><u>PUMP_N2_COLD</u></b> Turbo (Batch sbn)"]
-    PA_N2O["<b><u>PA_HTR_N2O</u></b> (Batch lb)"]
+    PA_N2O["<b><u>PA_HTR_N2O</u></b> (Batch lbn)"]
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
-    PA_CO2["<b><u>PA_HTR_CO2</u></b> (Batch lb)"]
+    PA_CO2["<b><u>PA_HTR_CO2</u></b> (Batch lbn)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
 
     %% 0-13: Single Blue Domain
@@ -128,7 +128,7 @@ flowchart LR
 ---
 
 ## Block 3: Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PR_N2_RAW`, `VALVE_REHEAT`, `<u>PA_N2_HOT</u>`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
+*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `PR_N2_RAW`, `VALVE_REHEAT`, `<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_HOT</u>`, regular pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
@@ -141,12 +141,13 @@ flowchart LR
     PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)"]
     PR_RAW["<b>PR_N2_RAW</b> (d3)"]
     V_REHEAT["<b>VALVE_REHEAT</b> (d4)"]
-    PA_HOT["<b><u>PA_N2_HOT</u></b> (Batch lb)"]
+    PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)"]
+    PA_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)"]
     P_N2["<b><u>PUMP_N2_OUT</u></b> Reg (Batch sbn)"]
     P_EXH["<b><u>PUMP_EXH_OUT</u></b> Turbo (Batch sbn)"]
-    PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lb)"]
+    PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lbn)"]
 
-    %% 0-10: Single Purple Domain
+    %% 0-11: Single Purple Domain
     XFMR_3 -- "Power + Data [Purple]" --> BUS_3
     BUS_3 -- "[Purple]" --> IC_HX
     BUS_3 -- "[Purple]" --> PA_EXH_IN
@@ -154,6 +155,7 @@ flowchart LR
     BUS_3 -- "[Purple]" --> PA_EXH_OUT
     BUS_3 -- "[Purple]" --> PR_RAW
     BUS_3 -- "[Purple]" --> V_REHEAT
+    BUS_3 -- "[Purple]" --> PA_RAW_HX
     BUS_3 -- "[Purple]" --> PA_HOT
     BUS_3 -- "[Purple]" --> P_N2
     BUS_3 -- "[Purple]" --> P_EXH
@@ -162,7 +164,7 @@ flowchart LR
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#9b59b6,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#9b59b6,stroke-width:3px
 ```
 
 ---
@@ -179,10 +181,10 @@ flowchart LR
     IC_GRD["<b>IC_GRD: AF_Manifold_Guard</b><br/>(AF_Manifold_Guard.ic10)"]
 
     DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 10)"]
-    BTN["<b><u>BTN_CONFIRM</u></b> (UI Batch lb)"]
+    BTN["<b><u>BTN_CONFIRM</u></b> (UI Batch lbn)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     PA_GUARD["<b>PA_AF_IN</b> (Grd d0)"]
-    PA_STUBS["<b><u>PA_STUB_O2</u> / <u>PA_STUB_CH4</u><br/><u>PA_STUB_HOT</u> / <u>PA_STUB_COLD</u></b> (Batch lb)"]
+    PA_STUBS["<b><u>PA_STUB_O2</u> / <u>PA_STUB_CH4</u><br/><u>PA_STUB_HOT</u> / <u>PA_STUB_COLD</u></b> (Batch lbn)"]
     V_O2["<b>VALVE_O2</b> (Furn d2 / Grd d1)"]
     V_CH4["<b>VALVE_CH4</b> (Furn d1 / Grd d2)"]
     V_H2["<b>VALVE_H2</b> (Grd d3)"]
@@ -242,9 +244,9 @@ flowchart LR
     PA_CH4["<b>PA_STORE_CH4</b> (d3)<br/>Pipe Analyzer (T_CH4)"]
     PA_H2["<b>PA_STORE_H2</b> (d4)<br/>Pipe Analyzer (T_H2)"]
     PA_BUS["<b>PA_MIX_BUS_ICE</b> (d5)<br/>Duplicate Analyzer #3 (MIX_BUS)"]
-    PA_WASTE["<b><u>PA_BASE_WASTE</u></b> (Batch lb)<br/>Pipe Analyzer (Base Waste Upstream)"]
+    PA_WASTE["<b><u>PA_BASE_WASTE</u></b> (Batch lbn)<br/>Pipe Analyzer (Base Waste Upstream)"]
     P_WASTE["<b><u>PUMP_BASE_WASTE</u></b> Reg (Batch sbn)<br/>Volume Pump @ 10 L (Base Waste -> MIX_BUS)"]
-    ICE["<b><u>ICE_CRUSHER</u></b> (Batch sbn)<br/>(2-Port: Yellow Power + White Data)"]
+    ICE["<b><u>ICE_CRUSHER</u></b> (Batch sbn / lbns)<br/>(2-Port: Yellow Power + White Data)"]
 
     %% 0-9: Yellow Power + Data Bus
     XFMR_5 -- "Power + Data [Yellow]" --> BUS_5
@@ -271,34 +273,35 @@ flowchart LR
 
 ---
 
-## Complete Labeller Checklist (All 26 Underlined Components)
+## Complete Labeller Checklist (All 27 Underlined Components)
 Use a **Labeller** with these exact case-sensitive strings before powering on the IC housings:
 
 | Isolated Domain | Exact Labeller Name | Device Type | Script That Targets It |
 | :--- | :--- | :--- | :--- |
 | **Block 2 (`XFMR_2` — Blue)** | `PUMP_N2_COLD` | **Turbo Volume Pump** *(`100 L` max)* | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 2 (`XFMR_2` — Blue)** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` tank line)* | `Cooler_BusHeater.ic10` (`lb`) |
-| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_N2O` | Pipe Analyzer *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`lb`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` tank line)* | `Cooler_BusHeater.ic10` (`lbn`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_N2O` | Pipe Analyzer *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`lbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`lb`) |
+| **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`lbn`) |
 | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lb`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PA_N2_RAW_HX` | Pipe Analyzer *(on `N2_RAW` line upstream of `PR_N2_RAW`)* | `HX_Controller.ic10` (`lbn`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
 | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
-| **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | Logic Button *(`Kit (Logic I/O)`)* | `AF_UI_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lb`) |
+| **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | Logic Button *(`Kit (Logic I/O)`)* | `AF_UI_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_PREVIEW` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_PREP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn`) |
-| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_O2` | Pipe Analyzer *(on `10 L` `O2` stub)* | `AF_Furnace_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_CH4` | Pipe Analyzer *(on `10 L` `CH4` stub)* | `AF_Furnace_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_HOT` | Pipe Analyzer *(on `10 L` `N2_HOT` stub)* | `AF_Furnace_Controller.ic10` (`lb`) |
-| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_COLD` | Pipe Analyzer *(on `10 L` `N2_COLD` stub)* | `AF_Furnace_Controller.ic10` (`lb`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_O2` | Pipe Analyzer *(on `10 L` `O2` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_CH4` | Pipe Analyzer *(on `10 L` `CH4` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_HOT` | Pipe Analyzer *(on `10 L` `N2_HOT` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
+| **Block 4 (`XFMR_4` — Green)** | `PA_STUB_COLD` | Pipe Analyzer *(on `10 L` `N2_COLD` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | **Turbo Volume Pump** *(`100 L` max)* | `AF_Furnace_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Furnace_Controller.ic10` (`sbn`) |
 | **Block 4 (`XFMR_4` — Green)** | `LED_PRESS` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Furnace_Controller.ic10` (`sbn`) |
-| **Block 5 (`XFMR_5` — Yellow)** | `ICE_CRUSHER` | Ice Crusher *(2-Port)* | `Ice_Demand_Controller.ic10` (`sbn`) |
-| **Block 5 (`XFMR_5` — Yellow)** | `PA_BASE_WASTE` | Pipe Analyzer *(Base waste upstream)* | `Ice_Demand_Controller.ic10` (`lb`) |
+| **Block 5 (`XFMR_5` — Yellow)** | `ICE_CRUSHER` | Ice Crusher *(2-Port)* | `Ice_Demand_Controller.ic10` (`sbn`, `lbns`) |
+| **Block 5 (`XFMR_5` — Yellow)** | `PA_BASE_WASTE` | Pipe Analyzer *(Base waste upstream)* | `Ice_Demand_Controller.ic10` (`lbn`) |
 | **Block 5 (`XFMR_5` — Yellow)** | `PUMP_BASE_WASTE` | Volume Pump *(Regular `10 L`)* | `Ice_Demand_Controller.ic10` (`sbn`) |

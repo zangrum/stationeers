@@ -6,7 +6,7 @@
 
 ## Overview & Purpose
 This controller manages four independent thermal conditioning loops on the isolated `XFMR_2` (**Blue**) network using dedicated **Pipe Analyzers** on every controlled line (zero passive tank measurements):
-1. **Closed-Loop Batch Chiller (`COOLER` + `PR_COOLER` + `<u>PUMP_N2_COLD</u>` + `<u>PA_N2_COLD</u>`):** Switches **`PR_COOLER` (`d5`, set to `4,000 kPa`)** `On` to admit a `3,500 kPa` batch of Nitrogen into `COOLER_LOOP`, then switches `PR_COOLER` `Off` (`On = 0`, acting as a shutoff/check valve) while `COOLER` recirculates the trapped gas until `PA_COOL_LOOP` (`d0`) reaches **`≤ 291 K` (`18 °C`)**, and then transfers the chilled Nitrogen into `N2_COLD` via `<u>PUMP_N2_COLD</u>` until **`<u>PA_N2_COLD</u>`** reads `≥ 38,000 kPa` (`38 MPa`).
+1. **Closed-Loop Batch Chiller with `4,000 kPa` `N2_RAW` Reserve Buffer (`COOLER` + `PR_COOLER` + `PA_N2_RAW` + `<u>PUMP_N2_COLD</u>` + `<u>PA_N2_COLD</u>`):** Holds `PR_COOLER` closed until `PA_N2_RAW` (`d2`) reaches **`≥ 4,000 kPa` (`4.0 MPa`)** so your base Nitrogen store builds a solid buffer before chilling begins. Once `N2_RAW ≥ 4,000 kPa`, switches **`PR_COOLER` (`d5`, set to `4,000 kPa`)** `On` to admit a `3,500 kPa` batch of Nitrogen into `COOLER_LOOP`, then switches `PR_COOLER` `Off` (`On = 0`) while `COOLER` recirculates the trapped gas until `PA_COOL_LOOP` (`d0`) reaches **`≤ 291 K` (`18 °C`)**, and then transfers the chilled Nitrogen into `N2_COLD` via `<u>PUMP_N2_COLD</u>` until **`<u>PA_N2_COLD</u>`** reads `≥ 38,000 kPa` (`38 MPa`).
 2. **`MIX_BUS` Anti-Liquefaction Heater (`HEATER_BUS` + `PA_MIX_BUS`):** Warms `MIX_BUS` whenever gas is present (`> 5 kPa`) and `PA_MIX_BUS` (`d3`) dips below `293 K` (`20 °C`), shutting off at `295 K` (`22 °C`).
 3. **Dedicated `N2O` Storage Line Heater (`<u>HTR_N2O</u>` + `<u>PA_HTR_N2O</u>`):** Measures the `[Green]` `N2O` storage header directly via **`<u>PA_HTR_N2O</u>`** (`lbn`)—turning `<u>HTR_N2O</u>` `On` when `N2O` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)**.
 4. **Dedicated `CO2` Storage Line Heater (`<u>HTR_CO2</u>` + `<u>PA_HTR_CO2</u>`):** Measures the `[Grey]` `CO2` storage header directly via **`<u>PA_HTR_CO2</u>`** (`lbn`)—turning `<u>HTR_CO2</u>` `On` when `CO2` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)**.
@@ -19,7 +19,7 @@ This controller manages four independent thermal conditioning loops on the isola
 | :--- | :--- | :--- | :--- |
 | **`d0`** | `PA_COOL_LOOP` | Pipe Analyzer | Monitors closed `COOLER` recirculation loop temperature (`≤ 291 K`) and batch pressure (`3,500 kPa`). |
 | **`d1`** | `COOLER` | Medium Air Conditioner (`Kit (Atmospherics)`) | Recirculates and chills `COOLER_LOOP` until `≤ 291 K` (`18 °C`). |
-| **`d2`** | `PA_N2_RAW` | Pipe Analyzer | Verifies `N2_RAW` buffer has `≥ 200 kPa` supply pressure before filling `COOLER_LOOP` *(skips if unwired)*. |
+| **`d2`** | `PA_N2_RAW` | Pipe Analyzer | Enforces **`≥ 4,000 kPa` (`4.0 MPa`)** `N2_RAW` reserve buffer before opening `PR_COOLER` to fill `COOLER_LOOP`. |
 | **`d3`** | `PA_MIX_BUS` | Pipe Analyzer | Dedicated Analyzer #1 monitoring `MIX_BUS` temperature and pressure. |
 | **`d4`** | `HEATER_BUS` | Pipe Heater | Warms `MIX_BUS` (`293–295 K`) when gas is present (`> 5 kPa`). |
 | **`d5`** | `PR_COOLER` | Pressure Regulator (`4,000 kPa`) | Switches `On = 1` to charge `COOLER_LOOP` up to `3,500 kPa`, then `On = 0` to isolate the batch during chilling and transfer. |
@@ -57,7 +57,7 @@ define TARGET_COLD_K 291.0
 define MAX_TANK_KPA 38000.0
 define LOOP_CHARGE_KPA 3500.0
 define LOOP_EMPTY_KPA 50.0
-define MIN_RAW_KPA 200.0
+define MIN_RAW_KPA 4000.0
 define BUS_HEAT_ON_K 293.0
 define BUS_HEAT_OFF_K 295.0
 define MIN_GAS_KPA 5.0

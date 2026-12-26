@@ -1,17 +1,21 @@
 # Subsystem 3: Pure Gas Storage & Dedicated Heater Analyzers
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_1` **Orange** for `VP_*` Turbo Pumps; `XFMR_2` **Blue** for `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>HTR_CO2</u>`; `XFMR_5` **Yellow** for `PA_STORE_*`)
-* **Automation Scripts:** [FiltrationSpineController.md](./FiltrationSpineController.md), [Cooler_BusHeater.md](./Cooler_BusHeater.md), and [IceDemandController.md](./IceDemandController.md)
+* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_1` **Orange** for `VP_*` output pumps; `XFMR_2` **Blue** for `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>HTR_CO2</u>`; `XFMR_3` **Purple** for `<u>PA_N2_RAW_HX</u>`; `XFMR_5` **Yellow** for `PA_STORE_*` demand sensors)
+* **Automation Scripts:** [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`), [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`), [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10`), and [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
 
 ## Overview & Hardware Purpose
-* **Zero-Backpressure Filtered Output Pumps (`VP_N2`–`VP_POL` @ `100 L`):** Each filtered gas line connects immediately to a dedicated **Turbo Volume Pump** (`100 L`, controlled by `d0` of its paired Filtration Unit on `XFMR_1` **Orange**) so the short stub between the Filtration Unit and pump stays near `0 kPa` for maximum filtration throughput.
-* **Dedicated Storage Heater Analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>`):**
-  * **`<u>PA_HTR_N2O</u>` + `<u>HTR_N2O</u>` (on `[Green]` `N2O` line, `XFMR_2` Blue):** Measures the `N2O` storage pipe directly—turning `<u>HTR_N2O</u>` `On` when `N2O > 5 kPa` and `< 295 K` (`22 °C`), and `Off` at `298 K` (`25 °C`).
-  * **`<u>PA_HTR_CO2</u>` + `<u>HTR_CO2</u>` (on `[Grey]` `CO2` line, `XFMR_2` Blue):** Measures the `CO2` storage pipe directly—turning `<u>HTR_CO2</u>` `On` when `CO2 > 5 kPa` and `< 295 K` (`22 °C`), and `Off` at `298 K` (`25 °C`).
-* **Ice Demand Storage Analyzers (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_H2`, `PA_STORE_CH4`):** Wired to `d1`–`d4` on `XFMR_5` (**Yellow**) so `Ice_Demand_Controller.ic10` reads exact line/tank fill pressure (`0–38 MPa`) without touching passive tanks.
-* **Supply Analyzer on `N2_RAW` Exit (`PA_N2_RAW`):** Mounted on the `[Black]` `N2_RAW` outlet (`d2` on `XFMR_2` **Blue**) to verify `≥ 200 kPa` supply pressure before charging `COOLER_LOOP` in [Subsystem 4](./Subsystem4-ThermalConditioning.md).
-* **Walkway Trunk Rule:** High-pressure trunks (`T_O2`, `T_H2`, `T_CH4`, `T_N2O`) run at full tank pressure across your walkway directly to [Subsystem 5](./Subsystem5-InjectionManifold.md), where all `PR_*` regulators mount right ahead of the `1-Pipe (10 L)` metering stubs.
+* **High-Flow Turbo Volume Pumps (`VP_*` @ `100 L` on `XFMR_1` Orange):**
+  * Seven `Kit (Turbo Volume Pump)` units (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` set to `100 L`) pull pure gas off each Filtration Unit's output stub, keeping filter output stubs near `~0 kPa` for maximum filtration throughput.
+* **Dedicated Storage Line Pipe Analyzers & Heaters (`XFMR_2` Blue):**
+  * **`<u>PA_HTR_N2O</u>` + `<u>HTR_N2O</u>`:** Dedicated Pipe Analyzer and Pipe Heater on the `[Green]` `N2O` storage header keeping `N2O` between **`295–298 K`** (`22–25 °C`) so it never liquefies inside pipes.
+  * **`<u>PA_HTR_CO2</u>` + `<u>HTR_CO2</u>`:** Dedicated Pipe Analyzer and Pipe Heater on the `[Grey]` `CO2` storage header keeping `CO2` between **`295–298 K`** (`22–25 °C`) so it never liquefies inside pipes.
+* **Dual Isolated `N2_RAW` Reserve Analyzers (`PA_N2_RAW` on `XFMR_2` Blue + `<u>PA_N2_RAW_HX</u>` on `XFMR_3` Purple):**
+  * Both thermal controllers enforce a **`4,000 kPa` (`4.0 MPa`) `N2_RAW` reserve floor** before drawing fresh Nitrogen into `COOLER_LOOP` or `HX` so your base Nitrogen reserve never starves at cold startup—using two separate Pipe Analyzers so `XFMR_2` (**Blue**) and `XFMR_3` (**Purple**) remain 100% isolated.
+* **Non-Blocking Tank Overfill Relief (`BPR_*` → Exterior Passive Vents):**
+  * `BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` set to **`40,000 kPa` (`40 MPa`)**; `BPR_CO2` set to **`5,000 kPa` (`5.0 MPa`)**; `BPR_N2O` and `BPR_POL` set to **`1,500 kPa` (`1.5 MPa`)**.
+* **Ice-Demand Storage Analyzers (`PA_STORE_*` on `XFMR_5` Yellow):**
+  * `PA_STORE_N2` (`d1`), `PA_STORE_O2` (`d2`), `PA_STORE_CH4` (`d3`), and `PA_STORE_H2` (`d4`) feed live storage line pressures (`0–38 MPa`) to `Ice_Demand_Controller.ic10`.
 
 ---
 
@@ -19,7 +23,6 @@
 
 ```mermaid
 flowchart LR
-    %% Incoming Filtered Lines from Subsystem 2
     IN_N2(["From Subsystem 2: N2 [Black]"])
     IN_O2(["From Subsystem 2: O2 [White]"])
     IN_H2(["From Subsystem 2: H2 [Red/Silver]"])
@@ -28,137 +31,103 @@ flowchart LR
     IN_CO2(["From Subsystem 2: CO2 [Grey]"])
     IN_POL(["From Subsystem 2: Pol [Yellow]"])
 
-    %% N2 Line
-    VP_N2["<b>VP_N2</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    BPR_N2["<b>BPR_N2</b> (40 MPa) -> Exterior Vent"]
-    PA_S_N2["<b>PA_STORE_N2</b> (XFMR_5 d1)"]
-    N2_RAW[("<b>N2_RAW Tank</b><br/>[Black] 40 MPa")]
-    PA_N2_RAW["<b>PA_N2_RAW</b> (XFMR_2 d2 ≥ 200 kPa)"]
-    OUT_N2_TC(["To Subsystem 4: Ambient N2 [Black]"])
+    VP_N2["<b>VP_N2</b> (Turbo 100 L | XFMR_1)"]
+    VP_O2["<b>VP_O2</b> (Turbo 100 L | XFMR_1)"]
+    VP_H2["<b>VP_H2</b> (Turbo 100 L | XFMR_1)"]
+    VP_CH4["<b>VP_CH4</b> (Turbo 100 L | XFMR_1)"]
+    VP_N2O["<b>VP_N2O</b> (Turbo 100 L | XFMR_1)"]
+    VP_CO2["<b>VP_CO2</b> (Turbo 100 L | XFMR_1)"]
+    VP_POL["<b>VP_POL</b> (Turbo 100 L | XFMR_1)"]
 
-    %% O2 Line
-    VP_O2["<b>VP_O2</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    BPR_O2["<b>BPR_O2</b> (40 MPa) -> Exterior Vent"]
-    PA_S_O2["<b>PA_STORE_O2</b> (XFMR_5 d2)"]
-    T_O2[("<b>T_O2 Tank</b><br/>[White] 40 MPa")]
-    OUT_O2_AF(["To Subsystem 5: Tank O2 [White]"])
+    PA_HTR_N2O["<b><u>PA_HTR_N2O</u></b> (XFMR_2 Batch lbn)"]
+    HTR_N2O["<b><u>HTR_N2O</u></b> (Pipe Heater | XFMR_2)"]
+    PA_HTR_CO2["<b><u>PA_HTR_CO2</u></b> (XFMR_2 Batch lbn)"]
+    HTR_CO2["<b><u>HTR_CO2</u></b> (Pipe Heater | XFMR_2)"]
 
-    %% H2 Line
-    VP_H2["<b>VP_H2</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    BPR_H2["<b>BPR_H2</b> (40 MPa) -> Exterior Vent"]
-    PA_S_H2["<b>PA_STORE_H2</b> (XFMR_5 d4)"]
-    T_H2[("<b>T_H2 Tank</b><br/>[Red/Silver] 40 MPa")]
-    OUT_H2_AF(["To Subsystem 5: Tank H2 [Red/Silver]"])
+    T_N2[("<b>N2_RAW Tank</b> [Black] | 40 MPa")]
+    T_O2[("<b>T_O2 Tank</b> [White] | 40 MPa")]
+    T_H2[("<b>T_H2 Tank</b> [Red/Silver] | 40 MPa")]
+    T_CH4[("<b>T_CH4 Tank</b> [Red] | 40 MPa")]
+    T_N2O[("<b>T_N2O Tank</b> [Green] | 1.5 MPa")]
+    T_CO2[("<b>T_CO2 Tank</b> [Grey] | 5.0 MPa")]
+    T_POL[("<b>T_POL Tank</b> [Yellow] | 1.5 MPa")]
 
-    %% CH4 Line
-    VP_CH4["<b>VP_CH4</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Exterior Vent"]
-    PA_S_CH4["<b>PA_STORE_CH4</b> (XFMR_5 d3)"]
-    T_CH4[("<b>T_CH4 Tank</b><br/>[Red] 40 MPa")]
-    OUT_CH4_AF(["To Subsystem 5: Tank CH4 [Red]"])
+    BPR_N2["<b>BPR_N2</b> (40 MPa) -> Vent"]
+    BPR_O2["<b>BPR_O2</b> (40 MPa) -> Vent"]
+    BPR_H2["<b>BPR_H2</b> (40 MPa) -> Vent"]
+    BPR_CH4["<b>BPR_CH4</b> (40 MPa) -> Vent"]
+    BPR_N2O["<b>BPR_N2O</b> (1.5 MPa) -> Vent"]
+    BPR_CO2["<b>BPR_CO2</b> (5.0 MPa) -> Vent"]
+    BPR_POL["<b>BPR_POL</b> (1.5 MPa) -> Vent"]
 
-    %% N2O Line (Dedicated PA_HTR_N2O + HTR_N2O)
-    VP_N2O["<b>VP_N2O</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    PA_HTR_N2O["<b><u>PA_HTR_N2O</u></b> (Analyzer | XFMR_2 Batch lb)"]
-    HTR_N2O["<b><u>HTR_N2O</u></b> (Heater 295-298 K | XFMR_2 Batch sbn)"]
-    BPR_N2O["<b>BPR_N2O</b> (1.5 MPa) -> Exterior Vent"]
-    T_N2O[("<b>T_N2O Tank</b><br/>[Green] 1.5 MPa")]
-    OUT_N2O_AF(["To Subsystem 5: Tank N2O [Green]"])
+    PA_N2["<b>PA_STORE_N2</b> (XFMR_5 d1)<br/>+ <b>PA_N2_RAW</b> (XFMR_2 d2)<br/>+ <b><u>PA_N2_RAW_HX</u></b> (XFMR_3 lbn)"]
+    PA_O2["<b>PA_STORE_O2</b> (XFMR_5 d2)"]
+    PA_H2["<b>PA_STORE_H2</b> (XFMR_5 d4)"]
+    PA_CH4["<b>PA_STORE_CH4</b> (XFMR_5 d3)"]
 
-    %% CO2 Line (Dedicated PA_HTR_CO2 + HTR_CO2)
-    VP_CO2["<b>VP_CO2</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    PA_HTR_CO2["<b><u>PA_HTR_CO2</u></b> (Analyzer | XFMR_2 Batch lb)"]
-    HTR_CO2["<b><u>HTR_CO2</u></b> (Heater 295-298 K | XFMR_2 Batch sbn)"]
-    BPR_CO2["<b>BPR_CO2</b> (5.0 MPa) -> Exterior Vent"]
-    T_CO2[("<b>T_CO2 Tank</b><br/>[Grey] 5.0 MPa")]
+    OUT_N2(["To Subsystem 4 & HX:<br/>N2_RAW ≥ 4,000 kPa [Black]"])
+    OUT_O2(["To Subsystem 5: O2 [White]"])
+    OUT_H2(["To Subsystem 5: H2 [Red/Silver]"])
+    OUT_CH4(["To Subsystem 5: CH4 [Red]"])
+    OUT_N2O(["To Subsystem 5: N2O [Green]"])
 
-    %% Pol Line
-    VP_POL["<b>VP_POL</b> (Turbo Pump @ 100 L | XFMR_1)"]
-    BPR_POL["<b>BPR_POL</b> (1.5 MPa) -> Exterior Vent"]
-    T_POL[("<b>T_POL Tank</b><br/>[Yellow] 1.5 MPa")]
-
-    %% 0-5: N2 Connections
+    %% Links 0-6: Filter Outputs -> Turbo Volume Pumps
     IN_N2 -- "[Black]" --> VP_N2
-    VP_N2 -- "[Black]" --> BPR_N2
-    VP_N2 -- "[Black]" --> PA_S_N2
-    PA_S_N2 -- "[Black]" --> N2_RAW
-    N2_RAW -- "[Black]" --> PA_N2_RAW
-    PA_N2_RAW -- "[Black]" --> OUT_N2_TC
-
-    %% 6-10: O2 Connections
     IN_O2 -- "[White]" --> VP_O2
-    VP_O2 -- "[White]" --> BPR_O2
-    VP_O2 -- "[White]" --> PA_S_O2
-    PA_S_O2 -- "[White]" --> T_O2
-    T_O2 -- "[White]" --> OUT_O2_AF
-
-    %% 11-15: H2 Connections
     IN_H2 -- "[Red/Silver]" --> VP_H2
-    VP_H2 -- "[Red/Silver]" --> BPR_H2
-    VP_H2 -- "[Red/Silver]" --> PA_S_H2
-    PA_S_H2 -- "[Red/Silver]" --> T_H2
-    T_H2 -- "[Red/Silver]" --> OUT_H2_AF
-
-    %% 16-20: CH4 Connections
     IN_CH4 -- "[Red]" --> VP_CH4
-    VP_CH4 -- "[Red]" --> BPR_CH4
-    VP_CH4 -- "[Red]" --> PA_S_CH4
-    PA_S_CH4 -- "[Red]" --> T_CH4
-    T_CH4 -- "[Red]" --> OUT_CH4_AF
-
-    %% 21-26: N2O Connections
     IN_N2O -- "[Green]" --> VP_N2O
+    IN_CO2 -- "[Grey]" --> VP_CO2
+    IN_POL -- "[Yellow]" --> VP_POL
+
+    %% Links 7-15: Pumps -> Tanks (with dedicated Analyzers + Heaters on N2O & CO2)
+    VP_N2 -- "[Black]" --> T_N2
+    VP_O2 -- "[White]" --> T_O2
+    VP_H2 -- "[Red/Silver]" --> T_H2
+    VP_CH4 -- "[Red]" --> T_CH4
     VP_N2O -- "[Green]" --> PA_HTR_N2O
     PA_HTR_N2O -- "[Green]" --> HTR_N2O
-    HTR_N2O -- "[Green]" --> BPR_N2O
     HTR_N2O -- "[Green]" --> T_N2O
-    T_N2O -- "[Green]" --> OUT_N2O_AF
-
-    %% 27-31: CO2 Connections
-    IN_CO2 -- "[Grey]" --> VP_CO2
     VP_CO2 -- "[Grey]" --> PA_HTR_CO2
     PA_HTR_CO2 -- "[Grey]" --> HTR_CO2
-    HTR_CO2 -- "[Grey]" --> BPR_CO2
     HTR_CO2 -- "[Grey]" --> T_CO2
-
-    %% 32-34: Pol Connections
-    IN_POL -- "[Yellow]" --> VP_POL
-    VP_POL -- "[Yellow]" --> BPR_POL
     VP_POL -- "[Yellow]" --> T_POL
 
-    %% Boundary & Tank Node Styling
-    style IN_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
-    style N2_RAW fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
-    style OUT_N2_TC fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
+    %% Links 18-24: Tanks -> Overfill BPRs
+    T_N2 -- "[Black]" --> BPR_N2
+    T_O2 -- "[White]" --> BPR_O2
+    T_H2 -- "[Red/Silver]" --> BPR_H2
+    T_CH4 -- "[Red]" --> BPR_CH4
+    T_N2O -- "[Green]" --> BPR_N2O
+    T_CO2 -- "[Grey]" --> BPR_CO2
+    T_POL -- "[Yellow]" --> BPR_POL
 
-    style IN_O2 fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
+    %% Links 25-33: Tanks -> Demand Sensors & Downstream Subsystems
+    T_N2 -- "[Black]" --> PA_N2
+    PA_N2 -- "[Black]" --> OUT_N2
+    T_O2 -- "[White]" --> PA_O2
+    PA_O2 -- "[White]" --> OUT_O2
+    T_H2 -- "[Red/Silver]" --> PA_H2
+    PA_H2 -- "[Red/Silver]" --> OUT_H2
+    T_CH4 -- "[Red]" --> PA_CH4
+    PA_CH4 -- "[Red]" --> OUT_CH4
+    T_N2O -- "[Green]" --> OUT_N2O
+
+    %% Node Styling
+    style T_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
     style T_O2 fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
-    style OUT_O2_AF fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
-
-    style IN_H2 fill:#382628,stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style T_H2 fill:#382628,stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4,color:#fff
-    style OUT_H2_AF fill:#382628,stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4,color:#fff
-
-    style IN_CH4 fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
     style T_CH4 fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
-    style OUT_CH4_AF fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
-
-    style IN_N2O fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style T_N2O fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
-    style OUT_N2O_AF fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
-
-    style IN_CO2 fill:#2c3034,stroke:#95a5a6,stroke-width:3px,color:#fff
     style T_CO2 fill:#2c3034,stroke:#95a5a6,stroke-width:3px,color:#fff
-
-    style IN_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style T_POL fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
 
-    %% Pipe Link Colors
-    linkStyle 0,1,2,3,4,5 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 6,7,8,9,10 stroke:#ecf0f1,stroke-width:3px
-    linkStyle 11,12,13,14,15 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 16,17,18,19,20 stroke:#e74c3c,stroke-width:3px
-    linkStyle 21,22,23,24,25,26 stroke:#2ecc71,stroke-width:3px
-    linkStyle 27,28,29,30,31 stroke:#95a5a6,stroke-width:3px
-    linkStyle 32,33,34 stroke:#f1c40f,stroke-width:3px
+    %% Pipe Colors
+    linkStyle 0,7,18,25,26 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 1,8,19,27,28 stroke:#ecf0f1,stroke-width:3px
+    linkStyle 2,9,20,29,30 stroke:#bdc3c7,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 3,10,21,31,32 stroke:#e74c3c,stroke-width:3px
+    linkStyle 4,11,12,13,22,33 stroke:#2ecc71,stroke-width:3px
+    linkStyle 5,14,15,16,23 stroke:#95a5a6,stroke-width:3px
+    linkStyle 6,17,24 stroke:#f1c40f,stroke-width:3px
 ```
