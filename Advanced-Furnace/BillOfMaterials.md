@@ -20,51 +20,53 @@
 - [ ] **3x `Kit (Pipe Heater)`** *(`HEATER_BUS`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`)*
 
 ### Electronics Printer
-- [ ] **39x `Cable Coil (Heavy)`** *(390 heavy cable segments — `3×` routing buffer across `XFMR_1`–`XFMR_5` + chamber wiring)*
-  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables) | [ ] Coils 31–39 (301–390 cables)
+- [ ] **45x `Cable Coil (Heavy)`** *(450 heavy cable segments — `3×` routing buffer across `XFMR_1`–`XFMR_5`, chamber wiring & tank-farm twin LED bus)*
+  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables)
+  - [ ] Coils 31–40 (301–400 cables) | [ ] Coils 41–45 (401–450 cables)
 - [ ] **8x `Kit (Atmospherics)`** *(**7x Filtration Units** + **1x Medium Air Conditioner** `COOLER`)*
-- [ ] **14x `Gas Filter`** *(Medium or Heavy — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
+- [ ] **14x `Gas Filter`** *(Medium `...M` or Heavy `...L` — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
   - [ ] 2x Nitrogen (`N2`) | [ ] 2x Oxygen (`O2`) | [ ] 2x Hydrogen (`H2`) | [ ] 2x Methane (`CH4`)
   - [ ] 2x Nitrous Oxide (`N2O`) | [ ] 2x Carbon Dioxide (`CO2`) | [ ] 2x Pollutants (`X`)
-- [ ] **13x `Integrated Circuit (IC10)`** *(6x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
-- [ ] **6x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_UI_Controller`, `AF_Furnace_Controller`, `HX_Controller`, `Ice_Demand_Controller`)*
+- [ ] **15x `Integrated Circuit (IC10)`** *(8x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
+- [ ] **8x `Kit (IC Housing)`** *(`Cooler_BusHeater`, `AF_Manifold_Guard`, `AF_UI_Controller`, `AF_Furnace_Controller`, `Gas_Telemetry_Displays`, `HX_Controller`, `Bus_Crusher_Waste_Controller`, `Ice_Demand_Controller`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **23x `Kit (Pipe Analyzer)`** *(`PA_AF_IN`, `<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>`, `PA_MIX_BUS`, `PA_COOL_LOOP`, `<u>PA_N2_COLD</u>`, `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_IN`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`, `PA_MIX_BUS_ICE`, `<u>PA_BASE_WASTE</u>`, `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`)*
-- [ ] **8x `Kit (Console)`** *(Place all **8x as 4x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>` — zero circuitboards required)*
-- [ ] **3x `Kit (Logic Memory)`** *(`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` — interfaces `IC_UI` to `IC_FURN`)*
+- [ ] **32x `Kit (Pipe Analyzer)`** *(23x core process/stub/reserve analyzers + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers: `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`)*
+- [ ] **48x `Kit (Console)`** *(Place all **48x as 24x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_ROOM_PRESS</u>`, `<u>LED_ROOM_TEMP</u>`, plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`])*
+  - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
+- [ ] **5x `Kit (Logic Memory)`** *(3x on `XFMR_4` Green: `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` + 2x on `XFMR_5` Yellow: `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)*
 - [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, `Mode = 10` + **1x as Logic Button** `<u>BTN_CONFIRM</u>`)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** `GAS_SENSOR_CHAMBER` inside N2 chamber for `100–105 kPa` & temperature verification)*
 
 ### Autolathe
 - [ ] **1x `Kit (Advanced Furnace)`** *(Installed inside 1-cell welded Steel Frame chamber)*
-- [ ] **1x `Kit (Ice Crusher)`** *(Melts Oxite, Volatiles `CH4` + `H2`, and N2 ice)*
-- [ ] **1x `Kit (Vending Machine)`** *(Place as **Refrigerated Vending Machine** `VEND_ICE` feeding Ice Crusher chute)*
+- [ ] **1x `Kit (Ice Crusher)`** *(Melts `ItemOxite`, `ItemVolatiles`, and `ItemNitrice`)*
+- [ ] **1x `Kit (Vending Machine)`** *(Place as **Refrigerated Vending Machine** `<u>VEND_ICE</u>` feeding Ice Crusher chute)*
 - [ ] **~30x `Kit (Steel Frames)`** *(6x fully welded Steel Frames enclosing the 1-cell Luna furnace chamber + base framing)*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
 - [ ] **~50x `Steel Sheets`** *(For welding the 6 enclosing Steel Frames airtight)*
   - [ ] Stack 1 (1–25) | [ ] Stack 2 (26–50)
 - [ ] **~25x `Plastic Sheets`** *(For finishing/sealing adjacent framing)*
   - [ ] Stack 1 (1–25)
-- [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes exiting welded frame wall + `VEND_ICE` -> `ICE_CRUSHER` feed chute)*
+- [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes exiting welded frame wall + `<u>VEND_ICE</u>` -> `<u>ICE_CRUSHER</u>` feed chute)*
   - [ ] Stack 1 (1–12)
 
 ---
 
 ## 1. Core Machines & Enclosures (Main System)
 - [ ] **1x `Kit (Advanced Furnace)`** — Main smelting unit (mounted flush inside the 1-cell welded Steel Frame chamber).
-- [ ] **1x `Kit (Ice Crusher)`** *(Label `<u>ICE_CRUSHER</u>`)* — Melts Oxite, Volatiles (Methane + Hydrogen), and Nitrogen ice into `MIX_BUS`.
-- [ ] **1x `Kit (Vending Machine)`** *(Placed as Refrigerated Vending Machine `VEND_ICE`)* — Stores ice stacks frozen and dispenses them on demand into the Ice Crusher chute.
+- [ ] **1x `Kit (Ice Crusher)`** *(Label `<u>ICE_CRUSHER</u>`)* — Melts `ItemOxite`, `ItemVolatiles`, and `ItemNitrice` into `MIX_BUS`.
+- [ ] **1x `Kit (Vending Machine)`** *(Placed as Refrigerated Vending Machine, Label `<u>VEND_ICE</u>`)* — Stores ice stacks frozen and dispenses them on demand into the Ice Crusher chute.
 - [ ] **8x `Kit (Atmospherics)`** — Build **7x Filtration Units** (`N2`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `Pol`) + **1x Medium Air Conditioner** (`COOLER` for closed-loop `N2_COLD` chilling).
 - [ ] **~30x `Kit (Steel Frames)`** — Builds the 6-sided fully welded `8,000 L` insulated chamber around the Advanced Furnace.
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30)
-- [ ] **~12x `Kit (Chutes)`** — Inlet/outlet chutes exiting the welded frame wall + `VEND_ICE` to `ICE_CRUSHER` transfer chute.
+- [ ] **~12x `Kit (Chutes)`** — Inlet/outlet chutes exiting the welded frame wall + `<u>VEND_ICE</u>` to `<u>ICE_CRUSHER</u>` transfer chute.
   - [ ] Stack 1 (1–12)
 
 ## 2. Tanks & Filters (Main System)
 - [ ] **11x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `N2_CHAMBER` (`2,000–5,000 kPa` @ `20 °C`), 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`), 1x Cold N2 (`N2_COLD`), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
   - [ ] `N2_CHAMBER` | [ ] `MIX_BUS_BUF` | [ ] `N2_RAW` | [ ] `N2_HOT` | [ ] `N2_COLD` | [ ] `O2`
   - [ ] `H2` | [ ] `CH4` | [ ] `N2O` | [ ] `CO2` | [ ] `Pol (X)`
-- [ ] **14x `Gas Filter`** *(Medium or Heavy)* — 2x of each gas type for the 7 Filtration Units.
+- [ ] **14x `Gas Filter`** *(Medium `...M` or Heavy `...L`)* — 2x of each gas type for the 7 Filtration Units.
   - [ ] 2x `N2` | [ ] 2x `O2` | [ ] 2x `Hydrogen` | [ ] 2x `Methane` | [ ] 2x `N2O` | [ ] 2x `CO2` | [ ] 2x `Pollutants`
 
 ## 3. Pipes, Heaters & Radiators (Main System)
@@ -77,7 +79,7 @@
 
 ## 4. Pumps, Regulators, Valves & Vents (Main System)
 - [ ] **10x `Kit (Turbo Volume Pump)`** — 7x on filtered outputs (`VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` @ `100 L` keeping filter stubs at `~0 kPa`) + 1x `<u>F_PUMP</u>` (`100 L`) on AF exhaust + 1x `VP_CHAMBER` (`20–30 L` continuous chamber radiator circulation) + 1x `<u>PUMP_N2_COLD</u>` (`100 L` transferring `≤ 291 K` batches from `COOLER_LOOP` into `N2_COLD`).
-- [ ] **1x `Kit (Volume Pump)`** — Regular `10 L` max pump (`<u>PUMP_BASE_WASTE</u>` on `XFMR_5` **Yellow**) transferring `Pol` + `N2O` from your base atmospherics waste pipe into `MIX_BUS` when bus pressure `< 800 kPa` and temp `≥ 285 K`.
+- [ ] **1x `Kit (Volume Pump)`** — Regular `10 L` max pump (`<u>PUMP_BASE_WASTE</u>` on `XFMR_5` **Yellow**) transferring `Pol` + `N2O` from your base atmospherics waste pipe into `MIX_BUS` (`ON ≥ 15 kPa`, `OFF ≤ 2 kPa`).
 - [ ] **11x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`) + 2x thermal tank expansion relief regulators (`BPR_N2_HOT` @ `50 MPa`, `BPR_N2_COLD` @ `45 MPa`).
 - [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `PR_COOLER` (`4,000 kPa`, wired to `d5` on `XFMR_2` to fill & isolate `COOLER_LOOP` batches) + 6x manifold feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) mounted directly at the Furnace Injection Manifold (`2,500–5,000 kPa` for `O2`/`CH4`/`H2`/`HOT`/`COLD`; `1,200 kPa` for `N2O`), each separated from its `VALVE_*` by **strictly `1-Pipe (10 L)`**.
 - [ ] **6x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — 6x manifold valves (`VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `VALVE_N2_HOT`, `VALVE_N2_COLD`) controlling gas injection into `AF_IN`.
@@ -85,16 +87,16 @@
 - [ ] **12x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators + 2x exterior vents on `BPR_N2_HOT` and `BPR_N2_COLD`.
 
 ## 5. Sensors, Analyzers, Consoles, Memory & Automation (Main System)
-- [ ] **17x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), 1x `PA_MIX_BUS`, 1x `PA_COOL_LOOP` (`d0`), 1x `<u>PA_N2_COLD</u>` (`N2_COLD` tank line analyzer on `XFMR_2`), 1x `PA_N2_RAW` (`d2`, enforcing `≥ 4,000 kPa` reserve), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
-- [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber to verify `100–105 kPa` pressure and `20–40 °C` temperature.
+- [ ] **26x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), **9x `<u>PA_DISP_*</u>` Green-network tank inventory analyzers** (`N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`), 1x `PA_MIX_BUS`, 1x `PA_COOL_LOOP` (`d0`), 1x `<u>PA_N2_COLD</u>` (`N2_COLD` tank line analyzer on `XFMR_2`), 1x `PA_N2_RAW` (`d2`, enforcing `≥ 4,000 kPa` reserve), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
+- [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber (wired to `IC_TELEM` `d0` on `XFMR_4` **Green**) to verify `100–105 kPa` pressure and `≤ 40 °C` temperature.
 - [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, `Mode = 10` for `0`–`10` including separate Astroloy `9` & Stellite `10`) + **1x as Logic Button** (`<u>BTN_CONFIRM</u>`).
-- [ ] **3x `Kit (Logic Memory)`** — `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, and `<u>MEM_SEL_RECIPE</u>` interfacing `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`).
-- [ ] **8x `Kit (Console)`** — Place all **8x as 4x Medium LED Display** (`2x` consoles each -> `StructureConsoleLED8`): `<u>LED_PREVIEW</u>` (`Mode = 10`), `<u>LED_PREP</u>` (`Mode = 10` + Ready Color), `<u>LED_TEMP</u>` (`Mode = 0` + Tolerance Color), and `<u>LED_PRESS</u>` (`Mode = 0` + Tolerance Color) — no circuitboards required.
+- [ ] **5x `Kit (Logic Memory)`** — 3x on `XFMR_4` **Green** (`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`) + 2x on `XFMR_5` **Yellow** (`<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`).
+- [ ] **48x `Kit (Console)`** — Place all **48x as 24x Medium LED Display** (`2x` consoles each -> `StructureConsoleLED1x2Side` / `StructureConsoleLED1x2` / `StructureConsoleLED1x2Back`): `<u>LED_PREVIEW</u>` (`Mode = 10`), `<u>LED_PREP</u>` (`Mode = 10` + Ready Color), `<u>LED_TEMP</u>` (`Mode = 0` + Tolerance Color), `<u>LED_PRESS</u>` (`Mode = 0` + Tolerance Color), `<u>LED_ROOM_PRESS</u>` (`Mode = 2` `kPa`), `<u>LED_ROOM_TEMP</u>` (`Mode = 0` `K`), plus **18x twin `<u>LED_GAS_*</u>` (`Mode = 13` `mol`)** (`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` — 1 set at tank bank + 1 set in control room).
 - [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
-- [ ] **5x `Kit (IC Housing)`** — `Cooler_BusHeater.ic10`, `AF_Manifold_Guard.ic10`, `AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
-- [ ] **12x `Integrated Circuit (IC10)`** — 5x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
-- [ ] **33x `Cable Coil (Heavy)`** — 330 heavy cable segments (`3×` routing buffer) for main system power, chamber wiring, and data networks.
-  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–33 (201–330 cables)
+- [ ] **7x `Kit (IC Housing)`** — `Cooler_BusHeater.ic10`, `AF_Manifold_Guard.ic10`, `AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `Gas_Telemetry_Displays.ic10`, `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
+- [ ] **14x `Integrated Circuit (IC10)`** — 7x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
+- [ ] **39x `Cable Coil (Heavy)`** — 390 heavy cable segments (`3×` routing buffer) for main system power, chamber wiring, control room wall, and tank-farm twin LED bus.
+  - [ ] Coils 1–10 (1–100 cables) | [ ] Coils 11–20 (101–200 cables) | [ ] Coils 21–30 (201–300 cables) | [ ] Coils 31–39 (301–390 cables)
 
 ---
 
@@ -117,21 +119,21 @@
 
 ---
 
-## 7. Complete Repository File Checklist (All 15 Markdown Files + 7 `.ic10` Scripts)
-*Use this checklist to verify your repository directory contains all 15 current, up-to-date Markdown files (plus the 7 `.ic10` script files) and remove any legacy files.*
+## 7. Complete Repository File Checklist (All 15 Markdown Files + 9 `.ic10` Scripts)
+*Use this checklist to verify your repository directory contains all 15 current, up-to-date Markdown files (plus all 9 `.ic10` script files).*
 
-- [ ] **`README.md`** — Master repository index, pipe/wire color legend, 27-item Labeller reference, and commissioning troubleshooting guide.
+- [ ] **`README.md`** — Master repository index, pipe/wire color legend, 48-item Labeller reference, and commissioning troubleshooting guide.
 - [ ] **`New-Advanced-Furnace.md`** — Master Overview & Navigation Hub linking the cross-subsystem diagram to all 5 modular subsystem build pages.
 - [ ] **`Subsystem1-FurnaceChamber.md`** — Build diagram & setup for the `100–105 kPa` Actively Cooled Luna Nitrogen Furnace Chamber (`AF`, `F_PUMP`, `N2_CHAMBER`, `PR_CHAMBER`, `BPR_CHAMBER`, `VP_CHAMBER`, `RAD_CHAMBER`, `GAS_SENSOR_CHAMBER`).
 - [ ] **`Subsystem2-FiltrationSpine.md`** — Build diagram & setup for the Refrigerated Ice Feed, Base Waste Recovery (`PA_BASE_WASTE` + `PUMP_BASE_WASTE`) & 7-Gas Filtration Spine (`VEND_ICE`, `ICE_CRUSHER`, `MIX_BUS`, `MIX_BUS_BUF`, `HEATER_BUS`, 3x `PA_MIX_BUS*`, `COND_BUS`, `BPR_BUS`, 7x Filtration Units, `WASTE_BUS`).
 - [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage, Dedicated Heater Analyzers & Dual `N2_RAW` Reserve Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`, `PA_N2_RAW_HX`).
 - [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `N2_HOT`, `BPR_N2_HOT`).
-- [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface & 4-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, 3x `MEM_*`, 4x Medium LED Displays).
-- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 27-item Labeller checklist.
+- [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface & 24-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, 3x `MEM_*`, 9x `PA_DISP_*`, 24x Medium LED Displays).
+- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 48-item Labeller checklist.
 - [ ] **`HeatExhangerSubDiagram.md`** — Counterflow HX Mermaid diagram (`PA_N2_RAW_HX` ≥ `4,000 kPa` + `PR_N2_RAW` @ `3,500 kPa` + `PA_N2_HOT` + `BPR_N2_HOT` @ `50 MPa`), Labeller setup, and `HX_Controller.ic10`.
-- [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle) for the 7 Filtration Units.
+- [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle, Medium `...M` & Heavy `...L` filters) for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Pinout, closed-loop batch chiller (`PA_N2_RAW` ≥ `4,000 kPa` reserve) & independent `PA_HTR_N2O` / `PA_HTR_CO2` storage heater setup, Labeller setup, and `Cooler_BusHeater.ic10` script.
-- [ ] **`IceDemandController.md`** — Pinout, Labeller setup (`ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`), and `Ice_Demand_Controller.ic10` script for `VEND_ICE` and base waste recovery.
+- [ ] **`IceDemandController.md`** — Pinouts, Labeller setup (`VEND_ICE`, `ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`), `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
-- [ ] **`AF_Recipe_Controller.md`** — Furnace Control, Memory & Telemetry Panel diagram, Alloy Dial (`0`–`10`, including separate Astroloy `9` & Stellite `10`) lookup table, `AF_UI_Controller.ic10`, and `AF_Furnace_Controller.ic10`.
+- [ ] **`AF_Recipe_Controller.md`** — Furnace Control, Memory & Telemetry Panel diagram, Alloy Dial (`0`–`10`, including separate Astroloy `9` & Stellite `10`) lookup table, `AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, and `Gas_Telemetry_Displays.ic10`.
 - [ ] **`PreparingForAdvanceFurnace.md`** — Mining stack counts, ingot smelting list, `3×` pipe/cable distance calculations, and printer fabrication queues.

@@ -15,7 +15,9 @@ define NAME_STUB_HOT HASH("PA_STUB_HOT")
 define NAME_STUB_COLD HASH("PA_STUB_COLD")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 define NAME_FPUMP HASH("F_PUMP")
-define HASH_LED_MD HASH("StructureConsoleLED8")
+define HASH_LED_SIDE HASH("StructureConsoleLED1x2Side")
+define HASH_LED_MID HASH("StructureConsoleLED1x2")
+define HASH_LED_BACK HASH("StructureConsoleLED1x2Back")
 define NAME_LED_TEMP HASH("LED_TEMP")
 define NAME_LED_PRESS HASH("LED_PRESS")
 
@@ -23,12 +25,6 @@ define COL_GREEN 2
 define COL_RED 4
 define COL_YELLOW 5
 define COL_WHITE 6
-
-define MIN_STUB_KPA 2000.0
-define T_BAND_30 27.0
-define T_BAND_100 90.0
-define P_BAND_30 270.0
-define P_BAND_100 900.0
 
 alias rTgtTemp r0
 alias rTgtPress r1
@@ -41,16 +37,11 @@ alias rOpenCold r7
 alias rFPumpOn r8
 alias rInSet r9
 alias rOutSet r10
-alias rDiffT r11
-alias rDiffP r12
-alias rColT r13
-alias rColP r14
+alias rDiff r11
+alias rColT r12
+alias rColP r13
+alias rLedName r14
 alias rTmp r15
-
-sbn HASH_LED_MD NAME_LED_TEMP On 1
-sbn HASH_LED_MD NAME_LED_TEMP Mode 0
-sbn HASH_LED_MD NAME_LED_PRESS On 1
-sbn HASH_LED_MD NAME_LED_PRESS Mode 0
 
 main:
 yield
@@ -66,40 +57,34 @@ lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
 lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
 l rCurTemp furnace Temperature
 l rCurPress furnace Pressure
-
 blez rTgtTemp purge_mode
 
-sub rDiffT rCurTemp rTgtTemp
-abs rDiffT rDiffT
-sub rDiffP rCurPress rTgtPress
-abs rDiffP rDiffP
-
+sub rDiff rCurTemp rTgtTemp
+abs rDiff rDiff
 move rColT COL_GREEN
-ble rDiffT T_BAND_30 set_col_p
+ble rDiff 27.0 set_col_p
 move rColT COL_YELLOW
-ble rDiffT T_BAND_100 set_col_p
+ble rDiff 90.0 set_col_p
 move rColT COL_RED
 
 set_col_p:
+sub rDiff rCurPress rTgtPress
+abs rDiff rDiff
 move rColP COL_GREEN
-ble rDiffP P_BAND_30 regulate
+ble rDiff 270.0 regulate
 move rColP COL_YELLOW
-ble rDiffP P_BAND_100 regulate
+ble rDiff 900.0 regulate
 move rColP COL_RED
 
 regulate:
-add rTmp rTgtPress P_BAND_100
+add rTmp rTgtPress 900.0
 bgt rCurPress rTmp trim_overpress
-
-add rTmp rTgtTemp T_BAND_30
+add rTmp rTgtTemp 27.0
 bgt rCurTemp rTmp need_cool
-
-sub rTmp rTgtTemp T_BAND_30
+sub rTmp rTgtTemp 27.0
 blt rCurTemp rTmp need_heat
-
-sub rTmp rTgtPress P_BAND_30
+sub rTmp rTgtPress 270.0
 blt rCurPress rTmp need_press_hot
-
 s furnace Activate 1
 j apply_outputs
 
@@ -108,20 +93,20 @@ sub rTmp rTgtPress 2500.0
 bge rCurPress rTmp need_press_hot
 lbn rOpenCH4 HASH_PA NAME_STUB_CH4 Pressure Average
 lbn rOpenO2 HASH_PA NAME_STUB_O2 Pressure Average
-sge rOpenCH4 rOpenCH4 MIN_STUB_KPA
-sge rOpenO2 rOpenO2 MIN_STUB_KPA
+sge rOpenCH4 rOpenCH4 2000.0
+sge rOpenO2 rOpenO2 2000.0
 and rOpenCH4 rOpenCH4 rOpenO2
 move rOpenO2 rOpenCH4
 j apply_outputs
 
 need_press_hot:
 lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
-sge rOpenHot rOpenHot MIN_STUB_KPA
+sge rOpenHot rOpenHot 2000.0
 j apply_outputs
 
 need_cool:
 lbn rOpenCold HASH_PA NAME_STUB_COLD Pressure Average
-sge rOpenCold rOpenCold MIN_STUB_KPA
+sge rOpenCold rOpenCold 2000.0
 j apply_outputs
 
 trim_overpress:
@@ -145,8 +130,27 @@ s furnace SettingInput rInSet
 s furnace SettingOutput rOutSet
 sbn HASH_PUMP_TURBO NAME_FPUMP On rFPumpOn
 
-sbn HASH_LED_MD NAME_LED_TEMP Setting rCurTemp
-sbn HASH_LED_MD NAME_LED_TEMP Color rColT
-sbn HASH_LED_MD NAME_LED_PRESS Setting rCurPress
-sbn HASH_LED_MD NAME_LED_PRESS Color rColP
+move rLedName NAME_LED_TEMP
+move rTmp rCurTemp
+move rDiff rColT
+jal write_led_num
+move rLedName NAME_LED_PRESS
+move rTmp rCurPress
+move rDiff rColP
+jal write_led_num
 j main
+
+write_led_num:
+sbn HASH_LED_SIDE rLedName On 1
+sbn HASH_LED_SIDE rLedName Mode 0
+sbn HASH_LED_SIDE rLedName Setting rTmp
+sbn HASH_LED_SIDE rLedName Color rDiff
+sbn HASH_LED_MID rLedName On 1
+sbn HASH_LED_MID rLedName Mode 0
+sbn HASH_LED_MID rLedName Setting rTmp
+sbn HASH_LED_MID rLedName Color rDiff
+sbn HASH_LED_BACK rLedName On 1
+sbn HASH_LED_BACK rLedName Mode 0
+sbn HASH_LED_BACK rLedName Setting rTmp
+sbn HASH_LED_BACK rLedName Color rDiff
+j ra

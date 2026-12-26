@@ -8,7 +8,9 @@ define HASH_MEM HASH("StructureLogicMemory")
 define NAME_MEM_T HASH("MEM_TGT_TEMP")
 define NAME_MEM_P HASH("MEM_TGT_PRESS")
 define NAME_MEM_R HASH("MEM_SEL_RECIPE")
-define HASH_LED_MD HASH("StructureConsoleLED8")
+define HASH_LED_SIDE HASH("StructureConsoleLED1x2Side")
+define HASH_LED_MID HASH("StructureConsoleLED1x2")
+define HASH_LED_BACK HASH("StructureConsoleLED1x2Back")
 define NAME_LED_PREV HASH("LED_PREVIEW")
 define NAME_LED_PREP HASH("LED_PREP")
 
@@ -16,9 +18,6 @@ define COL_GREEN 2
 define COL_YELLOW 5
 define COL_WHITE 6
 define COL_CYAN 7
-
-define READY_TEMP_K 90.0
-define READY_PRESS_KP 900.0
 
 alias rDial r0
 alias rActive r1
@@ -31,16 +30,12 @@ alias rCurTemp r7
 alias rCurPress r8
 alias rDiff r9
 alias rReady r10
+alias rLedName r11
+alias rLedVal r12
+alias rLedCol r13
 
 move rActive 0
 move rPrevBtn 0
-
-sbn HASH_LED_MD NAME_LED_PREV On 1
-sbn HASH_LED_MD NAME_LED_PREV Mode 10
-sbn HASH_LED_MD NAME_LED_PREP On 1
-sbn HASH_LED_MD NAME_LED_PREP Mode 10
-sbn HASH_LED_MD NAME_LED_PREP Setting HASH("PURGE")
-sbn HASH_LED_MD NAME_LED_PREP Color COL_WHITE
 sbn HASH_MEM NAME_MEM_T Setting 0
 sbn HASH_MEM NAME_MEM_P Setting 0
 sbn HASH_MEM NAME_MEM_R Setting 0
@@ -52,55 +47,75 @@ lbn rBtn HASH_BTN NAME_BTN Setting Maximum
 
 move r0 rDial
 jal lookup_recipe
-sbn HASH_LED_MD NAME_LED_PREV Setting rStrHash
+move rLedName NAME_LED_PREV
+move rLedVal rStrHash
+select rLedCol rDial rActive
+select rLedCol rLedCol COL_YELLOW COL_CYAN
+beq rDial rActive prev_is_act
+move rLedCol COL_YELLOW
+j write_prev
+prev_is_act:
+move rLedCol COL_CYAN
+write_prev:
+jal write_led_str
 
-beq rDial rActive prev_match
-sbn HASH_LED_MD NAME_LED_PREV Color COL_YELLOW
-j check_button
-prev_match:
-sbn HASH_LED_MD NAME_LED_PREV Color COL_CYAN
-
-check_button:
 beqz rBtn btn_done
 bnez rPrevBtn btn_done
-
 move rActive rDial
 move r0 rActive
 jal lookup_recipe
-sbn HASH_LED_MD NAME_LED_PREP Setting rStrHash
 sbn HASH_MEM NAME_MEM_T Setting rTgtTemp
 sbn HASH_MEM NAME_MEM_P Setting rTgtPress
 sbn HASH_MEM NAME_MEM_R Setting rActive
 
 btn_done:
 move rPrevBtn rBtn
-
+move r0 rActive
+jal lookup_recipe
+move rLedName NAME_LED_PREP
+move rLedVal rStrHash
 beqz rActive prep_purge
+
 lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
 lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
 l rCurTemp furnace Temperature
 l rCurPress furnace Pressure
-
 sub rDiff rCurTemp rTgtTemp
 abs rDiff rDiff
-sle rReady rDiff READY_TEMP_K
-
+sle rReady rDiff 90.0
 sub rDiff rCurPress rTgtPress
 abs rDiff rDiff
-sle rDiff rDiff READY_PRESS_KP
+sle rDiff rDiff 900.0
 and rReady rReady rDiff
-
-beqz rReady prep_warming
-sbn HASH_LED_MD NAME_LED_PREP Color COL_GREEN
+beqz rReady prep_warm
+move rLedCol COL_GREEN
+jal write_led_str
 j main
 
-prep_warming:
-sbn HASH_LED_MD NAME_LED_PREP Color COL_YELLOW
+prep_warm:
+move rLedCol COL_YELLOW
+jal write_led_str
 j main
 
 prep_purge:
-sbn HASH_LED_MD NAME_LED_PREP Color COL_WHITE
+move rLedCol COL_WHITE
+jal write_led_str
 j main
+
+write_led_str:
+sbn HASH_LED_SIDE rLedName On 1
+sbn HASH_LED_SIDE rLedName Mode 10
+sbn HASH_LED_SIDE rLedName Setting rLedVal
+sbn HASH_LED_SIDE rLedName Color rLedCol
+sbn HASH_LED_MID rLedName On 1
+sbn HASH_LED_MID rLedName Mode 10
+sbn HASH_LED_MID rLedName Setting rLedVal
+sbn HASH_LED_MID rLedName Color rLedCol
+sbn HASH_LED_BACK rLedName On 1
+sbn HASH_LED_BACK rLedName Mode 10
+sbn HASH_LED_BACK rLedName Setting rLedVal
+sbn HASH_LED_BACK rLedName Color rLedCol
+j ra
 
 lookup_recipe:
 beq r0 1 l_steel

@@ -1,0 +1,102 @@
+# Docs: Subsystem5-InjectionManifold.md | Network: XFMR_4 (Green)
+alias roomSensor d0
+
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_LED_SIDE HASH("StructureConsoleLED1x2Side")
+define HASH_LED_MID HASH("StructureConsoleLED1x2")
+define HASH_LED_BACK HASH("StructureConsoleLED1x2Back")
+
+define COL_GREEN 2
+define COL_RED 4
+define COL_YELLOW 5
+
+alias rVal r0
+alias rCol r1
+alias rName r2
+alias rMode r3
+
+main:
+yield
+
+# 1. Furnace Chamber Atmosphere -> Control Room Displays (100-105 kPa, <= 313.15 K)
+l rVal roomSensor Pressure
+move rCol COL_RED
+blt rVal 80.0 room_p_set
+bgt rVal 120.0 room_p_set
+move rCol COL_YELLOW
+blt rVal 95.0 room_p_set
+bgt rVal 110.0 room_p_set
+move rCol COL_GREEN
+room_p_set:
+move rName HASH("LED_ROOM_PRESS")
+move rMode 2
+jal set_led_col
+
+l rVal roomSensor Temperature
+move rCol COL_GREEN
+ble rVal 313.15 room_t_set
+move rCol COL_YELLOW
+ble rVal 333.15 room_t_set
+move rCol COL_RED
+room_t_set:
+move rName HASH("LED_ROOM_TEMP")
+move rMode 0
+jal set_led_col
+
+# 2. Broadcast Each Gas Tank Header TotalMoles (Mode = 13 'mol') to Twin LEDs
+move rMode 13
+
+lbn rVal HASH_PA HASH("PA_DISP_N2") TotalMoles Average
+move rName HASH("LED_GAS_N2")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_HOT") TotalMoles Average
+move rName HASH("LED_GAS_HOT")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_COLD") TotalMoles Average
+move rName HASH("LED_GAS_COLD")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_O2") TotalMoles Average
+move rName HASH("LED_GAS_O2")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_H2") TotalMoles Average
+move rName HASH("LED_GAS_H2")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_CH4") TotalMoles Average
+move rName HASH("LED_GAS_CH4")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_N2O") TotalMoles Average
+move rName HASH("LED_GAS_N2O")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_CO2") TotalMoles Average
+move rName HASH("LED_GAS_CO2")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_POL") TotalMoles Average
+move rName HASH("LED_GAS_POL")
+jal set_led
+j main
+
+set_led:
+sbn HASH_LED_SIDE rName On 1
+sbn HASH_LED_SIDE rName Mode rMode
+sbn HASH_LED_SIDE rName Setting rVal
+sbn HASH_LED_MID rName On 1
+sbn HASH_LED_MID rName Mode rMode
+sbn HASH_LED_MID rName Setting rVal
+sbn HASH_LED_BACK rName On 1
+sbn HASH_LED_BACK rName Mode rMode
+sbn HASH_LED_BACK rName Setting rVal
+j ra
+
+set_led_col:
+sbn HASH_LED_SIDE rName Color rCol
+sbn HASH_LED_MID rName Color rCol
+sbn HASH_LED_BACK rName Color rCol
+j set_led
