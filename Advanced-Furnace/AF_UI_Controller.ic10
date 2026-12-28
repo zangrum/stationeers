@@ -1,184 +1,103 @@
-# Docs: AF_Recipe_Controller.md | Network: XFMR_4 (Green + White Data)
-alias dialRecipe d0
-alias furnace d1
-
-define HASH_BTN HASH("StructureLogicButton")
-define NAME_BTN HASH("BTN_CONFIRM")
-define HASH_MEM HASH("StructureLogicMemory")
-define NAME_MEM_T HASH("MEM_TGT_TEMP")
-define NAME_MEM_P HASH("MEM_TGT_PRESS")
-define NAME_MEM_R HASH("MEM_SEL_RECIPE")
-define HASH_LED_SIDE HASH("StructureConsoleLED1x2Side")
-define HASH_LED_MID HASH("StructureConsoleLED1x2")
-define HASH_LED_BACK HASH("StructureConsoleLED1x2Back")
-define NAME_LED_PREV HASH("LED_PREVIEW")
-define NAME_LED_PREP HASH("LED_PREP")
-
-define COL_GREEN 2
-define COL_YELLOW 5
-define COL_WHITE 6
-define COL_CYAN 7
-
-alias rDial r0
-alias rActive r1
-alias rBtn r2
-alias rPrevBtn r3
-alias rTgtTemp r4
-alias rTgtPress r5
-alias rStrHash r6
-alias rCurTemp r7
-alias rCurPress r8
-alias rDiff r9
-alias rReady r10
-alias rLedName r11
-alias rLedVal r12
-alias rLedCol r13
-
-move rActive 0
-move rPrevBtn 0
-sbn HASH_MEM NAME_MEM_T Setting 0
-sbn HASH_MEM NAME_MEM_P Setting 0
-sbn HASH_MEM NAME_MEM_R Setting 0
-
+# Docs: AF_Recipe_Controller.md | XFMR_4 (Green) | d0=DIAL_RECIPE d1=AF
+# r0=dial r1=act r2=btn r3=pBtn r4=tT r5=tP r7=cT r8=cP r9=diff
+# r10=rdy r11=lName r12=lVal r13=lCol r14=tmp
+define MEM HASH("StructureLogicMemory")
+define LS HASH("StructureConsoleLED1x2Side")
+define LM HASH("StructureConsoleLED1x2")
+define LB HASH("StructureConsoleLED1x2Back")
+move r1 0
+move r3 0
+move sp 0
+push 0
+push 1000
+push 800
+push 500
+push 1350
+push 1150
+push 1400
+push 1600
+push 1100
+push 1900
+push 1900
+push 0
+push 2000
+push 1500
+push 1500
+push 19000
+push 21000
+push 24000
+push 52000
+push 27000
+push 35000
+push 15000
+push HASH("PURGE")
+push HASH("STEEL")
+push HASH("ELECTRUM")
+push HASH("SOLDER")
+push HASH("INVAR")
+push HASH("CONSTNTN")
+push HASH("INCONEL")
+push HASH("WASPALOY")
+push HASH("HASTELOY")
+push HASH("ASTROLOY")
+push HASH("STELLITE")
+sbn MEM HASH("MEM_TGT_TEMP") Setting 0
+sbn MEM HASH("MEM_TGT_PRESS") Setting 0
+sbn MEM HASH("MEM_SEL_RECIPE") Setting 0
 main:
 yield
-l rDial dialRecipe Setting
-lbn rBtn HASH_BTN NAME_BTN Setting Maximum
-
-move r0 rDial
-jal lookup_recipe
-move rLedName NAME_LED_PREV
-move rLedVal rStrHash
-select rLedCol rDial rActive
-select rLedCol rLedCol COL_YELLOW COL_CYAN
-beq rDial rActive prev_is_act
-move rLedCol COL_YELLOW
-j write_prev
-prev_is_act:
-move rLedCol COL_CYAN
-write_prev:
-jal write_led_str
-
-beqz rBtn btn_done
-bnez rPrevBtn btn_done
-move rActive rDial
-move r0 rActive
-jal lookup_recipe
-sbn HASH_MEM NAME_MEM_T Setting rTgtTemp
-sbn HASH_MEM NAME_MEM_P Setting rTgtPress
-sbn HASH_MEM NAME_MEM_R Setting rActive
-
+l r0 d0 Setting
+max r0 r0 0
+min r0 r0 10
+lbn r2 HASH("StructureLogicButton") HASH("BTN_CONFIRM") Setting Maximum
+add r14 r0 22
+get r12 db r14
+move r11 HASH("LED_PREVIEW")
+seq r14 r0 r1
+select r13 r14 7 5
+jal write_led
+beqz r2 btn_done
+bnez r3 btn_done
+move r1 r0
+get r4 db r1
+add r14 r1 11
+get r5 db r14
+sbn MEM HASH("MEM_TGT_TEMP") Setting r4
+sbn MEM HASH("MEM_TGT_PRESS") Setting r5
+sbn MEM HASH("MEM_SEL_RECIPE") Setting r1
 btn_done:
-move rPrevBtn rBtn
-move r0 rActive
-jal lookup_recipe
-move rLedName NAME_LED_PREP
-move rLedVal rStrHash
-beqz rActive prep_purge
-
-lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
-lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
-l rCurTemp furnace Temperature
-l rCurPress furnace Pressure
-sub rDiff rCurTemp rTgtTemp
-abs rDiff rDiff
-sle rReady rDiff 90.0
-sub rDiff rCurPress rTgtPress
-abs rDiff rDiff
-sle rDiff rDiff 900.0
-and rReady rReady rDiff
-beqz rReady prep_warm
-move rLedCol COL_GREEN
-jal write_led_str
+move r3 r2
+add r14 r1 22
+get r12 db r14
+move r11 HASH("LED_PREP")
+move r13 6
+beqz r1 write_prep
+lbn r4 MEM HASH("MEM_TGT_TEMP") Setting Average
+lbn r5 MEM HASH("MEM_TGT_PRESS") Setting Average
+l r7 d1 Temperature
+l r8 d1 Pressure
+sub r9 r7 r4
+abs r9 r9
+sle r10 r9 90.0
+sub r9 r8 r5
+abs r9 r9
+sle r9 r9 900.0
+and r10 r10 r9
+select r13 r10 2 5
+write_prep:
+jal write_led
 j main
-
-prep_warm:
-move rLedCol COL_YELLOW
-jal write_led_str
-j main
-
-prep_purge:
-move rLedCol COL_WHITE
-jal write_led_str
-j main
-
-write_led_str:
-sbn HASH_LED_SIDE rLedName On 1
-sbn HASH_LED_SIDE rLedName Mode 10
-sbn HASH_LED_SIDE rLedName Setting rLedVal
-sbn HASH_LED_SIDE rLedName Color rLedCol
-sbn HASH_LED_MID rLedName On 1
-sbn HASH_LED_MID rLedName Mode 10
-sbn HASH_LED_MID rLedName Setting rLedVal
-sbn HASH_LED_MID rLedName Color rLedCol
-sbn HASH_LED_BACK rLedName On 1
-sbn HASH_LED_BACK rLedName Mode 10
-sbn HASH_LED_BACK rLedName Setting rLedVal
-sbn HASH_LED_BACK rLedName Color rLedCol
-j ra
-
-lookup_recipe:
-beq r0 1 l_steel
-beq r0 2 l_electrum
-beq r0 3 l_solder
-beq r0 4 l_invar
-beq r0 5 l_const
-beq r0 6 l_inconel
-beq r0 7 l_waspaloy
-beq r0 8 l_hasteloy
-beq r0 9 l_astroloy
-beq r0 10 l_stellite
-move rTgtTemp 0
-move rTgtPress 0
-move rStrHash HASH("PURGE")
-j ra
-l_steel:
-move rTgtTemp 1000
-move rTgtPress 2000
-move rStrHash HASH("STEEL")
-j ra
-l_electrum:
-move rTgtTemp 800
-move rTgtPress 1500
-move rStrHash HASH("ELECTRUM")
-j ra
-l_solder:
-move rTgtTemp 500
-move rTgtPress 1500
-move rStrHash HASH("SOLDER")
-j ra
-l_invar:
-move rTgtTemp 1350
-move rTgtPress 19000
-move rStrHash HASH("INVAR")
-j ra
-l_const:
-move rTgtTemp 1150
-move rTgtPress 21000
-move rStrHash HASH("CONSTNTN")
-j ra
-l_inconel:
-move rTgtTemp 1400
-move rTgtPress 24000
-move rStrHash HASH("INCONEL")
-j ra
-l_waspaloy:
-move rTgtTemp 1600
-move rTgtPress 52000
-move rStrHash HASH("WASPALOY")
-j ra
-l_hasteloy:
-move rTgtTemp 1100
-move rTgtPress 27000
-move rStrHash HASH("HASTELOY")
-j ra
-l_astroloy:
-move rTgtTemp 1900
-move rTgtPress 35000
-move rStrHash HASH("ASTROLOY")
-j ra
-l_stellite:
-move rTgtTemp 1900
-move rTgtPress 15000
-move rStrHash HASH("STELLITE")
+write_led:
+sbn LS r11 On 1
+sbn LS r11 Mode 10
+sbn LS r11 Setting r12
+sbn LS r11 Color r13
+sbn LM r11 On 1
+sbn LM r11 Mode 10
+sbn LM r11 Setting r12
+sbn LM r11 Color r13
+sbn LB r11 On 1
+sbn LB r11 Mode 10
+sbn LB r11 Setting r12
+sbn LB r11 Color r13
 j ra

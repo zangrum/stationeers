@@ -80,3 +80,62 @@ All four `XFMR_4` (**Green**) controllers target all three Medium LED Display va
   | **Labels `<u>LED_GAS_*</u>` (18x)** | `LED_GAS_N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` | 18x Medium LED Displays *(2x per gas, `Mode = 13` `mol`)* | Twin displays per gas (1 set at tank bank + 1 set in control room) updated simultaneously via `sbn`. |
   | **Label `<u>LED_ROOM_PRESS</u>`** | `LED_ROOM_PRESS` | Medium LED Display (`Mode = 2` `kPa`) | Control room gauge showing welded furnace chamber pressure (**Green** `95–110 kPa`). |
   | **Label `<u>LED_ROOM_TEMP</u>`** | `LED_ROOM_TEMP` | Medium LED Display (`Mode = 0` `K`) | Control room gauge showing welded furnace chamber temperature (**Green** `≤ 313.15 K`). |
+
+---
+
+## `IC_UI` (`AF_UI_Controller.ic10`) State Diagram & Reference
+
+Because `AF_UI_Controller.ic10` was compacted to `103` lines using inline registers and a stack lookup table, this diagram and table map its exact runtime flow and memory layout.
+
+### Runtime State Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> Boot
+    state "Boot Init (r1=0, r3=0, sp=0; push 33-slot stack table; zero 3 MEM chips)" as Boot
+    Boot --> MainLoop
+
+    state MainLoop {
+        [*] --> ReadInputs
+        state "Read d0 (clamp 0..10 -> r0) & BTN_CONFIRM (-> r2)" as ReadInputs
+        state "Update LED_PREVIEW (stack[r0+22]; Cyan if r0==r1 else Yellow)" as UpdatePreview
+        state "CheckConfirm (rising edge: r2 != 0 and r3 == 0)" as CheckConfirm
+        state "CommitRecipe (r1=r0; r4=stack[r1]; r5=stack[r1+11]; write 3 MEM chips)" as CommitRecipe
+        state "SavePrevBtn (r3=r2; lookup active hash stack[r1+22])" as SavePrevBtn
+        state "PrepPurge (LED_PREP color = White 6)" as PrepPurge
+        state "CheckReady (|d1.T-r4|<=90 K & |d1.P-r5|<=900 kPa -> Green 2 else Yellow 5)" as CheckReady
+        state "Write LED_PREP (Side / Mid / Back)" as WritePrep
+
+        ReadInputs --> UpdatePreview
+        UpdatePreview --> CheckConfirm
+        CheckConfirm --> CommitRecipe: Pressed (rising edge)
+        CheckConfirm --> SavePrevBtn: Idle or held
+        CommitRecipe --> SavePrevBtn
+        SavePrevBtn --> PrepPurge: r1 == 0 (PURGE)
+        SavePrevBtn --> CheckReady: r1 != 0 (Alloy)
+        PrepPurge --> WritePrep
+        CheckReady --> WritePrep
+        WritePrep --> [*]
+    }
+
+    MainLoop --> MainLoop: yield (next tick)
+```
+
+### Stack Lookup Layout (`get rX db idx`, 0-based)
+* **Indices `0..10`:** Target Temperature in `K` (`0` = Purge through `10` = Stellite)
+* **Indices `11..21`:** Target Pressure in `kPa` (`recipeId + 11`)
+* **Indices `22..32`:** `Mode = 10` Alloy Name `HASH(...)` (`recipeId + 22`)
+
+### Register Map
+| Register | Purpose |
+| :--- | :--- |
+| **`r0`** | Clamped dial value (`0..10` from `d0`) |
+| **`r1`** | Confirmed active recipe ID (`0..10`) |
+| **`r2` / `r3`** | Current / previous `BTN_CONFIRM` state (rising-edge detect) |
+| **`r4` / `r5`** | Target Temperature (`K`) / Target Pressure (`kPa`) |
+| **`r6`** | Unused (spare) |
+| **`r7` / `r8`** | Live `AF` (`d1`) Temperature (`K`) / Pressure (`kPa`) |
+| **`r9`** | Absolute error scratch (`|cur - tgt|`) |
+| **`r10`** | Ready flag (`1` if within `± 90 K` and `± 900 kPa`) |
+| **`r11` / `r12` / `r13`** | LED target name hash / string hash value / color code |
+| **`r14`** | Scratch (stack index offset & preview match flag) |
