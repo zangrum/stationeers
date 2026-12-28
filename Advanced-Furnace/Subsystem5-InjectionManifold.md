@@ -1,8 +1,8 @@
 # Subsystem 5: Furnace Injection Manifold (`AF_IN`) & Control Telemetry Wall
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for all regulators, valves, analyzers, dial, confirm button, memory chips, and 4 Medium LED Displays)
-* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10` & `AF_Furnace_Controller.ic10`) and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
+* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for all regulators, valves, analyzers, dial, confirm button, memory chips, and all 24 Medium LED Displays)
+* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, & `Gas_Telemetry_Displays.ic10`) and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
 
 ## Overview & Hardware Purpose
 * **Uniform `1-Pipe (10 L)` Metering Stubs (`PR_*` Mounted Directly at Manifold):**
@@ -12,12 +12,14 @@
 * **Manifold Safety & Liquid Drain (`PA_AF_IN` + `COND_VALVE`):**
   * **`PA_AF_IN` (`d0` on `AF_Manifold_Guard.ic10`):** Monitors `[Orange]` `AF_IN` and slams `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, and `VALVE_N2O` shut if fuel and oxidizer coexist above `300 K`.
   * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
-* **Split Operator Control, Memory Interface & 4-Screen Medium LED Telemetry Wall (`8x Kit (Console)` Total):**
+* **Split Operator Control, Memory Interface & 24-Screen Medium LED Telemetry Wall (`48x Kit (Console)` Total):**
   * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 10`) & `<u>BTN_CONFIRM</u>` (`Logic Button`):** Turn `DIAL_RECIPE` (`0` = Purge, `1`–`10` = Alloys including separate `9` Astroloy & `10` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the alloy onto `<u>LED_PREP</u>` and commit target temperature/pressure to Logic Memory.
   * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`).
-  * **`IC_UI`, `IC_FURN` & `IC_GRD` (`3x Kit (IC Housing)`):** Separate controllers for UI/Displays, Closed-Loop `± 90 K` / `± 0.9 MPa` Furnace Regulation, and Manifold Auto-Ignition Safety on `XFMR_4` (**Green**).
+  * **`IC_UI`, `IC_FURN`, `IC_TELEM` & `IC_GRD` (`4x Kit (IC Housing)`):** Separate controllers on `XFMR_4` (**Green**) for UI/Alloy Displays, Closed-Loop `± 90 K` / `± 0.9 MPa` Furnace Regulation, Twin `TotalMoles` Gas & Room Telemetry Displays, and Manifold Auto-Ignition Safety.
   * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** Show the current dial preview (`PURGE`–`STELLITE`) and the confirmed prepared alloy name (turning **Green** when ready to smelt within `± 90 K` & `± 0.9 MPa`).
   * **`<u>LED_TEMP</u>` & `<u>LED_PRESS</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 0` Numeric):** Show live Kelvin (`K`) and kPa (`kPa`) colored **Green** (`≤ 30%` of band: `± 27 K` / `± 270 kPa`), **Yellow** (`30%–100%`: `27–90 K` / `270–900 kPa`), or **Red** (`> 100%`: `> ± 90 K` / `> ± 900 kPa`).
+  * **9 Twin Gas Inventory Displays (`18x Medium LED Display`, `Mode = 13` `mol`):** `<u>LED_GAS_N2</u>`, `<u>LED_GAS_HOT</u>`, `<u>LED_GAS_COLD</u>`, `<u>LED_GAS_O2</u>`, `<u>LED_GAS_H2</u>`, `<u>LED_GAS_CH4</u>`, `<u>LED_GAS_N2O</u>`, `<u>LED_GAS_CO2</u>`, `<u>LED_GAS_POL</u>` (2x each: 1 set at the tank farm + 1 set inside the furnace control room) driven by 9 dedicated Green-network Pipe Analyzers (`<u>PA_DISP_*</u>`).
+  * **Furnace Chamber Atmosphere Gauges (`2x Medium LED Display`):** `<u>LED_ROOM_PRESS</u>` (`Mode = 2` `kPa`, Green inside `95–110 kPa`) and `<u>LED_ROOM_TEMP</u>` (`Mode = 0` `K`, Green `≤ 313.15 K` / `40 °C`) driven by `GAS_SENSOR_CHAMBER` (`d0` on `IC_TELEM`).
 
 ---
 
@@ -39,12 +41,12 @@ flowchart LR
     PR_HOT["<b>PR_HOT</b> (2.5-5 MPa)"]
     PR_COLD["<b>PR_COLD</b> (2.5-5 MPa)"]
 
-    STUB_O2["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_O2</u> (XFMR_4 Batch lb)"]
-    STUB_CH4["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_CH4</u> (XFMR_4 Batch lb)"]
+    STUB_O2["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_O2</u> (XFMR_4 Batch lbn)"]
+    STUB_CH4["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_CH4</u> (XFMR_4 Batch lbn)"]
     STUB_H2["<b>1-Pipe (10 L) Stub</b><br/>(Uniform 10 L)"]
     STUB_N2O["<b>1-Pipe (10 L) Stub</b><br/>(Uniform 10 L)"]
-    STUB_HOT["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_HOT</u> (XFMR_4 Batch lb)"]
-    STUB_COLD["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_COLD</u> (XFMR_4 Batch lb)"]
+    STUB_HOT["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_HOT</u> (XFMR_4 Batch lbn)"]
+    STUB_COLD["<b>1-Pipe (10 L) Stub</b><br/>+ <u>PA_STUB_COLD</u> (XFMR_4 Batch lbn)"]
 
     VALVE_O2["<b>VALVE_O2</b> (Furn d2 / Grd d1)"]
     VALVE_CH4["<b>VALVE_CH4</b> (Furn d1 / Grd d2)"]
@@ -59,13 +61,15 @@ flowchart LR
     OUT_AF(["To Subsystem 1:<br/>Injected Charge [Orange]"])
 
     DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=10 | UI d0)"]
-    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Logic Button | UI Batch lb)"]
+    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Logic Button | UI Batch lbn)"]
     IC_UI["<b>IC_UI</b><br/>(IC Housing: AF_UI_Controller.ic10)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     IC_FURN["<b>IC_FURN</b><br/>(IC Housing: AF_Furnace_Controller.ic10)"]
+    IC_TELEM["<b>IC_TELEM</b><br/>(IC Housing: Gas_Telemetry_Displays.ic10)"]
     IC_GRD["<b>IC_GRD</b><br/>(IC Housing: AF_Manifold_Guard.ic10)"]
-    LED_UI["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u></b><br/>(2x Medium LED | 2x Kit Console each)"]
-    LED_GAUGE["<b><u>LED_TEMP</u> / <u>LED_PRESS</u></b><br/>(2x Medium LED | 2x Kit Console each)"]
+    LED_UI["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u></b><br/>(2x Medium LED | Mode=10 String)"]
+    LED_GAUGE["<b><u>LED_TEMP</u> / <u>LED_PRESS</u></b><br/>(2x Medium LED | Mode=0 Numeric)"]
+    LED_TWIN["<b>18x Twin <u>LED_GAS_*</u> + 2x <u>LED_ROOM_*</u></b><br/>(Mode=13 mol | Tank Farm & Control Room)"]
 
     %% Links 0-5: Tank Trunks -> Manifold Regulators
     IN_O2 -- "[White]" --> PR_O2
@@ -104,13 +108,14 @@ flowchart LR
     AF_IN -- "[Orange]" --> PA_AF_IN
     PA_AF_IN -- "[Orange]" --> OUT_AF
 
-    %% Links 27-33: Split UI, Memory Interface & Furnace Regulation (Green Data)
+    %% Links 27-34: Split UI, Memory Interface, Telemetry & Furnace Regulation (Green Data)
     DIAL -. "Preview 0-10 [Green Data]" .-> IC_UI
     BTN -. "Confirm [Green Data]" .-> IC_UI
     IC_UI -. "String + Ready Color [Green Data]" .-> LED_UI
     IC_UI -. "Write Targets [Green Data]" .-> MEMS
     MEMS -. "Read Targets [Green Data]" .-> IC_FURN
     IC_FURN -. "Live K / kPa + Color [Green Data]" .-> LED_GAUGE
+    IC_TELEM -. "9x TotalMoles + Room Gauges [Green Data]" .-> LED_TWIN
     PA_AF_IN -. "Manifold Safety [Green Data]" .-> IC_GRD
 
     %% Boundary & Pipe Node Styling
@@ -127,9 +132,11 @@ flowchart LR
     style IC_UI fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style MEMS fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style IC_FURN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style IC_TELEM fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style IC_GRD fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style LED_UI fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style LED_GAUGE fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style LED_TWIN fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
     %% Pipe & Data Link Colors
     linkStyle 0,6,12,18 stroke:#ecf0f1,stroke-width:3px
@@ -139,5 +146,5 @@ flowchart LR
     linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
-    linkStyle 27,28,29,30,31,32,33 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 27,28,29,30,31,32,33,34 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
 ```
