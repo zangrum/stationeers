@@ -1,6 +1,6 @@
 # Automated Advanced Furnace Controls, Memory Interface & Smelt Controllers
 
-* **UI & Selection Script:** [AF_UI_Controller.ic10](./AF_UI_Controller.ic10) (`IC_UI`, `89` lines — Dial, Confirm Button, `LED_PREVIEW` & `LED_PREP` String Hash)
+* **UI & Selection Script:** [AF_UI_Controller.ic10](./AF_UI_Controller.ic10) (`IC_UI`, `89` lines — Dial, Confirm Button, `LED_PREVIEW` & `LED_PREP` `STR(...)` Text)
 * **Furnace Regulation Script:** [AF_Furnace_Controller.ic10](./AF_Furnace_Controller.ic10) (`IC_FURN`, `99` lines — Closed-Loop `± 25 K` / `± 250 kPa` Controller)
 * **Furnace Status & Color Script:** [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED`, `108` lines — `LED_PREP` Color, `LED_TEMP` & `LED_PRESS` Values/Colors)
 * **Safety Watchdog Script:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`IC_GRD` / `AF_Manifold_Guard.ic10`, `58` lines — Input Manifold Auto-Ignition Lockout)
@@ -15,8 +15,8 @@ The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`
 
 1. **`AF_UI_Controller.ic10` (`IC_UI`, `89` lines — Operator Controls & Alloy Selection):**
    * Reads **`DIAL_RECIPE`** (`d0`, `Mode = 10` for `0`–`10` including separate **Astroloy** `9` and **Stellite** `10`) and **`<u>BTN_CONFIRM</u>`** (`Logic Button`, read via `lbn`). No `AF` pin required.
-   * Shows the unconfirmed dial selection in real time on **`<u>LED_PREVIEW</u>`** (`Mode = 10` string mode) in **Cyan (`Color = 7`)** when matching the active recipe or **Yellow (`Color = 5`)** while unconfirmed.
-   * When **`<u>BTN_CONFIRM</u>`** is pressed, commits the confirmed recipe ID to **`<u>MEM_SEL_RECIPE</u>`**, writes target Kelvin temperature to **`<u>MEM_TGT_TEMP</u>`**, writes target kPa pressure to **`<u>MEM_TGT_PRESS</u>`**, and writes **`<u>LED_PREP</u>`**'s `On`, `Mode = 10`, and `Setting` string hash (leaving `Color` exclusively to `IC_AF_LED`).
+   * Shows the unconfirmed dial selection in real time on **`<u>LED_PREVIEW</u>`** (`Mode = 10` string mode) in **Green (`Color = 2`)** when matching the active recipe or **Yellow (`Color = 5`)** while unconfirmed.
+   * When **`<u>BTN_CONFIRM</u>`** is pressed, commits the confirmed recipe ID to **`<u>MEM_SEL_RECIPE</u>`**, writes target Kelvin temperature to **`<u>MEM_TGT_TEMP</u>`**, writes target kPa pressure to **`<u>MEM_TGT_PRESS</u>`**, and writes **`<u>LED_PREP</u>`**'s `On`, `Mode = 10`, and `Setting` packed ASCII `STR(...)` value (max `6` chars; leaving `Color` exclusively to `IC_AF_LED`).
 2. **`AF_Furnace_Controller.ic10` (`IC_FURN`, `99` lines — Closed-Loop Temperature/Pressure Controller):**
    * Reads **`<u>MEM_TGT_TEMP</u>`** and **`<u>MEM_TGT_PRESS</u>`** via `lbn` (`0` = Purge/Idle; `> 0` = Active Smelt). Actively regulates within **`± 12.5 K`** / **`-125 kPa` to `+250 kPa`** (tightest alloy windows: `50 K` Hastelloy = `± 25 K`, `500 kPa` Inconel = `± 250 kPa`), trims over-pressure above **`+250 kPa`** with `F_PUMP`, and calls `Activate` once inside band. No LED writes.
 3. **`AF_Status_Displays.ic10` (`IC_AF_LED`, `108` lines — Furnace Status Values & Color Monitor):**
@@ -47,8 +47,8 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
   | **Label `<u>MEM_TGT_TEMP</u>`** | `MEM_TGT_TEMP` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed target Kelvin temperature (`0` for Purge). |
   | **Label `<u>MEM_TGT_PRESS</u>`** | `MEM_TGT_PRESS` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed target kPa pressure (`0` for Purge). |
   | **Label `<u>MEM_SEL_RECIPE</u>`** | `MEM_SEL_RECIPE` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed recipe ID (`0`–`10`). |
-  | **Label `<u>LED_PREVIEW</u>`** | `LED_PREVIEW` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Displays current `DIAL_RECIPE` alloy name (`PURGE`–`STELLITE`), Cyan if matching active or Yellow if unconfirmed. |
-  | **Label `<u>LED_PREP</u>`** | `LED_PREP` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Writes `On`, `Mode = 10`, and `Setting` alloy hash only (`IC_AF_LED` owns `Color`). |
+  | **Label `<u>LED_PREVIEW</u>`** | `LED_PREVIEW` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Displays current `DIAL_RECIPE` alloy label (`STR(...)`, max 6 chars: `PURGE`–`STELLT`), Green if matching active or Yellow if unconfirmed. |
+  | **Label `<u>LED_PREP</u>`** | `LED_PREP` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Writes `On`, `Mode = 10`, and `Setting` packed ASCII `STR(...)` value only (`IC_AF_LED` owns `Color`). |
 
 ### 2. `IC_FURN` (`AF_Furnace_Controller.ic10`) Pinout
 | Pin / Label | Diagram Tag | Device Type | Role |
@@ -100,7 +100,7 @@ stateDiagram-v2
     state MainLoop {
         [*] --> ReadInputs
         state "Read d0 (clamp 0..10 -> r0) & BTN_CONFIRM (-> r2)" as ReadInputs
-        state "Update LED_PREVIEW (stack[r0+22]; Cyan 7 if r0==r1 else Yellow 5)" as UpdatePreview
+        state "Update LED_PREVIEW (stack[r0+22]; Green 2 if r0==r1 else Yellow 5)" as UpdatePreview
         state "CheckConfirm (rising edge: r2 != 0 and r3 == 0)" as CheckConfirm
         state "CommitRecipe (r1=r0; r4=stack[r1]; r5=stack[r1+11]; write 3 MEM chips)" as CommitRecipe
         state "SavePrevBtn (r3=r2; lookup active hash stack[r1+22])" as SavePrevBtn
@@ -121,7 +121,7 @@ stateDiagram-v2
 ### Stack Lookup Layout (`get rX db idx`, 0-based)
 * **Indices `0..10`:** Target Temperature in `K` (`0` = Purge through `10` = Stellite)
 * **Indices `11..21`:** Target Pressure in `kPa` (`recipeId + 11`)
-* **Indices `22..32`:** `Mode = 10` Alloy Name `HASH(...)` (`recipeId + 22`)
+* **Indices `22..32`:** `Mode = 10` Alloy Name `STR("...")` octet-packed ASCII (max `6` chars, `recipeId + 22`)
 
 ### Register Map
 | Register | Purpose |

@@ -31,17 +31,17 @@ push 55000
 push 27500
 push 35000
 push 15000
-push HASH("PURGE")
-push HASH("STEEL")
-push HASH("ELECTRUM")
-push HASH("SOLDER")
-push HASH("INVAR")
-push HASH("CONSTNTN")
-push HASH("INCONEL")
-push HASH("WASPALOY")
-push HASH("HASTELOY")
-push HASH("ASTROLOY")
-push HASH("STELLITE")
+push STR("PURGE")
+push STR("STEEL")
+push STR("ELECTR")
+push STR("SOLDER")
+push STR("INVAR")
+push STR("CONSTN")
+push STR("INCONL")
+push STR("WASPAL")
+push STR("HASTEL")
+push STR("ASTROL")
+push STR("STELLT")
 sbn MEM HASH("MEM_TGT_TEMP") Setting 0
 sbn MEM HASH("MEM_TGT_PRESS") Setting 0
 sbn MEM HASH("MEM_SEL_RECIPE") Setting 0
@@ -56,7 +56,7 @@ get r12 db r14
 move r11 HASH("LED_PREVIEW")
 jal write_str
 seq r14 r0 r1
-select r13 r14 7 5
+select r13 r14 2 5
 sbn LS r11 Color r13
 sbn LM r11 Color r13
 sbn LB r11 Color r13

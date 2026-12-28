@@ -36,7 +36,7 @@
 * **Current status:** Refactored to **`89` lines** (alloy selection, `LED_PREVIEW`, `LED_PREP` string hash only, and Memory writer; `d1` `AF` read & `LED_PREP` color moved to `IC_AF_LED`); ready to paste and test in-game.
 * **Test checklist:**
   1. Verify `DIAL_RECIPE` (`d0`, `Mode = 10` for `0`–`10`), `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Mode = 10`), and `LED_PREP` (`Mode = 10`) are wired and labelled on `XFMR_4` (**Green**). *(No `d1` pin required.)*
-  2. Turn `DIAL_RECIPE` (`0` = Purge through `10` = Stellite) and verify `LED_PREVIEW` updates live (Cyan when matching active, Yellow otherwise), then press `BTN_CONFIRM` and verify `LED_PREP` string updates and writes target `K` / `kPa` / recipe ID to Logic Memory.
+  2. Turn `DIAL_RECIPE` (`0` = Purge through `10` = Stellite) and verify `LED_PREVIEW` updates live (Green when matching active, Yellow otherwise), then press `BTN_CONFIRM` and verify `LED_PREP` string updates and writes target `K` / `kPa` / recipe ID to Logic Memory.
 
 ### 6. Untested Chip #4 — `IC_FURN` (`AF_Furnace_Controller.ic10` on `XFMR_4` — Green)
 * **Current status:** Refactored to **`99` lines** (pure closed-loop temp/pressure regulation; `LED_TEMP` & `LED_PRESS` moved to `IC_AF_LED`); ready to paste and test in-game.
