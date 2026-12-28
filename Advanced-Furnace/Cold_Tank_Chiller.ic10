@@ -1,0 +1,75 @@
+# Docs: Cooler_BusHeater.md | Network: XFMR_2 (Blue) - Zero Screw Pins
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_AC HASH("StructureAirConditioner")
+define HASH_PR HASH("StructurePressureRegulator")
+define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
+
+define MAX_COLD_PIPE_MOL 16.42
+define MIN_RAW_KPA 10000.0
+
+alias rLoopTemp r0
+alias rLoopPress r1
+alias rTankMols r2
+alias rState r3
+alias rTmp r4
+
+move rState 0
+
+main:
+yield
+lbn rLoopTemp HASH_PA HASH("PA_COOL_LOOP") Temperature Average
+lbn rLoopPress HASH_PA HASH("PA_COOL_LOOP") Pressure Average
+lbn rTankMols HASH_PA HASH("PA_N2_COLD") TotalMoles Average
+
+beq rState 1 state_chill
+beq rState 2 state_transfer
+
+state_fill:
+sbn HASH_AC HASH("COOLER") On 0
+sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 0
+bnan rTankMols fill_close
+bge rTankMols MAX_COLD_PIPE_MOL fill_close
+lbn rTmp HASH_PA HASH("PA_N2_RAW") Pressure Average
+bnan rTmp fill_close
+blt rTmp MIN_RAW_KPA fill_close
+bnan rLoopPress fill_close
+bge rLoopPress 3500.0 start_chill
+sbn HASH_PR HASH("PR_COOLER") On 1
+j main
+
+fill_close:
+sbn HASH_PR HASH("PR_COOLER") On 0
+j main
+
+start_chill:
+sbn HASH_PR HASH("PR_COOLER") On 0
+move rState 1
+j main
+
+state_chill:
+sbn HASH_PR HASH("PR_COOLER") On 0
+sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 0
+bnan rLoopTemp start_transfer
+ble rLoopTemp 291.0 start_transfer
+sbn HASH_AC HASH("COOLER") On 1
+j main
+
+start_transfer:
+sbn HASH_AC HASH("COOLER") On 0
+move rState 2
+j main
+
+state_transfer:
+sbn HASH_PR HASH("PR_COOLER") On 0
+sbn HASH_AC HASH("COOLER") On 0
+bnan rLoopPress finish_transfer
+ble rLoopPress 50.0 finish_transfer
+bnan rTankMols finish_transfer
+bge rTankMols MAX_COLD_PIPE_MOL finish_transfer
+sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 1
+j main
+
+finish_transfer:
+sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 0
+move rState 0
+j main

@@ -1,0 +1,66 @@
+# Docs: Cooler_BusHeater.md | Housing: IC_STORAGE_TEMP | Network: XFMR_2 (Blue)
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_HEATER HASH("StructurePipeHeater")
+
+alias rTemp r0
+alias rPress r1
+alias rBusHeat r2
+alias rN2OHeat r3
+alias rCO2Heat r4
+alias rTmp r5
+
+move rBusHeat 0
+move rN2OHeat 0
+move rCO2Heat 0
+
+main:
+yield
+
+# 1. MIX_BUS Anti-Condensation Heater (293 K ON / 295 K OFF)
+lbn rTemp HASH_PA HASH("PA_MIX_BUS") Temperature Average
+lbn rPress HASH_PA HASH("PA_MIX_BUS") Pressure Average
+bnan rTemp bus_off
+bnan rPress bus_off
+slt rTmp rTemp 293.0
+or rBusHeat rBusHeat rTmp
+sge rTmp rTemp 295.0
+beqz rTmp bus_press
+bus_off:
+move rBusHeat 0
+bus_press:
+sgt rTmp rPress 5.0
+and rBusHeat rBusHeat rTmp
+sbn HASH_HEATER HASH("HEATER_BUS") On rBusHeat
+
+# 2. N2O Storage Heater (295 K ON / 298 K OFF)
+lbn rTemp HASH_PA HASH("PA_HTR_N2O") Temperature Average
+lbn rPress HASH_PA HASH("PA_HTR_N2O") Pressure Average
+bnan rTemp n2o_off
+bnan rPress n2o_off
+slt rTmp rTemp 295.0
+or rN2OHeat rN2OHeat rTmp
+sge rTmp rTemp 298.0
+beqz rTmp n2o_press
+n2o_off:
+move rN2OHeat 0
+n2o_press:
+sgt rTmp rPress 5.0
+and rN2OHeat rN2OHeat rTmp
+sbn HASH_HEATER HASH("HTR_N2O") On rN2OHeat
+
+# 3. CO2 Storage Heater (295 K ON / 298 K OFF)
+lbn rTemp HASH_PA HASH("PA_HTR_CO2") Temperature Average
+lbn rPress HASH_PA HASH("PA_HTR_CO2") Pressure Average
+bnan rTemp co2_off
+bnan rPress co2_off
+slt rTmp rTemp 295.0
+or rCO2Heat rCO2Heat rTmp
+sge rTmp rTemp 298.0
+beqz rTmp co2_press
+co2_off:
+move rCO2Heat 0
+co2_press:
+sgt rTmp rPress 5.0
+and rCO2Heat rCO2Heat rTmp
+sbn HASH_HEATER HASH("HTR_CO2") On rCO2Heat
+j main

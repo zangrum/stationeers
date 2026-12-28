@@ -1,175 +1,42 @@
-# Thermal Conditioning & Bus Anti-Liquefaction Controller (`Cooler_BusHeater.ic10`)
+# Thermal Conditioning & Bus Anti-Liquefaction Controllers (`XFMR_2` — Blue)
 
-* **Script File:** [Cooler_BusHeater.ic10](./Cooler_BusHeater.ic10)
+* **Script 1 (Cold Tank Batch Chiller):** [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`IC_COLD` — `65` lines, zero screw pins)
+* **Script 2 (Bus & Storage Line Heaters):** [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`IC_STORAGE_TEMP` — `67` lines, zero screw pins)
 * **Isolated Network:** Behind `XFMR_2` (`Transformer 2` — **Blue** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Build Diagrams:** [Subsystem 3: Pure Gas Storage](./Subsystem3-PureGasStorage.md) & [Subsystem 4: Nitrogen Thermal Conditioning](./Subsystem4-ThermalConditioning.md)
+* **Build Diagrams:** [Subsystem 2: Main Gas Filtration Spine](./Subsystem2-FiltrationSpine.md), [Subsystem 3: Pure Gas Storage](./Subsystem3-PureGasStorage.md), and [Subsystem 4: Nitrogen Thermal Conditioning](./Subsystem4-ThermalConditioning.md)
 
 ## Overview & Purpose
-This controller manages four independent thermal conditioning loops on the isolated `XFMR_2` (**Blue**) network using dedicated **Pipe Analyzers** on every controlled line (zero passive tank measurements):
-1. **Closed-Loop Batch Chiller with `4,000 kPa` `N2_RAW` Reserve Buffer (`COOLER` + `PR_COOLER` + `PA_N2_RAW` + `<u>PUMP_N2_COLD</u>` + `<u>PA_N2_COLD</u>`):** Holds `PR_COOLER` closed until `PA_N2_RAW` (`d2`) reaches **`≥ 4,000 kPa` (`4.0 MPa`)** so your base Nitrogen store builds a solid buffer before chilling begins. Once `N2_RAW ≥ 4,000 kPa`, switches **`PR_COOLER` (`d5`, set to `4,000 kPa`)** `On` to admit a `3,500 kPa` batch of Nitrogen into `COOLER_LOOP`, then switches `PR_COOLER` `Off` (`On = 0`) while `COOLER` recirculates the trapped gas until `PA_COOL_LOOP` (`d0`) reaches **`≤ 291 K` (`18 °C`)**, and then transfers the chilled Nitrogen into `N2_COLD` via `<u>PUMP_N2_COLD</u>` until **`<u>PA_N2_COLD</u>`** reads `≥ 38,000 kPa` (`38 MPa`).
-2. **`MIX_BUS` Anti-Liquefaction Heater (`HEATER_BUS` + `PA_MIX_BUS`):** Warms `MIX_BUS` whenever gas is present (`> 5 kPa`) and `PA_MIX_BUS` (`d3`) dips below `293 K` (`20 °C`), shutting off at `295 K` (`22 °C`).
-3. **Dedicated `N2O` Storage Line Heater (`<u>HTR_N2O</u>` + `<u>PA_HTR_N2O</u>`):** Measures the `[Green]` `N2O` storage header directly via **`<u>PA_HTR_N2O</u>`** (`lbn`)—turning `<u>HTR_N2O</u>` `On` when `N2O` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)**.
-4. **Dedicated `CO2` Storage Line Heater (`<u>HTR_CO2</u>` + `<u>PA_HTR_CO2</u>`):** Measures the `[Grey]` `CO2` storage header directly via **`<u>PA_HTR_CO2</u>`** (`lbn`)—turning `<u>HTR_CO2</u>` `On` when `CO2` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)**.
+This subsystem splits the `XFMR_2` (**Blue**) thermal conditioning network across two compact, zero-screw-pin IC10 controllers (`<u>IC_COLD</u>` and `<u>IC_STORAGE_TEMP</u>`) that address every device by exact **Labeller name (`lbn` / `sbn`)** using dedicated **Pipe Analyzers** on every controlled line (zero passive tank measurements and `bnan`-safe on unprimed `0 mol` pipes):
+
+1. **Closed-Loop Batch Chiller with `10,000 kPa` (`10 MPa`) `N2_RAW` Reserve & `4×` Furnace Mole Cap (`Cold_Tank_Chiller.ic10` on `<u>IC_COLD</u>`):**
+   * **`N2_RAW` Reserve Buffer (`≥ 10,000 kPa` / `10 MPa`):** Holds `<u>PR_COOLER</u>` closed (`On = 0`) until `<u>PA_N2_RAW</u>` reaches **`≥ 10,000 kPa` (`10 MPa`)** so batch chilling never drains your Large `N2_RAW` reserve store.
+   * **`4×` Full-Furnace `N2_COLD` Mole Cap (`16.42 mol` on `<u>PA_N2_COLD</u>` = `9,920 mol` total):** Halts batch charging once `<u>PA_N2_COLD</u>` reaches **`16.42 mol`**—which equals **`9,920 mol`** (`~3,973 kPa` at `291 K`) across the `6,040 L` `N2_COLD` network (`6,000 L` Small Insulated Tank + `4 × 10 L` pipe segments), providing **4 full `60 MPa` furnace runs** of `18 °C` (`291 K`) Nitrogen without over-draining `N2_RAW`. *(Note: If upgrading `N2_COLD` from a Small Insulated Tank `6,000 L` to a Large Insulated Tank `50,000 L`, adjust `MAX_COLD_PIPE_MOL` to `1.98 mol`.)*
+   * **3-Stage Batch Cycle (`Fill` → `Chill` → `Transfer`):** Switches **`<u>PR_COOLER</u>`** (set to `4,000 kPa`) `On` to admit a `3,500 kPa` batch of Nitrogen into `COOLER_LOOP`, then switches `<u>PR_COOLER</u>` `Off` (`On = 0`) while `<u>COOLER</u>` recirculates the trapped gas until `<u>PA_COOL_LOOP</u>` reaches **`≤ 291 K` (`18 °C`)**, and then transfers the chilled Nitrogen into `N2_COLD` via `<u>PUMP_N2_COLD</u>` (`100 L` Turbo) until `<u>PA_COOL_LOOP</u>` drains to `≤ 50 kPa` or `<u>PA_N2_COLD</u>` hits `16.42 mol`.
+2. **`MIX_BUS` Anti-Liquefaction Heater (`<u>HEATER_BUS</u>` + `<u>PA_MIX_BUS</u>` in `Storage_Bus_Heaters.ic10` on `<u>IC_STORAGE_TEMP</u>`):**
+   * Warms `MIX_BUS` whenever gas is present (`> 5 kPa`) and `<u>PA_MIX_BUS</u>` dips below **`293 K` (`20 °C`)**, shutting off at **`295 K` (`22 °C`)**.
+3. **Dedicated `N2O` Storage Line Heater (`<u>HTR_N2O</u>` + `<u>PA_HTR_N2O</u>` in `Storage_Bus_Heaters.ic10` on `<u>IC_STORAGE_TEMP</u>`):**
+   * Measures the `[Green]` `N2O` storage header directly via **`<u>PA_HTR_N2O</u>`** (`lbn`)—turning `<u>HTR_N2O</u>` `On` when `N2O` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)** to prevent `N2O` liquefaction up to `5.0 MPa`.
+4. **Dedicated `CO2` Storage Line Heater (`<u>HTR_CO2</u>` + `<u>PA_HTR_CO2</u>` in `Storage_Bus_Heaters.ic10` on `<u>IC_STORAGE_TEMP</u>`):**
+   * Measures the `[Grey]` `CO2` storage header directly via **`<u>PA_HTR_CO2</u>`** (`lbn`)—turning `<u>HTR_CO2</u>` `On` when `CO2` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)** to prevent `CO2` liquefaction up to `5.0 MPa`.
 
 ---
 
-## Pinout & Labeller Setup (`XFMR_2` — Blue Domain)
+## Labeller Setup (`XFMR_2` — Blue Domain, Zero Screw Pins)
+*Neither `<u>IC_COLD</u>` nor `<u>IC_STORAGE_TEMP</u>` uses `d0`–`d5` screw pins—every device below is addressed by exact case-sensitive Labeller name (`lbn` / `sbn`) on the **Blue** network:*
 
-| Pin / Label | Diagram Tag | Device Type | Role |
-| :--- | :--- | :--- | :--- |
-| **`d0`** | `PA_COOL_LOOP` | Pipe Analyzer | Monitors closed `COOLER` recirculation loop temperature (`≤ 291 K`) and batch pressure (`3,500 kPa`). |
-| **`d1`** | `COOLER` | Medium Air Conditioner (`Kit (Atmospherics)`) | Recirculates and chills `COOLER_LOOP` until `≤ 291 K` (`18 °C`). |
-| **`d2`** | `PA_N2_RAW` | Pipe Analyzer | Enforces **`≥ 4,000 kPa` (`4.0 MPa`)** `N2_RAW` reserve buffer before opening `PR_COOLER` to fill `COOLER_LOOP`. |
-| **`d3`** | `PA_MIX_BUS` | Pipe Analyzer | Dedicated Analyzer #1 monitoring `MIX_BUS` temperature and pressure. |
-| **`d4`** | `HEATER_BUS` | Pipe Heater | Warms `MIX_BUS` (`293–295 K`) when gas is present (`> 5 kPa`). |
-| **`d5`** | `PR_COOLER` | Pressure Regulator (`4,000 kPa`) | Switches `On = 1` to charge `COOLER_LOOP` up to `3,500 kPa`, then `On = 0` to isolate the batch during chilling and transfer. |
-| **Label `<u>PUMP_N2_COLD</u>`** | `PUMP_N2_COLD` | Turbo Volume Pump (`100 L`) | Transfers verified `≤ 291 K` (`18 °C`) Nitrogen from `COOLER_LOOP` into `N2_COLD` tank (controlled via `sbn`). |
-| **Label `<u>PA_N2_COLD</u>`** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` tank line)* | Read via `lbn` so chilling stops once `N2_COLD` tank line reaches `38,000 kPa` (`38 MPa`). |
-| **Label `<u>PA_HTR_N2O</u>`** | `PA_HTR_N2O` | Pipe Analyzer *(on `[Green]` `N2O` storage pipe)* | Read via `lbn` to measure `N2O` storage line temperature (`295–298 K`) and pressure (`> 5 kPa`). |
-| **Label `<u>HTR_N2O</u>`** | `HTR_N2O` | Pipe Heater *(Batch `sbn`)* | Warms `[Green]` `N2O` storage line independently when `< 295 K` (`22 °C`). |
-| **Label `<u>PA_HTR_CO2</u>`** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` storage pipe)* | Read via `lbn` to measure `CO2` storage line temperature (`295–298 K`) and pressure (`> 5 kPa`). |
-| **Label `<u>HTR_CO2</u>`** | `HTR_CO2` | Pipe Heater *(Batch `sbn`)* | Warms `[Grey]` `CO2` storage line independently when `< 295 K` (`22 °C`). |
-
----
-
-## IC10 Code (`Cooler_BusHeater.ic10`)
-
-```ic10
-# Docs: Cooler_BusHeater.md | Network: XFMR_2 (Blue)
-alias paLoop d0
-alias cooler d1
-alias paRaw d2
-alias paBus d3
-alias heaterBus d4
-alias prCooler d5
-
-define HASH_HEATER HASH("StructurePipeHeater")
-define NAME_HTR_N2O HASH("HTR_N2O")
-define NAME_HTR_CO2 HASH("HTR_CO2")
-define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_PUMP_COLD HASH("PUMP_N2_COLD")
-define HASH_PA HASH("StructurePipeAnalysizer")
-define NAME_PA_COLD HASH("PA_N2_COLD")
-define NAME_PA_N2O HASH("PA_HTR_N2O")
-define NAME_PA_CO2 HASH("PA_HTR_CO2")
-
-define TARGET_COLD_K 291.0
-define MAX_TANK_KPA 38000.0
-define LOOP_CHARGE_KPA 3500.0
-define LOOP_EMPTY_KPA 50.0
-define MIN_RAW_KPA 4000.0
-define BUS_HEAT_ON_K 293.0
-define BUS_HEAT_OFF_K 295.0
-define MIN_GAS_KPA 5.0
-define STORE_HEAT_ON_K 295.0
-define STORE_HEAT_OFF_K 298.0
-
-alias rLoopTemp r0
-alias rLoopPress r1
-alias rTankPress r2
-alias rLineTemp r3
-alias rLinePress r4
-alias rState r5
-alias rBusHeat r6
-alias rN2OHeat r7
-alias rCO2Heat r8
-alias rTmp r9
-
-move rState 0
-move rBusHeat 0
-move rN2OHeat 0
-move rCO2Heat 0
-
-main:
-yield
-l rLoopTemp paLoop Temperature
-l rLoopPress paLoop Pressure
-lbn rTankPress HASH_PA NAME_PA_COLD Pressure Average
-
-beq rState 1 state_chill
-beq rState 2 state_transfer
-
-state_fill:
-s cooler On 0
-sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
-bge rTankPress MAX_TANK_KPA fill_close
-bdns paRaw fill_check_loop
-l rTmp paRaw Pressure
-blt rTmp MIN_RAW_KPA fill_close
-
-fill_check_loop:
-bge rLoopPress LOOP_CHARGE_KPA start_chill
-s prCooler On 1
-j bus_heater
-
-fill_close:
-s prCooler On 0
-j bus_heater
-
-start_chill:
-s prCooler On 0
-move rState 1
-j bus_heater
-
-state_chill:
-s prCooler On 0
-sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
-ble rLoopTemp TARGET_COLD_K start_transfer
-s cooler On 1
-j bus_heater
-
-start_transfer:
-s cooler On 0
-move rState 2
-j bus_heater
-
-state_transfer:
-s prCooler On 0
-s cooler On 0
-ble rLoopPress LOOP_EMPTY_KPA finish_transfer
-bge rTankPress MAX_TANK_KPA finish_transfer
-sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 1
-j bus_heater
-
-finish_transfer:
-sbn HASH_PUMP_TURBO NAME_PUMP_COLD On 0
-move rState 0
-
-bus_heater:
-l rLineTemp paBus Temperature
-l rLinePress paBus Pressure
-slt rTmp rLineTemp BUS_HEAT_ON_K
-or rBusHeat rBusHeat rTmp
-sge rTmp rLineTemp BUS_HEAT_OFF_K
-beqz rTmp check_bus_press
-move rBusHeat 0
-check_bus_press:
-sgt rTmp rLinePress MIN_GAS_KPA
-and rBusHeat rBusHeat rTmp
-s heaterBus On rBusHeat
-
-lbn rLineTemp HASH_PA NAME_PA_N2O Temperature Average
-lbn rLinePress HASH_PA NAME_PA_N2O Pressure Average
-slt rTmp rLineTemp STORE_HEAT_ON_K
-or rN2OHeat rN2OHeat rTmp
-sge rTmp rLineTemp STORE_HEAT_OFF_K
-beqz rTmp check_n2o_press
-move rN2OHeat 0
-check_n2o_press:
-sgt rTmp rLinePress MIN_GAS_KPA
-and rN2OHeat rN2OHeat rTmp
-sbn HASH_HEATER NAME_HTR_N2O On rN2OHeat
-
-lbn rLineTemp HASH_PA NAME_PA_CO2 Temperature Average
-lbn rLinePress HASH_PA NAME_PA_CO2 Pressure Average
-slt rTmp rLineTemp STORE_HEAT_ON_K
-or rCO2Heat rCO2Heat rTmp
-sge rTmp rLineTemp STORE_HEAT_OFF_K
-beqz rTmp check_co2_press
-move rCO2Heat 0
-check_co2_press:
-sgt rTmp rLinePress MIN_GAS_KPA
-and rCO2Heat rCO2Heat rTmp
-sbn HASH_HEATER NAME_HTR_CO2 On rCO2Heat
-j main
-```
+| Controller | Exact Labeller Name | Diagram Tag | Device Type | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| **Housing 1** | **`<u>IC_COLD</u>`** | `IC_COLD` | IC Housing (`Kit (IC Housing)`) | Runs [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`0` screw pins). |
+| **`<u>IC_COLD</u>`** | **`<u>PA_COOL_LOOP</u>`** | `PA_COOL_LOOP` | Pipe Analyzer | Monitors closed `COOLER` recirculation loop temperature (`≤ 291 K`) and batch pressure (`3,500 kPa` / `≤ 50 kPa`). |
+| **`<u>IC_COLD</u>`** | **`<u>COOLER</u>`** | `COOLER` | Medium Air Conditioner (`Kit (Atmospherics)`) | Recirculates and chills `COOLER_LOOP` until `≤ 291 K` (`18 °C`) (`500–1,000 kPa` `N2` waste loop + `3x Medium Radiators`). |
+| **`<u>IC_COLD</u>`** | **`<u>PA_N2_RAW</u>`** | `PA_N2_RAW` | Pipe Analyzer | Enforces **`≥ 10,000 kPa` (`10 MPa`)** `N2_RAW` reserve buffer before opening `<u>PR_COOLER</u>` to fill `COOLER_LOOP`. |
+| **`<u>IC_COLD</u>`** | **`<u>PR_COOLER</u>`** | `PR_COOLER` | Pressure Regulator (`4,000 kPa`) | Switches `On = 1` to charge `COOLER_LOOP` up to `3,500 kPa`, then `On = 0` to isolate the batch during chilling and transfer. |
+| **`<u>IC_COLD</u>`** | **`<u>PA_N2_COLD</u>`** | `PA_N2_COLD` | Pipe Analyzer *(on `N2_COLD` header)* | Read via `lbn` (`TotalMoles`) so chilling stops once `N2_COLD` header reaches **`16.42 mol`** (`9,920 mol` across `6,040 L`). |
+| **`<u>IC_COLD</u>`** | **`<u>PUMP_N2_COLD</u>`** | `PUMP_N2_COLD` | Turbo Volume Pump (`100 L`) | Transfers verified `≤ 291 K` (`18 °C`) Nitrogen from `COOLER_LOOP` into `N2_COLD` tank (controlled via `sbn`). |
+| **Housing 2** | **`<u>IC_STORAGE_TEMP</u>`** | `IC_STORAGE_TEMP` | IC Housing (`Kit (IC Housing)`) | Runs [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`0` screw pins). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PA_MIX_BUS</u>`** | `PA_MIX_BUS` | Pipe Analyzer | Dedicated Analyzer #1 monitoring `MIX_BUS` temperature and pressure. |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>HEATER_BUS</u>`** | `HEATER_BUS` | Pipe Heater | Warms `MIX_BUS` (`293–295 K`) when gas is present (`> 5 kPa`). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PA_HTR_N2O</u>`** | `PA_HTR_N2O` | Pipe Analyzer *(on `[Green]` `N2O` pipe)* | Read via `lbn` to measure `N2O` storage line temperature (`295–298 K`) and pressure (`> 5 kPa`). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>HTR_N2O</u>`** | `HTR_N2O` | Pipe Heater *(Batch `sbn`)* | Warms `[Green]` `N2O` storage line independently when `< 295 K` (`22 °C`). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PA_HTR_CO2</u>`** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` pipe)* | Read via `lbn` to measure `CO2` storage line temperature (`295–298 K`) and pressure (`> 5 kPa`). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>HTR_CO2</u>`** | `HTR_CO2` | Pipe Heater *(Batch `sbn`)* | Warms `[Grey]` `CO2` storage line independently when `< 295 K` (`22 °C`). |
