@@ -2,7 +2,7 @@
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
 * **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for all regulators, valves, analyzers, dial, confirm button, memory chips, and all 24 Medium LED Displays)
-* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, & `Gas_Telemetry_Displays.ic10`) and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
+* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, & non-furnace `Gas_Telemetry_Displays.ic10`) and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
 
 ## Overview & Hardware Purpose
 * **Uniform `1-Pipe (10 L)` Metering Stubs (`PR_*` Mounted Directly at Manifold):**
@@ -13,11 +13,11 @@
   * **`PA_AF_IN` (`d0` on `AF_Manifold_Guard.ic10`):** Monitors `[Orange]` `AF_IN` and slams `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, and `VALVE_N2O` shut if fuel and oxidizer coexist above `300 K`.
   * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
 * **Split Operator Control, Memory Interface & 24-Screen Medium LED Telemetry Wall (`48x Kit (Console)` Total):**
-  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 10`) & `<u>BTN_CONFIRM</u>` (`Logic Button`):** Turn `DIAL_RECIPE` (`0` = Purge, `1`–`10` = Alloys including separate `9` Astroloy & `10` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the alloy onto `<u>LED_PREP</u>` and commit target temperature/pressure to Logic Memory.
-  * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`).
-  * **`IC_UI`, `IC_FURN`, `IC_TELEM` & `IC_GRD` (`4x Kit (IC Housing)`):** Separate controllers on `XFMR_4` (**Green**) for UI/Alloy Displays, Closed-Loop `± 90 K` / `± 0.9 MPa` Furnace Regulation, Twin `TotalMoles` Gas & Room Telemetry Displays, and Manifold Auto-Ignition Safety.
-  * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** Show the current dial preview (`PURGE`–`STELLITE`) and the confirmed prepared alloy name (turning **Green** when ready to smelt within `± 90 K` & `± 0.9 MPa`).
-  * **`<u>LED_TEMP</u>` & `<u>LED_PRESS</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 0` Numeric):** Show live Kelvin (`K`) and kPa (`kPa`) colored **Green** (`≤ 30%` of band: `± 27 K` / `± 270 kPa`), **Yellow** (`30%–100%`: `27–90 K` / `270–900 kPa`), or **Red** (`> 100%`: `> ± 90 K` / `> ± 900 kPa`).
+  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 10`) & `<u>BTN_CONFIRM</u>` (`Logic Button`):** Turn `DIAL_RECIPE` (`0` = Purge, `1`–`10` = Alloys including separate `9` Astroloy & `10` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the alloy string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
+  * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`) and `IC_AF_LED` (`AF_Status_Displays.ic10`).
+  * **`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD` & `IC_TELEM` (`5x Kit (IC Housing)`):** 4 dedicated furnace controllers (`IC_UI` selection/memory, `IC_FURN` closed-loop `± 25 K` / `± 250 kPa` regulation, `IC_AF_LED` status values & colors, `IC_GRD` manifold auto-ignition safety) plus separate non-furnace `IC_TELEM` (twin `TotalMoles` gas & room telemetry) sharing `XFMR_4` (**Green**).
+  * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** `IC_UI` sets preview text/color and `LED_PREP` string hash; `IC_AF_LED` sets `LED_PREP` color (**White** Purge, **Green** ready within `± 21.25 K` & `± 212.5 kPa`, **Yellow** conditioning).
+  * **`<u>LED_TEMP</u>` & `<u>LED_PRESS</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 0` Numeric):** Driven by `IC_AF_LED` showing live Kelvin (`K`) and kPa (`kPa`) colored **White** (Purge), **Green** (`≤ 50%` of `±`: `± 12.5 K` / `± 125 kPa`), **Yellow** (`50%–85%`: `12.5–21.25 K` / `125–212.5 kPa`), or **Red** (`≤ 15%` from edge or outside: `> ± 21.25 K` / `> ± 212.5 kPa`).
   * **9 Twin Gas Inventory Displays (`18x Medium LED Display`, `Mode = 13` `mol`):** `<u>LED_GAS_N2</u>`, `<u>LED_GAS_HOT</u>`, `<u>LED_GAS_COLD</u>`, `<u>LED_GAS_O2</u>`, `<u>LED_GAS_H2</u>`, `<u>LED_GAS_CH4</u>`, `<u>LED_GAS_N2O</u>`, `<u>LED_GAS_CO2</u>`, `<u>LED_GAS_POL</u>` (2x each: 1 set at the tank farm + 1 set inside the furnace control room) driven by 9 dedicated Green-network Pipe Analyzers (`<u>PA_DISP_*</u>`).
   * **Furnace Chamber Atmosphere Gauges (`2x Medium LED Display`):** `<u>LED_ROOM_PRESS</u>` (`Mode = 2` `kPa`, Green inside `95–110 kPa`) and `<u>LED_ROOM_TEMP</u>` (`Mode = 0` `K`, Green `≤ 313.15 K` / `40 °C`) driven by `GAS_SENSOR_CHAMBER` (`d0` on `IC_TELEM`).
 
@@ -65,7 +65,8 @@ flowchart LR
     IC_UI["<b>IC_UI</b><br/>(IC Housing: AF_UI_Controller.ic10)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     IC_FURN["<b>IC_FURN</b><br/>(IC Housing: AF_Furnace_Controller.ic10)"]
-    IC_TELEM["<b>IC_TELEM</b><br/>(IC Housing: Gas_Telemetry_Displays.ic10)"]
+    IC_AF_LED["<b>IC_AF_LED</b><br/>(IC Housing: AF_Status_Displays.ic10)"]
+    IC_TELEM["<b>IC_TELEM</b><br/>(Gas_Telemetry_Displays.ic10 | Non-Furnace)"]
     IC_GRD["<b>IC_GRD</b><br/>(IC Housing: AF_Manifold_Guard.ic10)"]
     LED_UI["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u></b><br/>(2x Medium LED | Mode=10 String)"]
     LED_GAUGE["<b><u>LED_TEMP</u> / <u>LED_PRESS</u></b><br/>(2x Medium LED | Mode=0 Numeric)"]
@@ -108,13 +109,15 @@ flowchart LR
     AF_IN -- "[Orange]" --> PA_AF_IN
     PA_AF_IN -- "[Orange]" --> OUT_AF
 
-    %% Links 27-34: Split UI, Memory Interface, Telemetry & Furnace Regulation (Green Data)
+    %% Links 27-36: Split UI, Memory Interface, Status LEDs, Telemetry & Furnace Regulation (Green Data)
     DIAL -. "Preview 0-10 [Green Data]" .-> IC_UI
     BTN -. "Confirm [Green Data]" .-> IC_UI
-    IC_UI -. "String + Ready Color [Green Data]" .-> LED_UI
+    IC_UI -. "Preview + Prep Hash [Green Data]" .-> LED_UI
     IC_UI -. "Write Targets [Green Data]" .-> MEMS
     MEMS -. "Read Targets [Green Data]" .-> IC_FURN
-    IC_FURN -. "Live K / kPa + Color [Green Data]" .-> LED_GAUGE
+    MEMS -. "Read Targets [Green Data]" .-> IC_AF_LED
+    IC_AF_LED -. "Prep Color Only [Green Data]" .-> LED_UI
+    IC_AF_LED -. "Live K / kPa + Color [Green Data]" .-> LED_GAUGE
     IC_TELEM -. "9x TotalMoles + Room Gauges [Green Data]" .-> LED_TWIN
     PA_AF_IN -. "Manifold Safety [Green Data]" .-> IC_GRD
 
@@ -132,6 +135,7 @@ flowchart LR
     style IC_UI fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style MEMS fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style IC_FURN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style IC_AF_LED fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style IC_TELEM fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style IC_GRD fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style LED_UI fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
@@ -146,5 +150,5 @@ flowchart LR
     linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
-    linkStyle 27,28,29,30,31,32,33,34 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 27,28,29,30,31,32,33,34,35,36 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
 ```

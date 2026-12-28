@@ -169,8 +169,8 @@ flowchart LR
 
 ---
 
-## Block 4: Furnace, Split UI/Furnace/Telemetry Controllers & 24 Medium LEDs (`XFMR_4` — Green + White Data)
-*All 4 IC housings (`IC_UI`, `IC_FURN`, `IC_TELEM`, `IC_GRD`), `DIAL_RECIPE`, `<u>BTN_CONFIRM</u>`, the 3 Logic Memory chips, `GAS_SENSOR_CHAMBER` (`Telem d0`), all 4 `10 L` stub Pipe Analyzers, all 9 tank-header `<u>PA_DISP_*</u>` analyzers, and all 24 Medium LED Displays share the **Green** Power + Data bus behind `XFMR_4`.*
+## Block 4: Furnace, Split UI/Furnace/Status/Guard & Telemetry Controllers (`XFMR_4` — Green + White Data)
+*All 5 IC housings (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD`, and non-furnace `IC_TELEM`), `DIAL_RECIPE`, `<u>BTN_CONFIRM</u>`, the 3 Logic Memory chips, `GAS_SENSOR_CHAMBER` (`Telem d0`), all 4 `10 L` stub Pipe Analyzers, all 9 tank-header `<u>PA_DISP_*</u>` analyzers, and all 24 Medium LED Displays share the **Green** Power + Data bus behind `XFMR_4`.*
 
 ```mermaid
 flowchart LR
@@ -178,8 +178,9 @@ flowchart LR
     BUS_4["<b>Block 4 Shared Bus [Green]</b><br/>(Combined Power + IC10 Data)"]
     IC_UI["<b>IC_UI: AF_UI_Controller</b><br/>(AF_UI_Controller.ic10)"]
     IC_FURN["<b>IC_FURN: AF_Furnace_Controller</b><br/>(AF_Furnace_Controller.ic10)"]
-    IC_TELEM["<b>IC_TELEM: Gas_Telemetry_Displays</b><br/>(Gas_Telemetry_Displays.ic10)"]
+    IC_AF_LED["<b>IC_AF_LED: AF_Status_Displays</b><br/>(AF_Status_Displays.ic10)"]
     IC_GRD["<b>IC_GRD: AF_Manifold_Guard</b><br/>(AF_Manifold_Guard.ic10)"]
+    IC_TELEM["<b>IC_TELEM: Gas_Telemetry_Displays</b><br/>(Gas_Telemetry_Displays.ic10 | Non-Furnace)"]
 
     DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 10)"]
     BTN["<b><u>BTN_CONFIRM</u></b> (UI Batch lbn)"]
@@ -189,16 +190,17 @@ flowchart LR
     PA_STUBS["<b><u>PA_STUB_O2</u> / <u>PA_STUB_CH4</u><br/><u>PA_STUB_HOT</u> / <u>PA_STUB_COLD</u></b> (Batch lbn)"]
     PA_DISP["<b>9x <u>PA_DISP_*</u> Tank Analyzers</b><br/>(N2, HOT, COLD, O2, H2, CH4, N2O, CO2, POL)"]
     VALVES["<b>6x Manifold <u>VALVE_*</u></b> + <b><u>F_PUMP</u></b>"]
-    LEDS_CTRL["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u><br/><u>LED_TEMP</u> / <u>LED_PRESS</u></b> (4x Medium LED)"]
+    LEDS_CTRL["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u></b> (UI + Status Color)<br/><b><u>LED_TEMP</u> / <u>LED_PRESS</u></b> (Status Val + Color)"]
     LEDS_TWIN["<b>18x Twin <u>LED_GAS_*</u></b> (Mode=13 mol)<br/>+ <b><u>LED_ROOM_PRESS</u> / <u>LED_ROOM_TEMP</u></b>"]
-    AF["<b>Advanced Furnace</b> (UI d1 / Furn d0 / Grd d5)<br/>(2-Port: Green Power + White Data)"]
+    AF["<b>Advanced Furnace</b> (Furn d0 / LED d0 / Grd d5)<br/>(2-Port: Green Power + White Data)"]
 
-    %% 0-16: Green Power + Data Bus
+    %% 0-15: Green Power + Data Bus
     XFMR_4 -- "Power + Data [Green]" --> BUS_4
     BUS_4 -- "[Green]" --> IC_UI
     BUS_4 -- "[Green]" --> IC_FURN
-    BUS_4 -- "[Green]" --> IC_TELEM
+    BUS_4 -- "[Green]" --> IC_AF_LED
     BUS_4 -- "[Green]" --> IC_GRD
+    BUS_4 -- "[Green]" --> IC_TELEM
     BUS_4 -- "[Green]" --> DIAL
     BUS_4 -- "[Green]" --> BTN
     BUS_4 -- "[Green]" --> MEMS
@@ -210,15 +212,15 @@ flowchart LR
     BUS_4 -- "[Green]" --> LEDS_CTRL
     BUS_4 -- "[Green]" --> LEDS_TWIN
 
-    %% 15-16: Advanced Furnace (Green Power Port + White Data-Only Port)
+    %% 16-17: Advanced Furnace (Green Power Port + White Data-Only Port)
     BUS_4 -- "Power Port [Green]" --> AF
     BUS_4 -. "Data-Only Port [White]" .-> AF
 
     style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style BUS_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#2ecc71,stroke-width:3px
-    linkStyle 16 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#2ecc71,stroke-width:3px
+    linkStyle 17 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
@@ -288,18 +290,18 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | Logic Button *(`Kit (Logic I/O)`)* | `AF_UI_Controller.ic10` (`lbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Status_Displays.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `LED_PREVIEW` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `LED_PREP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `LED_PREP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn` text), `AF_Status_Displays.ic10` (`sbn` `Color`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_STUB_O2` | Pipe Analyzer *(on `10 L` `O2` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_STUB_CH4` | Pipe Analyzer *(on `10 L` `CH4` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_STUB_HOT` | Pipe Analyzer *(on `10 L` `N2_HOT` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_STUB_COLD` | Pipe Analyzer *(on `10 L` `N2_COLD` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `F_PUMP` | **Turbo Volume Pump** *(`100 L` max)* | `AF_Furnace_Controller.ic10` (`sbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Furnace_Controller.ic10` (`sbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `LED_PRESS` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Furnace_Controller.ic10` (`sbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `LED_TEMP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Status_Displays.ic10` (`sbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `LED_PRESS` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_Status_Displays.ic10` (`sbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_DISP_N2` .. `POL` *(9x)* | 9x Pipe Analyzers *(on 9 tank headers)* | `Gas_Telemetry_Displays.ic10` (`lbn` `TotalMoles`) |
   | **Block 4 (`XFMR_4` — Green)** | `LED_GAS_N2` .. `POL` *(18x)* | 18x **Medium LED Display** *(2x per gas, `Mode = 13`)* | `Gas_Telemetry_Displays.ic10` (`sbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `LED_ROOM_PRESS` | **Medium LED Display** *(`Mode = 2` `kPa`)* | `Gas_Telemetry_Displays.ic10` (`sbn`) |

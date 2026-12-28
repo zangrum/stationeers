@@ -1,0 +1,108 @@
+# Docs: AF_Recipe_Controller.md | Housing: IC_AF_LED | XFMR_4 (Green)
+alias furnace d0
+
+define HASH_MEM HASH("StructureLogicMemory")
+define NAME_MEM_T HASH("MEM_TGT_TEMP")
+define NAME_MEM_P HASH("MEM_TGT_PRESS")
+define NAME_MEM_R HASH("MEM_SEL_RECIPE")
+define LS HASH("StructureConsoleLED1x2Side")
+define LM HASH("StructureConsoleLED1x2")
+define LB HASH("StructureConsoleLED1x2Back")
+define LED_PREP HASH("LED_PREP")
+define LED_TEMP HASH("LED_TEMP")
+define LED_PRESS HASH("LED_PRESS")
+
+define COL_GREEN 2
+define COL_RED 4
+define COL_YELLOW 5
+define COL_WHITE 6
+
+alias rTgtTemp r0
+alias rTgtPress r1
+alias rRecipe r2
+alias rCurTemp r3
+alias rCurPress r4
+alias rDiffT r5
+alias rDiffP r6
+alias rColPrep r7
+alias rColT r8
+alias rColP r9
+alias rName r10
+alias rVal r11
+alias rCol r12
+alias rTmp r13
+
+main:
+yield
+lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
+lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
+lbn rRecipe HASH_MEM NAME_MEM_R Setting Average
+l rCurTemp furnace Temperature
+l rCurPress furnace Pressure
+
+beqz rRecipe purge_cols
+blez rTgtTemp purge_cols
+
+sub rDiffT rCurTemp rTgtTemp
+abs rDiffT rDiffT
+sub rDiffP rCurPress rTgtPress
+abs rDiffP rDiffP
+
+# LED_TEMP (+/-25K): Grn<=12.5 Yel<=21.25 Red>21.25
+move rColT COL_GREEN
+ble rDiffT 12.5 set_col_p
+move rColT COL_YELLOW
+ble rDiffT 21.25 set_col_p
+move rColT COL_RED
+
+# LED_PRESS (+/-250kPa): Grn<=125 Yel<=212.5 Red>212.5
+set_col_p:
+move rColP COL_GREEN
+ble rDiffP 125.0 set_col_prep
+move rColP COL_YELLOW
+ble rDiffP 212.5 set_col_prep
+move rColP COL_RED
+
+# LED_PREP color only (Grn when neither gauge is Red)
+set_col_prep:
+sle rColPrep rDiffT 21.25
+sle rTmp rDiffP 212.5
+and rTmp rColPrep rTmp
+select rColPrep rTmp COL_GREEN COL_YELLOW
+j apply_leds
+
+purge_cols:
+move rColPrep COL_WHITE
+move rColT COL_WHITE
+move rColP COL_WHITE
+
+apply_leds:
+sbn LS LED_PREP Color rColPrep
+sbn LM LED_PREP Color rColPrep
+sbn LB LED_PREP Color rColPrep
+
+move rName LED_TEMP
+move rVal rCurTemp
+move rCol rColT
+jal write_num
+
+move rName LED_PRESS
+move rVal rCurPress
+move rCol rColP
+jal write_num
+j main
+
+write_num:
+sbn LS rName On 1
+sbn LS rName Mode 0
+sbn LS rName Setting rVal
+sbn LS rName Color rCol
+sbn LM rName On 1
+sbn LM rName Mode 0
+sbn LM rName Setting rVal
+sbn LM rName Color rCol
+sbn LB rName On 1
+sbn LB rName Mode 0
+sbn LB rName Setting rVal
+sbn LB rName Color rCol
+j ra

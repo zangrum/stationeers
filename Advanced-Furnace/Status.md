@@ -16,7 +16,7 @@
 * **Implementation note:** Because `Gas_Telemetry_Displays.ic10` is already at `86` lines (near the `119`-line in-game editor cap), add a second telemetry IC housing on `XFMR_4` (**Green**) (e.g., `IC_TELEM_PRESS` running `Gas_Pressure_Displays.ic10`) reading the exact same 9 `PA_DISP_*` Pipe Analyzers (`lbn ... Pressure Average`) so no new Pipe Analyzers are needed.
 
 ### 2. In-Game IC10 Line-Length Cap (`≤ 119` Lines Total Including Blank Lines & Comments)
-* **Issue:** The in-game IC10 editor truncates scripts past **119 total lines** (counting blank lines and `#` comments). `IC_UI` (`AF_UI_Controller.ic10`) has been trimmed to **`103` lines** (ready to test); `IC_FURN` (`AF_Furnace_Controller.ic10`, `156` lines) still needs trimming to **`≤ 115` total lines**.
+* **Resolved for all furnace scripts:** All 11 `.ic10` files now fit cleanly under **`≤ 115` total lines** after segregating furnace LED status/color monitoring into `AF_Status_Displays.ic10` (`IC_AF_LED`, `108` lines), trimming `AF_UI_Controller.ic10` (`IC_UI`) to **`88` lines**, and trimming `AF_Furnace_Controller.ic10` (`IC_FURN`) to **`99` lines**.
 
 ### 3. Untested Chip #1 — `IC_COLD` (`Cold_Tank_Chiller.ic10` on `XFMR_2` — Blue)
 * **Current status:** Tested once, **NOT cooling any gas yet**—likely because `PA_N2_RAW` has not yet built up to `MIN_RAW_KPA` (lowered from `10,000 kPa` to **`2,000 kPa` / `2 MPa`** in commit `fb31412`, which holds `PR_COOLER` closed), OR `COOLER`'s closed waste loop (`3x Medium Radiators`) needs `500–1,000 kPa` pure `N2` charged into it.
@@ -29,20 +29,26 @@
 * **Current status:** Not yet tested in-game (`91` lines total — already fits `< 119` lines).
 * **Test checklist:**
   1. Verify all `XFMR_3` (**Purple**) labels (`IC_HX`, `PA_N2_RAW_HX`, `PA_N2_HOT`, `PUMP_N2_OUT` @ `10 L`, `PUMP_EXH_OUT` @ `20–50 L`, `PA_MIX_BUS_HX`) and screw pins (`d0` = `PA_EXH_IN`, `d1` = `PA_N2_IN`, `d2` = `PA_EXH_OUT`, `d3` = `PR_N2_RAW` @ `3,500 kPa`, `d4` = `VALVE_REHEAT`).
-  2. Verify `PR_N2_RAW` stays closed until `PA_N2_RAW_HX ≥ 2,000 kPa` (`2 MPa`, lowered from `10,000 kPa` in commit `fb31412`), heats `N2` to `≥ 2,160 K`, and stops once `PA_N2_HOT` reaches `2.21 mol` (`1,336 mol` tank).
+  2. Verify `PR_N2_RAW` stays closed until `PA_N2_RAW_HX ≥ 2,000 kPa` (`2 MPa`, lowered from `10,000 kPa` in commit `fb31412`), heats `N2` to `≥ 2,447.5 K`, and stops once `PA_N2_HOT` reaches `2.21 mol` (`1,336 mol` tank).
   3. Verify `PUMP_EXH_OUT` only discharges cooled exhaust into `MIX_BUS` when `PA_EXH_OUT ≤ 350 K` and `PA_MIX_BUS_HX < 1,000 kPa`.
 
 ### 5. Untested Chip #3 — `IC_UI` (`AF_UI_Controller.ic10` on `XFMR_4` — Green)
-* **Current status:** Trimmed from `184` to **`103` lines** (uses `push`/`get` stack lookup table, inline registers, and `select`); ready to paste and test in-game.
+* **Current status:** Refactored to **`88` lines** (alloy selection, `LED_PREVIEW`, `LED_PREP` string hash only, and Memory writer; `d1` `AF` read & `LED_PREP` color moved to `IC_AF_LED`); ready to paste and test in-game.
 * **Test checklist:**
-  1. Verify `DIAL_RECIPE` (`d0`, `Mode = 10` for `0`–`10`), `AF` (`d1`), `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Mode = 10`), and `LED_PREP` (`Mode = 10`) are wired and labelled on `XFMR_4` (**Green**).
-  2. Turn `DIAL_RECIPE` (`0` = Purge through `10` = Stellite) and verify `LED_PREVIEW` updates live, then press `BTN_CONFIRM` and verify `LED_PREP` updates and writes target `K` / `kPa` to Logic Memory.
+  1. Verify `DIAL_RECIPE` (`d0`, `Mode = 10` for `0`–`10`), `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Mode = 10`), and `LED_PREP` (`Mode = 10`) are wired and labelled on `XFMR_4` (**Green**). *(No `d1` pin required.)*
+  2. Turn `DIAL_RECIPE` (`0` = Purge through `10` = Stellite) and verify `LED_PREVIEW` updates live (Cyan when matching active, Yellow otherwise), then press `BTN_CONFIRM` and verify `LED_PREP` string updates and writes target `K` / `kPa` / recipe ID to Logic Memory.
 
 ### 6. Untested Chip #4 — `IC_FURN` (`AF_Furnace_Controller.ic10` on `XFMR_4` — Green)
-* **Current status:** Not yet tested in-game (**must trim to `≤ 115` total lines first**).
+* **Current status:** Refactored to **`99` lines** (pure closed-loop temp/pressure regulation; `LED_TEMP` & `LED_PRESS` moved to `IC_AF_LED`); ready to paste and test in-game.
 * **Test checklist:**
-  1. Verify `AF` (`d0` — Green Power + White Data-Only port), `VALVE_CH4` (`d1`), `VALVE_O2` (`d2`), `VALVE_N2_HOT` (`d3`), `VALVE_N2_COLD` (`d4`), `F_PUMP` (`100 L`), `PA_STUB_O2`/`CH4`/`HOT`/`COLD`, `LED_TEMP` (`Mode = 4` `°C` or `K`), and `LED_PRESS` (`Mode = 2`/`14`) are wired and labelled on `XFMR_4` (**Green**).
-  2. Confirm `LED_TEMP` and `LED_PRESS` display proper units and color (`Green`/`Yellow`/`Red`), and verify each `10 L` stub analyzer holds its valve closed until `≥ 2,000 kPa`.
+  1. Verify `AF` (`d0` — Green Power + White Data-Only port), `VALVE_CH4` (`d1`), `VALVE_O2` (`d2`), `VALVE_N2_HOT` (`d3`), `VALVE_N2_COLD` (`d4`), `F_PUMP` (`100 L`), and `PA_STUB_O2`/`CH4`/`HOT`/`COLD` are wired and labelled on `XFMR_4` (**Green**).
+  2. Confirm valves stay closed until their `10 L` stub analyzer reaches `≥ 2,000 kPa`, purge evacuates via `F_PUMP`, and `AF` activates inside target band.
+
+### 6b. Untested Chip #4b — `IC_AF_LED` (`AF_Status_Displays.ic10` on `XFMR_4` — Green, New Housing)
+* **Current status:** Newly created (**`108` lines**); needs 1 new IC Housing + 1 IC10 chip on `XFMR_4` (**Green**).
+* **Test checklist:**
+  1. Install and label `IC_AF_LED`, set **`d0` = `AF`**, and verify `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREP`, `LED_TEMP`, and `LED_PRESS` are on `XFMR_4` (**Green**).
+  2. Confirm `LED_PREP` color (White Purge / Yellow conditioning / Green ready within `±21.25 K` & `±212.5 kPa`) and `LED_TEMP`/`LED_PRESS` live values & colors (`Green` `≤12.5 K`/`125 kPa`, `Yellow` `12.5–21.25 K`/`125–212.5 kPa`, `Red` `>21.25 K`/`212.5 kPa`) update cleanly without conflicting with `IC_UI`'s `LED_PREP` text.
 
 ### 7. ~~Untested Chip #5 — `IC_GRD`~~ (`AF_Manifold_Guard.ic10` on `XFMR_4` — Green) — Configured / Standby
 * **Current status:** Pins set (`d0` = `PA_AF_IN`, `d1` = `VALVE_O2`, `d2` = `VALVE_CH4`, `d3` = `VALVE_H2`, `d4` = `VALVE_N2O`, `d5` = `AF`) and labels verified; passive safety guard meant to never trigger in normal operation.

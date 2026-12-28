@@ -5,13 +5,13 @@
 * **Parent Subsystem:** [Subsystem 4: Nitrogen Thermal Conditioning](./Subsystem4-ThermalConditioning.md)
 
 ## Overview & Hardware Purpose
-This sub-assembly recovers waste heat from the Advanced Furnace's `[Purple]` exhaust (`EXH_HOT`) into your `[Black/Red]` **`N2_HOT`** thermal battery (`≥ 2,160 K` / `44 MPa`) while cooling exhaust down to **`≤ 350 K`** before discharging into `[Brown]` `MIX_BUS`:
+This sub-assembly recovers waste heat from the Advanced Furnace's `[Purple]` exhaust (`EXH_HOT`) into your `[Black/Red]` **`N2_HOT`** thermal battery (`≥ 2,447.5 K` / `44 MPa`) while cooling exhaust down to **`≤ 350 K`** before discharging into `[Brown]` `MIX_BUS`:
 1. **`4,000 kPa` `N2_RAW` Reserve Buffer (`<u>PA_N2_RAW_HX</u>` + `PR_N2_RAW`):**
    * **`<u>PA_N2_RAW_HX</u>` (Batch `lbn` on `XFMR_3` Purple):** Duplicate Pipe Analyzer mounted on the `[Black]` `N2_RAW` supply line upstream of `PR_N2_RAW`. `HX_Controller.ic10` holds `PR_N2_RAW` closed (`On = 0`) until `N2_RAW` builds at least **`4,000 kPa` (`4.0 MPa`)** of base reserve so the Counterflow Heat Exchanger never starves your base Nitrogen supply at cold startup.
-   * **`PR_N2_RAW` (`d3`, set to `3,500 kPa`):** Steps `N2_RAW` (`≥ 4,000 kPa`) down to `3,500 kPa` for fresh draws (`<u>PA_N2_HOT</u> < 44,000 kPa`), and switches `Off` (`On = 0`) when `<u>PA_N2_HOT</u>` is below **`2,160 K`** so `VALVE_REHEAT` (`d4`) can recirculate `N2_HOT` through the Counterflow Heat Exchanger (`HX`) until it reaches `≥ 2,160 K`.
+   * **`PR_N2_RAW` (`d3`, set to `3,500 kPa`):** Steps `N2_RAW` (`≥ 4,000 kPa`) down to `3,500 kPa` for fresh draws (`<u>PA_N2_HOT</u> < 44,000 kPa`), and switches `Off` (`On = 0`) when `<u>PA_N2_HOT</u>` is below **`2,447.5 K`** so `VALVE_REHEAT` (`d4`) can recirculate `N2_HOT` through the Counterflow Heat Exchanger (`HX`) until it reaches `≥ 2,447.5 K`.
 2. **High-Dwell `10 L` Heating & Pipe-Analyzer Telemetry (`<u>PUMP_N2_OUT</u>` + `<u>PA_N2_HOT</u>`):**
    * **`<u>PUMP_N2_OUT</u>` (Regular `10 L` Volume Pump, Batch `sbn`):** Moves heated Nitrogen slowly through `HX` (`10 L` max flow) to maximize dwell time and heat transfer.
-   * **`<u>PA_N2_HOT</u>` (Batch `lbn`):** Measures `N2_HOT` tank-line temperature (`≥ 2,160 K`) and pressure (`< 44,000 kPa`) directly on the pipe (zero passive tank reads).
+   * **`<u>PA_N2_HOT</u>` (Batch `lbn`):** Measures `N2_HOT` tank-line temperature (`≥ 2,447.5 K`) and pressure (`< 44,000 kPa`) directly on the pipe (zero passive tank reads).
 3. **Deadhead-Free Cooled Exhaust Transfer (`PA_EXH_OUT` + `<u>PUMP_EXH_OUT</u>` + `<u>PA_MIX_BUS_HX</u>`):**
    * **`<u>PUMP_EXH_OUT</u>` (Turbo Volume Pump @ `20–50 L`, Batch `sbn`):** Discharges cooled exhaust from `PA_EXH_OUT` (`d2`) directly into `MIX_BUS` (no downstream valve so the pipe can never deadhead) whenever `PA_EXH_OUT ≤ 350 K` (`77 °C`), `PA_EXH_OUT > 5 kPa`, and duplicate analyzer **`<u>PA_MIX_BUS_HX</u>`** (`lbn`) reads `< 1,000 kPa`.
 
@@ -34,8 +34,8 @@ flowchart LR
     HX["<b>HX</b><br/>(Kit: Counterflow Heat Exchanger)"]
 
     PUMP_N2_OUT["<b><u>PUMP_N2_OUT</u></b> (Batch sbn)<br/>(Regular Volume Pump @ 10 L)"]
-    PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(N2_HOT Line Analyzer ≥ 2,160 K)"]
-    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] ≥ 2,160 K | 44 MPa")]
+    PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(N2_HOT Line Analyzer ≥ 2,447.5 K)"]
+    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] ≥ 2,447.5 K | 44 MPa")]
     BPR_HOT["<b>BPR_N2_HOT</b> (50 MPa) -> Exterior Vent"]
     OUT_HOT(["To Subsystem 5:<br/>Tank Hot N2 [Black/Red]"])
 
@@ -53,7 +53,7 @@ flowchart LR
     IN_N2 -- "[Black]" --> PA_RAW_HX
     PA_RAW_HX -- "[Black]" --> PR_N2_RAW
     PR_N2_RAW -- "[Black]" --> PA_N2_IN
-    VALVE_REHEAT -. "Reheat < 2,160 K [Black/Red]" .-> PA_N2_IN
+    VALVE_REHEAT -. "Reheat < 2,447.5 K [Black/Red]" .-> PA_N2_IN
     PA_N2_IN -- "Cold In (Bottom 1) [Black]" --> HX
 
     %% Links 8-13: Heated N2 Output & Reheat Return
@@ -96,9 +96,9 @@ flowchart LR
 | **`d1`** | `PA_N2_IN` | Pipe Analyzer | Reads incoming `N2` temperature and pressure entering `HX`. |
 | **`d2`** | `PA_EXH_OUT` | Pipe Analyzer | Verifies cooled exhaust is `≤ 350 K` (`77 °C`) and `> 5 kPa` before pumping to `MIX_BUS`. |
 | **`d3`** | `PR_N2_RAW` | Pressure Regulator (`3,500 kPa`) | Opens (`On = 1`) for fresh `N2_RAW` draw (`≥ 4,000 kPa` reserve); closes (`On = 0`) during closed-loop reheat. |
-| **`d4`** | `VALVE_REHEAT` | Digital Valve | Opens (`On = 1`) to recirculate `N2_HOT` through `HX` whenever `<u>PA_N2_HOT</u> < 2,160 K`. |
+| **`d4`** | `VALVE_REHEAT` | Digital Valve | Opens (`On = 1`) to recirculate `N2_HOT` through `HX` whenever `<u>PA_N2_HOT</u> < 2,447.5 K`. |
 | **Label `<u>PA_N2_RAW_HX</u>`** | `PA_N2_RAW_HX` | Pipe Analyzer *(on `N2_RAW` line upstream of `PR_N2_RAW`)* | Read via `lbn` to require `≥ 4,000 kPa` (`4.0 MPa`) `N2_RAW` reserve before drawing fresh Nitrogen. |
-| **Label `<u>PA_N2_HOT</u>`** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | Read via `lbn` for `N2_HOT` temperature (`2,160 K`) and tank-line pressure (`44 MPa`). |
+| **Label `<u>PA_N2_HOT</u>`** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | Read via `lbn` for `N2_HOT` temperature (`2,447.5 K`) and tank-line pressure (`44 MPa`). |
 | **Label `<u>PUMP_N2_OUT</u>`** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | Controlled via `sbn` to push heated `N2` through `HX` at `10 L` for maximum dwell time. |
 | **Label `<u>PUMP_EXH_OUT</u>`** | `PUMP_EXH_OUT` | Turbo Volume Pump (`20–50 L`) | Controlled via `sbn` to transfer cooled exhaust (`≤ 350 K`) into `MIX_BUS` when `< 1,000 kPa`. |
 | **Label `<u>PA_MIX_BUS_HX</u>`** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | Read via `lbn` to ensure `MIX_BUS` stays `< 1,000 kPa`. |
@@ -124,7 +124,7 @@ define NAME_PUMP_N2 HASH("PUMP_N2_OUT")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 define NAME_PUMP_EXH HASH("PUMP_EXH_OUT")
 
-define TARGET_HOT_K 2160.0
+define TARGET_HOT_K 2447.5
 define MAX_HOT_KPA 44000.0
 define MAX_EXH_OUT_K 350.0
 define MAX_BUS_KPA 1000.0

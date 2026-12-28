@@ -1,4 +1,5 @@
-# Docs: AF_Recipe_Controller.md | Network: XFMR_4 (Green + White Data)
+# Docs: AF_Recipe_Controller.md | Housing: IC_FURN | XFMR_4 (Green + White Data)
+# Regulation only; IC_AF_LED owns LED_TEMP / LED_PRESS displays & colors
 alias furnace d0
 alias vCH4 d1
 alias vO2 d2
@@ -15,16 +16,6 @@ define NAME_STUB_HOT HASH("PA_STUB_HOT")
 define NAME_STUB_COLD HASH("PA_STUB_COLD")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 define NAME_FPUMP HASH("F_PUMP")
-define HASH_LED_SIDE HASH("StructureConsoleLED1x2Side")
-define HASH_LED_MID HASH("StructureConsoleLED1x2")
-define HASH_LED_BACK HASH("StructureConsoleLED1x2Back")
-define NAME_LED_TEMP HASH("LED_TEMP")
-define NAME_LED_PRESS HASH("LED_PRESS")
-
-define COL_GREEN 2
-define COL_RED 4
-define COL_YELLOW 5
-define COL_WHITE 6
 
 alias rTgtTemp r0
 alias rTgtPress r1
@@ -37,11 +28,7 @@ alias rOpenCold r7
 alias rFPumpOn r8
 alias rInSet r9
 alias rOutSet r10
-alias rDiff r11
-alias rColT r12
-alias rColP r13
-alias rLedName r14
-alias rTmp r15
+alias rTmp r11
 
 main:
 yield
@@ -59,31 +46,13 @@ l rCurTemp furnace Temperature
 l rCurPress furnace Pressure
 blez rTgtTemp purge_mode
 
-sub rDiff rCurTemp rTgtTemp
-abs rDiff rDiff
-move rColT COL_GREEN
-ble rDiff 27.0 set_col_p
-move rColT COL_YELLOW
-ble rDiff 90.0 set_col_p
-move rColT COL_RED
-
-set_col_p:
-sub rDiff rCurPress rTgtPress
-abs rDiff rDiff
-move rColP COL_GREEN
-ble rDiff 270.0 regulate
-move rColP COL_YELLOW
-ble rDiff 900.0 regulate
-move rColP COL_RED
-
-regulate:
-add rTmp rTgtPress 900.0
+add rTmp rTgtPress 250.0
 bgt rCurPress rTmp trim_overpress
-add rTmp rTgtTemp 27.0
+add rTmp rTgtTemp 12.5
 bgt rCurTemp rTmp need_cool
-sub rTmp rTgtTemp 27.0
+sub rTmp rTgtTemp 12.5
 blt rCurTemp rTmp need_heat
-sub rTmp rTgtPress 270.0
+sub rTmp rTgtPress 125.0
 blt rCurPress rTmp need_press_hot
 s furnace Activate 1
 j apply_outputs
@@ -115,8 +84,6 @@ move rFPumpOn 1
 j apply_outputs
 
 purge_mode:
-move rColT COL_WHITE
-move rColP COL_WHITE
 move rInSet 0
 move rOutSet 100
 move rFPumpOn 1
@@ -129,28 +96,4 @@ s vCold On rOpenCold
 s furnace SettingInput rInSet
 s furnace SettingOutput rOutSet
 sbn HASH_PUMP_TURBO NAME_FPUMP On rFPumpOn
-
-move rLedName NAME_LED_TEMP
-move rTmp rCurTemp
-move rDiff rColT
-jal write_led_num
-move rLedName NAME_LED_PRESS
-move rTmp rCurPress
-move rDiff rColP
-jal write_led_num
 j main
-
-write_led_num:
-sbn HASH_LED_SIDE rLedName On 1
-sbn HASH_LED_SIDE rLedName Mode 0
-sbn HASH_LED_SIDE rLedName Setting rTmp
-sbn HASH_LED_SIDE rLedName Color rDiff
-sbn HASH_LED_MID rLedName On 1
-sbn HASH_LED_MID rLedName Mode 0
-sbn HASH_LED_MID rLedName Setting rTmp
-sbn HASH_LED_MID rLedName Color rDiff
-sbn HASH_LED_BACK rLedName On 1
-sbn HASH_LED_BACK rLedName Mode 0
-sbn HASH_LED_BACK rLedName Setting rTmp
-sbn HASH_LED_BACK rLedName Color rDiff
-j ra
