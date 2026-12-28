@@ -3,87 +3,89 @@ alias paExhIn d0
 alias paN2In d1
 alias paExhOut d2
 alias prN2Raw d3
-alias vReheat d4
-
+alias valveReheat d4
 define HASH_PA HASH("StructurePipeAnalysizer")
-define NAME_PA_HOT HASH("PA_N2_HOT")
-define NAME_PA_BUS HASH("PA_MIX_BUS_HX")
-define NAME_PA_RAW HASH("PA_N2_RAW_HX")
 define HASH_PUMP_REG HASH("StructureVolumePump")
-define NAME_PUMP_N2 HASH("PUMP_N2_OUT")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_PUMP_EXH HASH("PUMP_EXH_OUT")
-
-define TARGET_HOT_K 2160.0
-define MAX_HOT_KPA 44000.0
-define MAX_EXH_OUT_K 350.0
-define MAX_BUS_KPA 1000.0
-define MIN_RAW_KPA 4000.0
-define MIN_GAS_KPA 5.0
-define MIN_DELTA_K 25.0
-
-alias rExhInT r0
-alias rExhInP r1
-alias rN2InT r2
-alias rN2InP r3
-alias rExhOutT r4
-alias rExhOutP r5
-alias rHotT r6
-alias rHotP r7
-alias rBusP r8
-alias rNeedHeat r9
-alias rReheat r10
-alias rDrawFresh r11
-alias rPumpN2 r12
-alias rPumpExh r13
+define MAX_HOT_PIPE_MOL 2.21
+define MIN_RAW_KPA 2000.0
+alias rExhInTemp r0
+alias rExhInPress r1
+alias rN2InTemp r2
+alias rN2InPress r3
+alias rExhOutTemp r4
+alias rExhOutPress r5
+alias rHotTemp r6
+alias rHotMols r7
+alias rBusPress r8
+alias rExhPumpOn r9
+alias rNeedHeat r10
+alias rReheatOn r11
+alias rDrawFresh r12
+alias rN2PumpOn r13
 alias rTmp r14
-
 main:
 yield
-l rExhInT paExhIn Temperature
-l rExhInP paExhIn Pressure
-l rN2InT paN2In Temperature
-l rN2InP paN2In Pressure
-l rExhOutT paExhOut Temperature
-l rExhOutP paExhOut Pressure
-lbn rHotT HASH_PA NAME_PA_HOT Temperature Average
-lbn rHotP HASH_PA NAME_PA_HOT Pressure Average
-lbn rBusP HASH_PA NAME_PA_BUS Pressure Average
-
-slt rReheat rHotT TARGET_HOT_K
-sgt rTmp rHotP MIN_GAS_KPA
-and rReheat rReheat rTmp
-
-slt rDrawFresh rHotP MAX_HOT_KPA
-seq rTmp rReheat 0
-and rDrawFresh rDrawFresh rTmp
-
-lbn rTmp HASH_PA NAME_PA_RAW Pressure Average
-sge rTmp rTmp MIN_RAW_KPA
-and rDrawFresh rDrawFresh rTmp
-
-or rNeedHeat rReheat rDrawFresh
-
-sgt rTmp rExhInP MIN_GAS_KPA
-and rNeedHeat rNeedHeat rTmp
-add rTmp rHotT MIN_DELTA_K
-sgt rTmp rExhInT rTmp
-and rNeedHeat rNeedHeat rTmp
-
-and rReheat rReheat rNeedHeat
-and rDrawFresh rDrawFresh rNeedHeat
-
-sgt rTmp rN2InP MIN_GAS_KPA
-and rPumpN2 rNeedHeat rTmp
-
-sgt rPumpExh rExhOutP MIN_GAS_KPA
-sle rTmp rExhOutT MAX_EXH_OUT_K
-and rPumpExh rPumpExh rTmp
-slt rTmp rBusP MAX_BUS_KPA
-and rPumpExh rPumpExh rTmp
-
+l rExhInTemp paExhIn Temperature
+l rExhInPress paExhIn Pressure
+l rN2InTemp paN2In Temperature
+l rN2InPress paN2In Pressure
+l rExhOutTemp paExhOut Temperature
+l rExhOutPress paExhOut Pressure
+lbn rHotTemp HASH_PA HASH("PA_N2_HOT") Temperature Average
+lbn rHotMols HASH_PA HASH("PA_N2_HOT") TotalMoles Average
+lbn rBusPress HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
+# 1. Cooled Exhaust -> MIX_BUS (only when <= 350 K and MIX_BUS < 1,000 kPa)
+sgt rExhPumpOn rExhOutPress 5.0
+bnan rExhOutTemp exh_off
+sle rTmp rExhOutTemp 350.0
+and rExhPumpOn rExhPumpOn rTmp
+slt rTmp rBusPress 1000.0
+and rExhPumpOn rExhPumpOn rTmp
+j apply_exh
+exh_off:
+move rExhPumpOn 0
+apply_exh:
+sbn HASH_PUMP_TURBO HASH("PUMP_EXH_OUT") On rExhPumpOn
+# 2. Check if N2_HOT needs more moles (< 1,336 mol tank = 2.21 mol pipe) or reheat (< 2,160 K)
+move rNeedHeat 0
+bnan rHotMols check_hot_temp
+slt rNeedHeat rHotMols MAX_HOT_PIPE_MOL
+check_hot_temp:
+bnan rHotTemp check_reheat
+slt rTmp rHotTemp 2160.0
+or rNeedHeat rNeedHeat rTmp
+# 3. Reheat Loop vs. Fresh Draw (requires PA_N2_RAW_HX >= 2,000 kPa)
+check_reheat:
+move rReheatOn 0
+bnan rHotMols check_fresh
+sgt rTmp rHotMols 0.10
+bnan rHotTemp check_fresh
+slt rReheatOn rHotTemp 2160.0
+and rReheatOn rReheatOn rTmp
+check_fresh:
+move rDrawFresh 0
+bnez rReheatOn apply_n2_in
+beqz rNeedHeat apply_n2_in
+bnan rHotMols apply_n2_in
+bge rHotMols MAX_HOT_PIPE_MOL apply_n2_in
+lbn rTmp HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
+bnan rTmp apply_n2_in
+blt rTmp MIN_RAW_KPA apply_n2_in
+slt rDrawFresh rN2InPress 3200.0
+apply_n2_in:
+s valveReheat On rReheatOn
 s prN2Raw On rDrawFresh
-s vReheat On rReheat
-sbn HASH_PUMP_REG NAME_PUMP_N2 On rPumpN2
-sbn HASH_PUMP_TURBO NAME_PUMP_EXH On rPumpExh
+# 4. Pump Heated N2 into N2_HOT once >= 2,160 K and below 1,336 mol cap
+move rN2PumpOn 0
+beqz rNeedHeat apply_n2_out
+sgt rN2PumpOn rN2InPress 50.0
+bnan rN2InTemp n2_out_off
+sge rTmp rN2InTemp 2160.0
+and rN2PumpOn rN2PumpOn rTmp
+j apply_n2_out
+n2_out_off:
+move rN2PumpOn 0
+apply_n2_out:
+sbn HASH_PUMP_REG HASH("PUMP_N2_OUT") On rN2PumpOn
 j main

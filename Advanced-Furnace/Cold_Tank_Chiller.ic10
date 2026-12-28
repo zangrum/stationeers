@@ -5,7 +5,7 @@ define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 
 define MAX_COLD_PIPE_MOL 16.42
-define MIN_RAW_KPA 10000.0
+define MIN_RAW_KPA 2000.0
 
 alias rLoopTemp r0
 alias rLoopPress r1
