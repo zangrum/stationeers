@@ -16,7 +16,7 @@
 * **Implementation note:** Because `Gas_Telemetry_Displays.ic10` is already at `86` lines (near the `119`-line in-game editor cap), add a second telemetry IC housing on `XFMR_4` (**Green**) (e.g., `IC_TELEM_PRESS` running `Gas_Pressure_Displays.ic10`) reading the exact same 9 `PA_DISP_*` Pipe Analyzers (`lbn ... Pressure Average`) so no new Pipe Analyzers are needed.
 
 ### 2. In-Game IC10 Line-Length Cap (`≤ 119` Lines Total Including Blank Lines & Comments)
-* **Resolved for all furnace scripts:** All 11 `.ic10` files now fit cleanly under **`≤ 115` total lines** after segregating furnace LED status/color monitoring into `AF_Status_Displays.ic10` (`IC_AF_LED`, `108` lines), trimming `AF_UI_Controller.ic10` (`IC_UI`) to **`88` lines**, and trimming `AF_Furnace_Controller.ic10` (`IC_FURN`) to **`99` lines**.
+* **Resolved for all furnace scripts:** All 11 `.ic10` files now fit cleanly under **`≤ 115` total lines** after segregating furnace LED status/color monitoring into `AF_Status_Displays.ic10` (`IC_AF_LED`, `108` lines), trimming `AF_UI_Controller.ic10` (`IC_UI`) to **`89` lines**, and trimming `AF_Furnace_Controller.ic10` (`IC_FURN`) to **`99` lines**.
 
 ### 3. Untested Chip #1 — `IC_COLD` (`Cold_Tank_Chiller.ic10` on `XFMR_2` — Blue)
 * **Current status:** Tested once, **NOT cooling any gas yet**—likely because `PA_N2_RAW` has not yet built up to `MIN_RAW_KPA` (lowered from `10,000 kPa` to **`2,000 kPa` / `2 MPa`** in commit `fb31412`, which holds `PR_COOLER` closed), OR `COOLER`'s closed waste loop (`3x Medium Radiators`) needs `500–1,000 kPa` pure `N2` charged into it.
@@ -33,7 +33,7 @@
   3. Verify `PUMP_EXH_OUT` only discharges cooled exhaust into `MIX_BUS` when `PA_EXH_OUT ≤ 350 K` and `PA_MIX_BUS_HX < 1,000 kPa`.
 
 ### 5. Untested Chip #3 — `IC_UI` (`AF_UI_Controller.ic10` on `XFMR_4` — Green)
-* **Current status:** Refactored to **`88` lines** (alloy selection, `LED_PREVIEW`, `LED_PREP` string hash only, and Memory writer; `d1` `AF` read & `LED_PREP` color moved to `IC_AF_LED`); ready to paste and test in-game.
+* **Current status:** Refactored to **`89` lines** (alloy selection, `LED_PREVIEW`, `LED_PREP` string hash only, and Memory writer; `d1` `AF` read & `LED_PREP` color moved to `IC_AF_LED`); ready to paste and test in-game.
 * **Test checklist:**
   1. Verify `DIAL_RECIPE` (`d0`, `Mode = 10` for `0`–`10`), `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Mode = 10`), and `LED_PREP` (`Mode = 10`) are wired and labelled on `XFMR_4` (**Green**). *(No `d1` pin required.)*
   2. Turn `DIAL_RECIPE` (`0` = Purge through `10` = Stellite) and verify `LED_PREVIEW` updates live (Cyan when matching active, Yellow otherwise), then press `BTN_CONFIRM` and verify `LED_PREP` string updates and writes target `K` / `kPa` / recipe ID to Logic Memory.

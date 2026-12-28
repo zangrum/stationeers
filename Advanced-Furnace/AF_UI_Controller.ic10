@@ -1,6 +1,7 @@
 # Docs: AF_Recipe_Controller.md | XFMR_4 (Green) | d0=DIAL_RECIPE
 # r0=dial r1=act r2=btn r3=pBtn r4=tT r5=tP r11=lName r12=lVal r13=lCol r14=tmp
 # IC_AF_LED owns LED_PREP Color; this chip owns LED_PREVIEW + LED_PREP text
+alias dialRecipe d0
 define MEM HASH("StructureLogicMemory")
 define LS HASH("StructureConsoleLED1x2Side")
 define LM HASH("StructureConsoleLED1x2")
@@ -46,7 +47,7 @@ sbn MEM HASH("MEM_TGT_PRESS") Setting 0
 sbn MEM HASH("MEM_SEL_RECIPE") Setting 0
 main:
 yield
-l r0 d0 Setting
+l r0 dialRecipe Setting
 max r0 r0 0
 min r0 r0 10
 lbn r2 HASH("StructureLogicButton") HASH("BTN_CONFIRM") Setting Maximum

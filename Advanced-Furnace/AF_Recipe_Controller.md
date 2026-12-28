@@ -1,6 +1,6 @@
 # Automated Advanced Furnace Controls, Memory Interface & Smelt Controllers
 
-* **UI & Selection Script:** [AF_UI_Controller.ic10](./AF_UI_Controller.ic10) (`IC_UI`, `88` lines — Dial, Confirm Button, `LED_PREVIEW` & `LED_PREP` String Hash)
+* **UI & Selection Script:** [AF_UI_Controller.ic10](./AF_UI_Controller.ic10) (`IC_UI`, `89` lines — Dial, Confirm Button, `LED_PREVIEW` & `LED_PREP` String Hash)
 * **Furnace Regulation Script:** [AF_Furnace_Controller.ic10](./AF_Furnace_Controller.ic10) (`IC_FURN`, `99` lines — Closed-Loop `± 25 K` / `± 250 kPa` Controller)
 * **Furnace Status & Color Script:** [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED`, `108` lines — `LED_PREP` Color, `LED_TEMP` & `LED_PRESS` Values/Colors)
 * **Safety Watchdog Script:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`IC_GRD` / `AF_Manifold_Guard.ic10`, `58` lines — Input Manifold Auto-Ignition Lockout)
@@ -13,7 +13,7 @@
 ## Overview & Modular Script Architecture
 The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`, and non-furnace `IC_TELEM`) target all three Medium LED Display variants (`StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, and `StructureConsoleLED1x2Back`) by exact Labeller name (`sbn`), so any mounting orientation works seamlessly. Furnace control is split across **4 single-purpose chips** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD`), while tank/room telemetry (`IC_TELEM`) remains separate on the same **Green** bus:
 
-1. **`AF_UI_Controller.ic10` (`IC_UI`, `88` lines — Operator Controls & Alloy Selection):**
+1. **`AF_UI_Controller.ic10` (`IC_UI`, `89` lines — Operator Controls & Alloy Selection):**
    * Reads **`DIAL_RECIPE`** (`d0`, `Mode = 10` for `0`–`10` including separate **Astroloy** `9` and **Stellite** `10`) and **`<u>BTN_CONFIRM</u>`** (`Logic Button`, read via `lbn`). No `AF` pin required.
    * Shows the unconfirmed dial selection in real time on **`<u>LED_PREVIEW</u>`** (`Mode = 10` string mode) in **Cyan (`Color = 7`)** when matching the active recipe or **Yellow (`Color = 5`)** while unconfirmed.
    * When **`<u>BTN_CONFIRM</u>`** is pressed, commits the confirmed recipe ID to **`<u>MEM_SEL_RECIPE</u>`**, writes target Kelvin temperature to **`<u>MEM_TGT_TEMP</u>`**, writes target kPa pressure to **`<u>MEM_TGT_PRESS</u>`**, and writes **`<u>LED_PREP</u>`**'s `On`, `Mode = 10`, and `Setting` string hash (leaving `Color` exclusively to `IC_AF_LED`).
@@ -87,7 +87,7 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
 
 ## `IC_UI` (`AF_UI_Controller.ic10`) State Diagram & Reference
 
-Because `AF_UI_Controller.ic10` is compacted to `88` lines using inline registers and a stack lookup table (with `LED_PREP` color moved to `IC_AF_LED`), this diagram and table map its exact runtime flow and memory layout.
+Because `AF_UI_Controller.ic10` is compacted to `89` lines using inline registers and a stack lookup table (with `LED_PREP` color moved to `IC_AF_LED`), this diagram and table map its exact runtime flow and memory layout.
 
 ### Runtime State Diagram
 
@@ -147,7 +147,7 @@ stateDiagram-v2
 | + 9 `Pa` displays *(compacted stack loop)* | `~80–90` | Yes | Fits `mol` + `Pa` + room gauges on **1 chip**, *no furnace logic*. |
 | + 9 `Pa` displays + Furnace LED colors *(compacted)* | `~115–125+` | **No / Risky** | Exceeds target cap and couples storage telemetry to furnace control. |
 
-**Implemented Split:** Added **1 new IC10 housing (`IC_AF_LED` — `AF_Status_Displays.ic10`, `108` lines)** dedicated to furnace status displays and colors. Removing LED display/color code from `AF_UI_Controller.ic10` (`88` lines) and `AF_Furnace_Controller.ic10` (`99` lines) makes every furnace controller single-purpose and comfortably under `115` lines.
+**Implemented Split:** Added **1 new IC10 housing (`IC_AF_LED` — `AF_Status_Displays.ic10`, `108` lines)** dedicated to furnace status displays and colors. Removing LED display/color code from `AF_UI_Controller.ic10` (`89` lines) and `AF_Furnace_Controller.ic10` (`99` lines) makes every furnace controller single-purpose and comfortably under `115` lines.
 
 ### Active Role Split (`XFMR_4` — Green Network)
 
