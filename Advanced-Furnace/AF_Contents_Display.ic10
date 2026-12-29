@@ -1,0 +1,109 @@
+# Docs: AF_Recipe_Controller.md | Housing: IC_AF_STATUS | XFMR_4 (Green)
+# d0=AF  d1=CHUTE_DIV (Chute Digital Flip Flop Splitter, optional via bdns)
+# Flip-flop Mode: 0=straight to AF, 1=divert to output chute (verify in-game)
+alias furnace d0
+alias chuteDiv d1
+
+define LS HASH("StructureConsoleLED1x2Side")
+define LM HASH("StructureConsoleLED1x2")
+define LB HASH("StructureConsoleLED1x2Back")
+define COL_GREEN 2
+define COL_RED 4
+define COL_YELLOW 5
+define COL_WHITE 6
+alias rRecipe r0
+alias rHash r1
+alias rReag r2
+alias rDivert r3
+alias rOcc r4
+alias rHold r5
+alias rName r10
+alias rMode r11
+alias rVal r12
+alias rCol r13
+move rHold 0
+main:
+yield
+lbn rRecipe HASH("StructureLogicMemory") HASH("MEM_SEL_RECIPE") Setting Average
+l rHash furnace RecipeHash
+l rReag furnace Reagents
+seq rDivert rRecipe 0
+# 1. Chute Digital Flip Flop control + ore detect (3 s hold)
+move rOcc 0
+bdns chuteDiv chute_led
+s chuteDiv On 1
+s chuteDiv SettingOutput 0
+s chuteDiv Mode rDivert
+ls rOcc chuteDiv 0 Occupied
+beqz rOcc decay_hold
+move rHold 6
+j chute_led
+decay_hold:
+sub rHold rHold 1
+max rHold rHold 0
+# 2. LED_CHUTE (Mode=10): DIVERT (Red) / ORE (Yellow) / CLEAR (Green)
+chute_led:
+move rName HASH("LED_CHUTE")
+move rMode 10
+beqz rDivert chute_check_ore
+move rVal STR("DIVERT")
+move rCol COL_RED
+j write_chute
+chute_check_ore:
+bgtz rHold chute_has_ore
+move rVal STR("CLEAR")
+move rCol COL_GREEN
+j write_chute
+chute_has_ore:
+move rVal STR("ORE")
+move rCol COL_YELLOW
+write_chute:
+jal write_led
+# 3. LED_FURN_STATE (Mode=10): EXPEL / READY / MELT / EMPTY
+move rName HASH("LED_FURN_STATE")
+move rMode 10
+beqz rDivert state_check_ready
+move rVal STR("EXPEL")
+move rCol COL_RED
+j write_state
+state_check_ready:
+bnez rHash state_ready
+bgtz rReag state_melt
+move rVal STR("EMPTY")
+move rCol COL_WHITE
+j write_state
+state_ready:
+move rVal STR("READY")
+move rCol COL_GREEN
+j write_state
+state_melt:
+move rVal STR("MELT")
+move rCol COL_YELLOW
+write_state:
+jal write_led
+# 4. LED_REAGENTS (Mode=0 numeric): live total reagents in AF
+move rName HASH("LED_REAGENTS")
+move rMode 0
+move rVal rReag
+move rCol COL_WHITE
+beqz rReag write_reag
+move rCol COL_YELLOW
+beqz rHash write_reag
+move rCol COL_GREEN
+write_reag:
+jal write_led
+j main
+write_led:
+sbn LS rName On 1
+sbn LS rName Mode rMode
+sbn LS rName Setting rVal
+sbn LS rName Color rCol
+sbn LM rName On 1
+sbn LM rName Mode rMode
+sbn LM rName Setting rVal
+sbn LM rName Color rCol
+sbn LB rName On 1
+sbn LB rName Mode rMode
+sbn LB rName Setting rVal
+sbn LB rName Color rCol
+j ra

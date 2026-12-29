@@ -6,6 +6,11 @@
 * **Block 2 (`XFMR_2` — Blue) Storage & Bus Heaters Verified:** `Storage_Bus_Heaters.ic10` (`IC_STORAGE_TEMP` — zero screw pins) verified working on `HEATER_BUS`, `HTR_N2O`, and `HTR_CO2`.
 * **Block 4 (`XFMR_4` — Green) Twin `TotalMoles` & Chamber Room Displays Verified:** `Gas_Telemetry_Displays.ic10` (`IC_TELEM`) verified working—broadcasting `TotalMoles` (`Mode = 13` `mol`) to all 9 twin `LED_GAS_*` display pairs plus `LED_ROOM_PRESS` (`Mode = 14` `Pa`) and `LED_ROOM_TEMP` (`Mode = 4` `°C`).
 * **Block 4 (`XFMR_4` — Green) Manifold Safety Guard Configured:** `AF_Manifold_Guard.ic10` (`IC_GRD`) pins (`d0`–`d5`) set and labels verified (`PA_AF_IN`, `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `AF`). Passive safety interlock—not deliberately triggered in-game (hopefully never fires!).
+* **Block 4 (`XFMR_4` — Green) Basic Advanced Furnace Smelting Completely Verified:**
+  * **`IC_UI` (`AF_UI_Controller.ic10`, `92` lines):** Verified working—`DIAL_RECIPE` (`Mode = 11`: `0` = `EXPEL`, `1` = `PURGE`, `2`–`11` = Alloys; safe boot `1` `PURGE`), `BTN_CONFIRM` (`StructureEmergencyButton`, `1668452680`), `LED_PREVIEW`, `LED_PREP` text, and `MEM_*` writes.
+  * **`IC_FURN` (`AF_Furnace_Controller.ic10`, `115` lines):** Verified working—`s furnace On 1`, `cold_spark` ignition, `need_heat` `0.5 * rTgtPress` floor + `N2_HOT` → `CH4`/`O2` fallback (`PA_STUB_HOT` Pressure `≥ 2,000 kPa` & Temp `> rTgtTemp`), `PR_HOT`/`PR_COLD` plug-fill gating (`PA_DISP_HOT ≥ 2,200 K`, `0 < PA_DISP_COLD ≤ 300 K`), `EXPEL` (`Open = 1`), `PURGE` (`Open = 0`), and `SW_EJECT` (`d5` Lever) ejecting ingots without purging gas.
+  * **`IC_AF_LED` (`AF_Status_Displays.ic10`, `111` lines):** Verified working—`LED_PREP` color (**Red** `EXPEL`, **White** `PURGE`, **Green** ready, **Yellow** conditioning) plus live `LED_TEMP` and `LED_PRESS` values & colors.
+  * **`IC_AF_STATUS` (`AF_Contents_Display.ic10`, `109` lines):** Verified working—`d0 = AF`, `d1 = CHUTE_DIV` (Chute Digital Flip Flop Splitter diverting unloaded ore on `EXPEL` + `3 s` ore-detect hold), `LED_FURN_STATE` (`EXPEL`/`READY`/`MELT`/`EMPTY`), `LED_REAGENTS` (live total `Reagents`), and `LED_CHUTE` (`DIVERT`/`ORE`/`CLEAR`).
 
 ---
 
@@ -16,7 +21,7 @@
 * **Implementation note:** Because `Gas_Telemetry_Displays.ic10` is already at `86` lines (near the `119`-line in-game editor cap), add a second telemetry IC housing on `XFMR_4` (**Green**) (e.g., `IC_TELEM_PRESS` running `Gas_Pressure_Displays.ic10`) reading the exact same 9 `PA_DISP_*` Pipe Analyzers (`lbn ... Pressure Average`) so no new Pipe Analyzers are needed.
 
 ### 2. In-Game IC10 Line-Length Cap (`≤ 119` Lines Total Including Blank Lines & Comments)
-* **Resolved for all furnace scripts:** All 11 `.ic10` files now fit cleanly under **`≤ 115` total lines** after adding `0` = `EXPEL` / `1` = `PURGE` / `2`–`11` = Alloys: `AF_UI_Controller.ic10` (`IC_UI`, **`92`** lines), `AF_Furnace_Controller.ic10` (`IC_FURN`, **`115`** lines), and `AF_Status_Displays.ic10` (`IC_AF_LED`, **`111`** lines).
+* **Resolved for all furnace scripts:** All 12 `.ic10` files now fit cleanly under **`≤ 115` total lines** (`AF_UI_Controller.ic10` `92`, `AF_Furnace_Controller.ic10` `115`, `AF_Status_Displays.ic10` `111`, `AF_Contents_Display.ic10` `109`).
 
 ### 3. Untested Chip #1 — `IC_COLD` (`Cold_Tank_Chiller.ic10` on `XFMR_2` — Blue)
 * **Current status:** Tested once, **NOT cooling any gas yet**—likely because `PA_N2_RAW` has not yet built up to `MIN_RAW_KPA` (lowered from `10,000 kPa` to **`2,000 kPa` / `2 MPa`** in commit `fb31412`, which holds `PR_COOLER` closed), OR `COOLER`'s closed waste loop (`3x Medium Radiators`) needs `500–1,000 kPa` pure `N2` charged into it.
@@ -25,30 +30,15 @@
   2. Verify `COOLER`'s closed waste loop (`3x Medium Radiators` `RAD_COOLER`) is charged to **`500–1,000 kPa` pure `N2`** (if `0 kPa`, `COOLER` cannot reject heat).
   3. Verify `PR_COOLER` (`4,000 kPa`), `PA_COOL_LOOP`, `COOLER`, `PUMP_N2_COLD` (`100 L`), and `PA_N2_COLD` (`16.42 mol` cap = `9,920 mol` tank) all have exact uppercase Labeller names on `XFMR_2` (**Blue**) and `IC_COLD` is powered **On**.
 
-### 4. Untested Chip #2 — `IC_HX` (`HX_Controller.ic10` on `XFMR_3` — Purple)
-* **Current status:** Not yet tested in-game (`91` lines total — already fits `< 119` lines).
-* **Test checklist:**
-  1. Verify all `XFMR_3` (**Purple**) labels (`IC_HX`, `PA_N2_RAW_HX`, `PA_N2_HOT`, `PUMP_N2_OUT` @ `10 L`, `PUMP_EXH_OUT` @ `20–50 L`, `PA_MIX_BUS_HX`) and screw pins (`d0` = `PA_EXH_IN`, `d1` = `PA_N2_IN`, `d2` = `PA_EXH_OUT`, `d3` = `PR_N2_RAW` @ `3,500 kPa`, `d4` = `VALVE_REHEAT`).
-  2. Verify `PR_N2_RAW` stays closed until `PA_N2_RAW_HX ≥ 2,000 kPa` (`2 MPa`, lowered from `10,000 kPa` in commit `fb31412`), heats `N2` to `≥ 2,447.5 K`, and stops once `PA_N2_HOT` reaches `2.21 mol` (`1,336 mol` tank).
-  3. Verify `PUMP_EXH_OUT` only discharges cooled exhaust into `MIX_BUS` when `PA_EXH_OUT ≤ 350 K` and `PA_MIX_BUS_HX < 1,000 kPa`.
+### 4. Needs Redesign — `IC_HX` (`HX_Controller.ic10` on `XFMR_3` — Purple)
+* **Current status:** **Needs redesign.** Tested during furnace commissioning—encountered problems with the Counterflow Heat Exchanger loop (`PA_EXH_IN` filling up while `N2` loading was gated/stalled at `1.81 MPa < 2.0 MPa` `MIN_RAW_KPA`, and overall HX plumbing/control requires redesign before `N2_HOT` automation is reliable).
+* **Notes / Next steps:**
+  1. Audit `HX` piping, `PA_N2_RAW_HX` label/threshold (`2,000 kPa`), reheat loop behavior, and exhaust discharge path (`PUMP_EXH_OUT` / `PA_EXH_OUT ≤ 350 K` / `PA_MIX_BUS_HX < 1,000 kPa`).
+  2. Confirm whether `N2_HOT` (`2,200+ K`) is best produced by a redesigned `HX` loop or an alternate heating strategy before updating `HeatExhangerSubDiagram.md` and `HX_Controller.ic10` (`91` lines).
+  3. *(Note: Basic smelting works independently right now because `IC_FURN` falls back to `CH4`/`O2` whenever `PA_STUB_HOT` is cold or `< 2,000 kPa`.)*
 
-### 5. Untested Chip #3 — `IC_UI` (`AF_UI_Controller.ic10` on `XFMR_4` — Green)
-* **Current status:** **`92` lines** (alloy selection, `LED_PREVIEW`, `LED_PREP` string hash only, and Memory writer; `d1` `AF` read & `LED_PREP` color moved to `IC_AF_LED`). Updated `BTN_CONFIRM` prefab hash from `StructureLogicButton` (`491845673`) to `StructureEmergencyButton` (`1668452680`), added **`0` = `EXPEL`**, shifted **`1` = `PURGE`** and **`2`–`11` = Alloys** (`DIAL_RECIPE` now **`Mode = 11`**), and set safe boot default to **`1` (`PURGE`)**; ready to re-flash and test in-game.
-* **Test checklist:**
-  1. Set `DIAL_RECIPE` (`d0`) to **`Mode = 11`** (`0` = `EXPEL`, `1` = `PURGE`, `2` = `STEEL` through `11` = `STELLT`), and verify `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Mode = 10`), and `LED_PREP` (`Mode = 10`) are wired and labelled on `XFMR_4` (**Green**). *(No `d1` pin required.)*
-  2. Turn `DIAL_RECIPE` (`0`–`11`) and verify `LED_PREVIEW` updates live (Green when matching active, Yellow otherwise), then press `BTN_CONFIRM` and verify `LED_PREP` string updates and writes target `K` / `kPa` / recipe ID to Logic Memory.
-
-### 6. Untested Chip #4 — `IC_FURN` (`AF_Furnace_Controller.ic10` on `XFMR_4` — Green)
-* **Current status:** **`115` lines** (pure closed-loop temp/pressure regulation; `LED_TEMP` & `LED_PRESS` moved to `IC_AF_LED`). Added `s furnace On 1`, `need_heat` `0.5 * rTgtPress` floor + **`N2_HOT` → `CH4`/`O2` fallback** (now checks **`PA_STUB_HOT` Pressure `≥ 2,000 kPa` AND Temperature `> rTgtTemp`**), **`PR_HOT` / `PR_COLD` plug-fill gating** (`PA_DISP_HOT ≥ 2,200 K` → `PR_HOT On`, `0 < PA_DISP_COLD ≤ 300 K` → `PR_COLD On`), `cold_spark` (`< 573.15 K`, `≥ 50 kPa`), and **`d5 = SW_EJECT`** (`Setting`) OR'd with **`0` = `EXPEL`** for `s furnace Open`; ready to re-flash and test in-game.
-* **Test checklist:**
-  1. Verify `AF` (`d0` — Green Power + White Data-Only port), `VALVE_CH4` (`d1`), `VALVE_O2` (`d2`), `VALVE_N2_HOT` (`d3`), `VALVE_N2_COLD` (`d4`), **`SW_EJECT` (`d5`, Lever / `Kit (Logic Switch)`)**, `F_PUMP` (`100 L`), `PA_STUB_O2`/`CH4`/`HOT`/`COLD`, **`PR_HOT`**, and **`PR_COLD`** are wired and labelled on `XFMR_4` (**Green**). *(Safe if `d5` is temporarily unset via `bdns`.)*
-  2. Confirm `PR_HOT` stays **Off** until `PA_DISP_HOT ≥ 2,200 K` and `PR_COLD` turns **On** when `0 < PA_DISP_COLD ≤ 300 K`; valves stay closed until their `10 L` stub reaches `≥ 2,000 kPa` (and `PA_STUB_HOT > rTgtTemp` for heating); `PURGE` (`1`) evacuates gas only (`Open = 0`), `EXPEL` (`0`) evacuates gas and opens the mould (`Open = 1`), and flipping **`SW_EJECT`** (`d5`) ejects ingots without purging gas.
-
-### 6b. Untested Chip #4b — `IC_AF_LED` (`AF_Status_Displays.ic10` on `XFMR_4` — Green, New Housing)
-* **Current status:** **`111` lines** (`0` = `EXPEL` sets `LED_PREP` **Red** / gauges **White**; `1` = `PURGE` sets all 3 **White**; `2`–`11` = Alloys); ready to re-flash and test in-game.
-* **Test checklist:**
-  1. Install and label `IC_AF_LED`, set **`d0` = `AF`**, and verify `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREP`, `LED_TEMP`, and `LED_PRESS` are on `XFMR_4` (**Green**).
-  2. Confirm `LED_PREP` color (White Purge / Yellow conditioning / Green ready within `±21.25 K` & `±212.5 kPa`) and `LED_TEMP`/`LED_PRESS` live values & colors (`Green` `≤12.5 K`/`125 kPa`, `Yellow` `12.5–21.25 K`/`125–212.5 kPa`, `Red` `>21.25 K`/`212.5 kPa`) update cleanly without conflicting with `IC_UI`'s `LED_PREP` text.
+### 5. ~~Basic Advanced Furnace Smelting (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`)~~ — Verified Working In-Game
+* Moved to **Verified Working In-Game** above. *(Note: Keep `PR_O2`, `PR_CH4`, `PR_H2`, and `PR_N2O` manually **On**; `PR_HOT` and `PR_COLD` are now gated automatically by `IC_FURN`.)*
 
 ### 7. ~~Untested Chip #5 — `IC_GRD`~~ (`AF_Manifold_Guard.ic10` on `XFMR_4` — Green) — Configured / Standby
 * **Current status:** Pins set (`d0` = `PA_AF_IN`, `d1` = `VALVE_O2`, `d2` = `VALVE_CH4`, `d3` = `VALVE_H2`, `d4` = `VALVE_N2O`, `d5` = `AF`) and labels verified; passive safety guard meant to never trigger in normal operation.
