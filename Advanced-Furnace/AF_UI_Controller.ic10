@@ -11,16 +11,16 @@ move r3 0
 move sp 0
 push 0
 push 0
-push 1000
-push 800
-push 450
-push 1350
-push 1150
-push 750
-push 600
-push 975
-push 1500
-push 2150
+push 2325
+push 2325
+push 500
+push 1425
+push 2325
+push 825
+push 700
+push 987
+push 1750
+push 2325
 push 0
 push 0
 push 2000
