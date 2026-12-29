@@ -1,7 +1,7 @@
 # Thermal Conditioning & Bus Anti-Liquefaction Controllers (`XFMR_2` — Blue)
 
-* **Script 1 (Cold Tank Batch Chiller):** [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`IC_COLD` — `65` lines, zero screw pins)
-* **Script 2 (Bus & Storage Line Heaters):** [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`IC_STORAGE_TEMP` — `67` lines, zero screw pins)
+* **Script 1 (Cold Tank Batch Chiller):** [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`IC_COLD` — zero screw pins)
+* **Script 2 (Bus & Storage Line Heaters):** [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`IC_STORAGE_TEMP` — zero screw pins)
 * **Isolated Network:** Behind `XFMR_2` (`Transformer 2` — **Blue** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
 * **Build Diagrams:** [Subsystem 2: Main Gas Filtration Spine](./Subsystem2-FiltrationSpine.md), [Subsystem 3: Pure Gas Storage](./Subsystem3-PureGasStorage.md), and [Subsystem 4: Nitrogen Thermal Conditioning](./Subsystem4-ThermalConditioning.md)
 

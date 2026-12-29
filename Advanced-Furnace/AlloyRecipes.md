@@ -18,7 +18,7 @@
 | **`8`** | `WASPAL` | **Waspaloy** | `400 – 800 K` | **`700 K`** | `50 – 60 MPa` | **`55,000 kPa`** | `2x Nickel` + `1x Silver` + `1x Lead` | **`75%`** of temp window (`+300 K` / `-100 K`); exact pressure midpoint. |
 | **`9`** | `HASTEL` | **Hastelloy** | `950 – 1,000 K` | **`987 K`** | `25 – 30 MPa` | **`27,500 kPa`** | `2x Nickel` + `1x Silver` + `1x Cobalt` | **`74%`** of temp window (`+37 K` / `-13 K`, `987 + 12.5 = 999.5 K < 1,000 K`); **tightest temp window: `50 K`**. |
 | **`10`** | `ASTROL` | **Astroloy** | `1,000 – 2,000 K` | **`1,750 K`** | `30 – 40 MPa` | **`35,000 kPa`** | `2x Steel` + `1x Cobalt` + `1x Copper` | **`75%`** of temp window (`+750 K` / `-250 K`); exact pressure midpoint. |
-| **`11`** | `STELLT` | **Stellite** | `1,800 – 2,500 K` | **`2,325 K`** | `10 – 20 MPa` | **`15,000 kPa`** | `1x Silver` + `1x Silicon` + `2x Cobalt` | **`75%`** of temp window (`+525 K` / `-175 K`); exact pressure midpoint (`N2_HOT` target `2,447.5 K`). |
+| **`11`** | `STELLT` | **Stellite** | `1,800 – 2,500 K` | **`2,325 K`** | `10 – 20 MPa` | **`15,000 kPa`** | `1x Silver` + `1x Silicon` + `2x Cobalt` | **`75%`** of temp window (`+525 K` / `-175 K`); exact pressure midpoint (`CH4`/`O2` fallback if `N2_HOT < 2,325 K`). |
 
 ## Global Controller Tolerance & Display Color Bands
 All automated regulation (`IC_FURN`) and status coloring (`IC_AF_LED`) currently use the tightest smelting half-widths globally: **`± 25 K`** (Hastelloy `50 K` span) and **`± 250 kPa`** (Inconel `500 kPa` span).

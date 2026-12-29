@@ -1,23 +1,32 @@
-# Counterflow Heat Exchanger Sub-Assembly (`HX_Controller.ic10`)
+# 3-Stage Counterflow Heat Exchanger Sub-Assembly (`HX_Controller.ic10`)
 
-* **Script File:** [HX_Controller.ic10](./HX_Controller.ic10)
+* **Script File:** [HX_Controller.ic10](./HX_Controller.ic10) *(standalone `.ic10` script; do not embed code here)*
 * **Isolated Network:** Behind `XFMR_3` (`Transformer 3` — **Purple** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
 * **Parent Subsystem:** [Subsystem 4: Nitrogen Thermal Conditioning](./Subsystem4-ThermalConditioning.md)
+* **Prefab Hashes (`F1`-verified):** [F1-Prefab-Reference.md](../F1-Prefab-Reference.md)
 
 ## Overview & Hardware Purpose
-This sub-assembly recovers waste heat from the Advanced Furnace's `[Purple]` exhaust (`EXH_HOT`) into your `[Black/Red]` **`N2_HOT`** thermal battery (`≥ 2,447.5 K` / `44 MPa`) while cooling exhaust down to **`≤ 350 K`** before discharging into `[Brown]` `MIX_BUS`:
-1. **`4,000 kPa` `N2_RAW` Reserve Buffer (`<u>PA_N2_RAW_HX</u>` + `PR_N2_RAW`):**
-   * **`<u>PA_N2_RAW_HX</u>` (Batch `lbn` on `XFMR_3` Purple):** Duplicate Pipe Analyzer mounted on the `[Black]` `N2_RAW` supply line upstream of `PR_N2_RAW`. `HX_Controller.ic10` holds `PR_N2_RAW` closed (`On = 0`) until `N2_RAW` builds at least **`4,000 kPa` (`4.0 MPa`)** of base reserve so the Counterflow Heat Exchanger never starves your base Nitrogen supply at cold startup.
-   * **`PR_N2_RAW` (`d3`, set to `3,500 kPa`):** Steps `N2_RAW` (`≥ 4,000 kPa`) down to `3,500 kPa` for fresh draws (`<u>PA_N2_HOT</u> < 44,000 kPa`), and switches `Off` (`On = 0`) when `<u>PA_N2_HOT</u>` is below **`2,447.5 K`** so `VALVE_REHEAT` (`d4`) can recirculate `N2_HOT` through the Counterflow Heat Exchanger (`HX`) until it reaches `≥ 2,447.5 K`.
-2. **High-Dwell `10 L` Heating & Pipe-Analyzer Telemetry (`<u>PUMP_N2_OUT</u>` + `<u>PA_N2_HOT</u>`):**
-   * **`<u>PUMP_N2_OUT</u>` (Regular `10 L` Volume Pump, Batch `sbn`):** Moves heated Nitrogen slowly through `HX` (`10 L` max flow) to maximize dwell time and heat transfer.
-   * **`<u>PA_N2_HOT</u>` (Batch `lbn`):** Measures `N2_HOT` tank-line temperature (`≥ 2,447.5 K`) and pressure (`< 44,000 kPa`) directly on the pipe (zero passive tank reads).
-3. **Deadhead-Free Cooled Exhaust Transfer (`PA_EXH_OUT` + `<u>PUMP_EXH_OUT</u>` + `<u>PA_MIX_BUS_HX</u>`):**
-   * **`<u>PUMP_EXH_OUT</u>` (Turbo Volume Pump @ `20–50 L`, Batch `sbn`):** Discharges cooled exhaust from `PA_EXH_OUT` (`d2`) directly into `MIX_BUS` (no downstream valve so the pipe can never deadhead) whenever `PA_EXH_OUT ≤ 350 K` (`77 °C`), `PA_EXH_OUT > 5 kPa`, and duplicate analyzer **`<u>PA_MIX_BUS_HX</u>`** (`lbn`) reads `< 1,000 kPa`.
+This **3-stage series Counterflow Heat Exchanger (`HX1 → HX2 → HX3`)** recovers the best achievable waste heat from `[Purple]` furnace exhaust (`EXH_HOT`) into your `[Black/Red]` **`N2_HOT`** thermal battery (`10.0 mol` pipe cap = `6,040 mol` in a Small `6,040 L` tank) with **no super-hot burner tank**, while cooling exhaust down to **`≤ 350 K`** before discharging into `[Brown]` `MIX_BUS`:
+
+1. **Direct 3-Stage Series Chain (No Inter-Stage Pumps):**
+   * **Exhaust (Hot → Cold):** `EXH_HOT` → `PA_EXH_IN` (`d0`) → `HX1` → *(1 pipe)* → `HX2` → *(1 pipe)* → `HX3` → **`BPR_EXH` (`200 kPa`)** → `PA_EXH_OUT` (`d2`) → `<u>PUMP_EXH_OUT</u>` (Turbo `100 L`) → `<u>PA_MIX_BUS_HX</u>` → `MIX_BUS`.
+   * **Nitrogen (Cold → Hot):** `N2_RAW` → `<u>PA_N2_RAW_HX</u>` (`≥ 2,000 kPa`) → **`PR_N2_RAW_FILL` (`d5`, `3,500 kPa`)** → **`N2_HX_BUF`** (`6,000 L` Small Tank) → `PR_N2_RAW` (`d3`, `3,500 kPa`) / `VALVE_REHEAT` (`d4`) → `HX3` → *(1 pipe)* → `HX2` → *(1 pipe)* → `HX1` → **`PA_N2_OUT` (`d1`)** → `<u>PUMP_N2_OUT</u>` (**Turbo `100 L`**).
+   * Keeping `BPR_EXH` at **`200 kPa`** holds every HX stage above `101.3 kPa` (1 atm) for 100% effectiveness.
+2. **Dynamic Ideal-Gas Flow Control (`4.0` Exhaust / `4.4` `N2` `mol/tick`):**
+   * Both exit pumps are **Turbo Volume Pumps (`100 L`)** driven every tick using `clamp(n × 8.314 × T / max(P, 1), 0.1, 100.0)` from `PA_N2_OUT` (`d1`) and `PA_EXH_OUT` (`d2`).
+   * `N2_MOL_RATE` defaults to **`4.4 mol/tick`** (`1.1×` vs. `EXH_MOL_RATE = 4.0`) and is tunable at the top of [HX_Controller.ic10](./HX_Controller.ic10).
+3. **`ΔT` Reheat vs. Fresh Cold Draw (Hysteresis `+200 K` / `+100 K`):**
+   * Computes `ΔT = T(EXH_HOT) − T(N2_HOT)` (strictly mutually exclusive — `PR_N2_RAW` and `VALVE_REHEAT` never blend).
+   * **Reheat (`rMode = 2`):** Enters when `ΔT ≥ +200 K` (and `N2_HOT > 0.10 mol` / `> 100 kPa`, unless force-drain is active); exits to Fresh Draw when `ΔT ≤ +100 K`. Returns output directly to `N2_HOT`. *(Exhaust exit cools only toward `T(N2_HOT)`, so `PUMP_EXH_OUT` holds shut until switching to Fresh Draw.)*
+   * **Fresh Cold Draw (`rMode = 1`):** Pulls ambient `N2` from `N2_HX_BUF` so exhaust plunges to `≤ 350 K` and drains into `MIX_BUS`.
+   * **Emergency Force-Drain Override:** If `PA_EXH_IN ≥ 40,000 kPa`, latches **Fresh Cold Draw** until `PA_EXH_IN ≤ 30,000 kPa` so `EXH_HOT` can never back up toward `60 MPa`.
+4. **Zero-Gas-Loss Output Diverter & Radiator Return:**
+   * After `<u>PUMP_N2_OUT</u>`, mutually exclusive Digital Valves **`<u>VALVE_N2_TO_HOT</u>`** and **`<u>VALVE_N2_TO_RAW</u>`** route output to `N2_HOT` only when `PA_N2_HOT < 10.0 mol` **and** (`≤ 0.10 mol` or `T(N2_OUT) ≥ T(N2_HOT) − 100 K`).
+   * Otherwise (cool-exhaust batches like Solder `500 K`, or full `N2_HOT` overflow), **`<u>VALVE_N2_TO_RAW</u>`** — along with **`BPR_N2_HOT` (`45 MPa`)** over-pressure relief — discharges through a **Luna vacuum radiator return line** (`1–2x Medium Radiator`, plain pipe, cooled `≤ 350 K`) straight back into **`N2_RAW`**. Zero gas is vented to atmosphere and neither `MIX_BUS` nor `N2_RAW` heats up.
 
 ---
 
-## Counterflow Heat Exchanger Build & Piping Diagram
+## 3-Stage Counterflow Heat Exchanger Build & Piping Diagram
 
 ```mermaid
 flowchart LR
@@ -26,64 +35,89 @@ flowchart LR
     PA_EXH_IN["<b>PA_EXH_IN</b> (d0)<br/>(Hot Exhaust Inlet Analyzer)"]
 
     IN_N2(["From Subsystem 3:<br/>Ambient N2_RAW [Black]"])
-    PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)<br/>(N2_RAW Reserve Analyzer ≥ 4,000 kPa)"]
-    PR_N2_RAW["<b>PR_N2_RAW</b> (d3 @ 3,500 kPa)<br/>(Pressure Reg / Reheat Isolator)"]
+    PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)<br/>(Reserve Analyzer >= 2,000 kPa)"]
+    PR_FILL["<b>PR_N2_RAW_FILL</b> (d5 @ 3,500 kPa)<br/>(Fills N2_HX_BUF)"]
+    BUF_N2[("<b>N2_HX_BUF</b><br/>(Small 6,000 L | ~16 min buffer)")]
+    PR_N2_RAW["<b>PR_N2_RAW</b> (d3 @ 3,500 kPa)<br/>(Fresh Draw / Reheat Isolator)"]
     VALVE_REHEAT["<b>VALVE_REHEAT</b> (d4)<br/>(Digital Valve — Reheat Loop)"]
-    PA_N2_IN["<b>PA_N2_IN</b> (d1)<br/>(Cold/Reheat N2 Inlet Analyzer)"]
 
-    HX["<b>HX</b><br/>(Kit: Counterflow Heat Exchanger)"]
+    HX1["<b>HX1</b><br/>(Hot Stage)"]
+    HX2["<b>HX2</b><br/>(Mid Stage)"]
+    HX3["<b>HX3</b><br/>(Cold Stage)"]
 
-    PUMP_N2_OUT["<b><u>PUMP_N2_OUT</u></b> (Batch sbn)<br/>(Regular Volume Pump @ 10 L)"]
-    PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(N2_HOT Line Analyzer ≥ 2,447.5 K)"]
-    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] ≥ 2,447.5 K | 44 MPa")]
-    BPR_HOT["<b>BPR_N2_HOT</b> (50 MPa) -> Exterior Vent"]
-    OUT_HOT(["To Subsystem 5:<br/>Tank Hot N2 [Black/Red]"])
-
-    PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)<br/>(Cooled Exhaust Analyzer ≤ 350 K)"]
-    PUMP_EXH_OUT["<b><u>PUMP_EXH_OUT</u></b> (Batch sbn)<br/>(Turbo Volume Pump @ 20-50 L)"]
+    BPR_EXH["<b>BPR_EXH</b> (200 kPa)<br/>(Keeps chain > 1 atm)"]
+    PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)<br/>(Cooled Exhaust <= 350 K)"]
+    PUMP_EXH_OUT["<b><u>PUMP_EXH_OUT</u></b> (Batch sbn)<br/>(Turbo 100 L | Dynamic 4.0 mol/t)"]
     PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lbn)<br/>(Duplicate Analyzer #2 on MIX_BUS)"]
     OUT_BUS(["To Subsystem 2:<br/>MIX_BUS (< 1,000 kPa) [Brown]"])
 
-    %% Links 0-2: Hot Exhaust Side Inlet
+    PA_N2_OUT["<b>PA_N2_OUT</b> (d1)<br/>(Heated N2 Intake T/P)"]
+    PUMP_N2_OUT["<b><u>PUMP_N2_OUT</u></b> (Batch sbn)<br/>(Turbo 100 L | Dynamic 4.4 mol/t)"]
+    V_TO_HOT["<b><u>VALVE_N2_TO_HOT</u></b><br/>(Digital Valve)"]
+    V_TO_RAW["<b><u>VALVE_N2_TO_RAW</u></b><br/>(Digital Valve)"]
+    PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(<= 10.0 mol cap)"]
+    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] Best-Effort Hot | 6,040 mol")]
+    BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa)"]
+    RAD_RET["<b>RAD_N2_RET</b><br/>(1-2x Med Rad in Vacuum <= 350 K)"]
+    OUT_RAW(["Return to N2_RAW [Black]<br/>(Zero Gas Lost)"])
+    OUT_HOT(["To Subsystem 5:<br/>Tank Hot N2 [Black/Red]"])
+
+    %% Links 0-5: Hot Exhaust Series Chain (Hot -> Cold)
     IN_EXH -- "[Purple]" --> EXH_HOT
     EXH_HOT -- "[Purple]" --> PA_EXH_IN
-    PA_EXH_IN -- "Hot In (Top 1) [Purple]" --> HX
+    PA_EXH_IN -- "Hot In [Purple]" --> HX1
+    HX1 -- "1 Pipe [Purple]" --> HX2
+    HX2 -- "1 Pipe [Purple]" --> HX3
+    HX3 -- "[Brown]" --> BPR_EXH
 
-    %% Links 3-7: Cold / Reheat N2 Inlet
+    %% Links 6-9: Cooled Exhaust Exit -> MIX_BUS
+    BPR_EXH -- "[Brown]" --> PA_EXH_OUT
+    PA_EXH_OUT -- "[Brown]" --> PUMP_EXH_OUT
+    PUMP_EXH_OUT -- "Direct Feed [Brown]" --> PA_BUS_HX
+    PA_BUS_HX -- "[Brown]" --> OUT_BUS
+
+    %% Links 10-18: N2 Supply + Series Chain (Cold -> Hot)
     IN_N2 -- "[Black]" --> PA_RAW_HX
-    PA_RAW_HX -- "[Black]" --> PR_N2_RAW
-    PR_N2_RAW -- "[Black]" --> PA_N2_IN
-    VALVE_REHEAT -. "Reheat < 2,447.5 K [Black/Red]" .-> PA_N2_IN
-    PA_N2_IN -- "Cold In (Bottom 1) [Black]" --> HX
+    PA_RAW_HX -- "[Black]" --> PR_FILL
+    PR_FILL -- "[Black]" --> BUF_N2
+    BUF_N2 -- "[Black]" --> PR_N2_RAW
+    PR_N2_RAW -- "Fresh [Black]" --> HX3
+    VALVE_REHEAT -. "Reheat ΔT>=200K [Black/Red]" .-> HX3
+    HX3 -- "1 Pipe [Black/Red]" --> HX2
+    HX2 -- "1 Pipe [Black/Red]" --> HX1
+    HX1 -- "[Black/Red]" --> PA_N2_OUT
 
-    %% Links 8-13: Heated N2 Output & Reheat Return
-    HX -- "Heated Out (Bottom 2) [Black/Red]" --> PUMP_N2_OUT
-    PUMP_N2_OUT -- "[Black/Red]" --> PA_N2_HOT
+    %% Links 19-28: Output Diverter, N2_HOT, Reheat Branch & Vacuum Radiator Return
+    PA_N2_OUT -- "[Black/Red]" --> PUMP_N2_OUT
+    PUMP_N2_OUT -- "[Black/Red]" --> V_TO_HOT
+    PUMP_N2_OUT -- "[Black/Red]" --> V_TO_RAW
+    V_TO_HOT -- "[Black/Red]" --> PA_N2_HOT
     PA_N2_HOT -- "[Black/Red]" --> N2_HOT
     N2_HOT -. "Reheat Branch [Black/Red]" .-> VALVE_REHEAT
     N2_HOT -- "[Black/Red]" --> BPR_HOT
     N2_HOT -- "[Black/Red]" --> OUT_HOT
-
-    %% Links 14-17: Cooled Exhaust Output -> MIX_BUS
-    HX -- "Cooled Out (Top 2) [Brown]" --> PA_EXH_OUT
-    PA_EXH_OUT -- "[Brown]" --> PUMP_EXH_OUT
-    PUMP_EXH_OUT -- "Direct Feed [Brown]" --> PA_BUS_HX
-    PA_BUS_HX -- "[Brown]" --> OUT_BUS
+    BPR_HOT -- "Excess [Black/Red]" --> RAD_RET
+    V_TO_RAW -- "Cool/Full Overflow [Black/Red]" --> RAD_RET
+    RAD_RET -- "<= 350 K [Black]" --> OUT_RAW
 
     %% Node Styling
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style EXH_HOT fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style IN_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
-    style HX fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
+    style BUF_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
+    style OUT_RAW fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
+    style HX1 fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
+    style HX2 fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
+    style HX3 fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
     style N2_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
 
     %% Pipe Colors
-    linkStyle 0,1,2 stroke:#9b59b6,stroke-width:3px
-    linkStyle 3,4,5,7 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 6,8,9,10,11,12,13 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
-    linkStyle 14,15,16,17 stroke:#a0522d,stroke-width:3px
+    linkStyle 0,1,2,3,4 stroke:#9b59b6,stroke-width:3px
+    linkStyle 5,6,7,8,9 stroke:#a0522d,stroke-width:3px
+    linkStyle 10,11,12,13,14,29 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 15,16,17,18,19,20,21,22,23,24,25,26,27,28 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
@@ -92,109 +126,18 @@ flowchart LR
 
 | Pin / Label | Diagram Tag | Device Type | Role |
 | :--- | :--- | :--- | :--- |
-| **`d0`** | `PA_EXH_IN` | Pipe Analyzer | Reads incoming exhaust temperature and pressure (`> 5 kPa`). |
-| **`d1`** | `PA_N2_IN` | Pipe Analyzer | Reads incoming `N2` temperature and pressure entering `HX`. |
-| **`d2`** | `PA_EXH_OUT` | Pipe Analyzer | Verifies cooled exhaust is `≤ 350 K` (`77 °C`) and `> 5 kPa` before pumping to `MIX_BUS`. |
-| **`d3`** | `PR_N2_RAW` | Pressure Regulator (`3,500 kPa`) | Opens (`On = 1`) for fresh `N2_RAW` draw (`≥ 4,000 kPa` reserve); closes (`On = 0`) during closed-loop reheat. |
-| **`d4`** | `VALVE_REHEAT` | Digital Valve | Opens (`On = 1`) to recirculate `N2_HOT` through `HX` whenever `<u>PA_N2_HOT</u> < 2,447.5 K`. |
-| **Label `<u>PA_N2_RAW_HX</u>`** | `PA_N2_RAW_HX` | Pipe Analyzer *(on `N2_RAW` line upstream of `PR_N2_RAW`)* | Read via `lbn` to require `≥ 4,000 kPa` (`4.0 MPa`) `N2_RAW` reserve before drawing fresh Nitrogen. |
-| **Label `<u>PA_N2_HOT</u>`** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | Read via `lbn` for `N2_HOT` temperature (`2,447.5 K`) and tank-line pressure (`44 MPa`). |
-| **Label `<u>PUMP_N2_OUT</u>`** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | Controlled via `sbn` to push heated `N2` through `HX` at `10 L` for maximum dwell time. |
-| **Label `<u>PUMP_EXH_OUT</u>`** | `PUMP_EXH_OUT` | Turbo Volume Pump (`20–50 L`) | Controlled via `sbn` to transfer cooled exhaust (`≤ 350 K`) into `MIX_BUS` when `< 1,000 kPa`. |
+| **`d0`** | `PA_EXH_IN` | Pipe Analyzer | Reads incoming `EXH_HOT` temp & pressure (`> 10 kPa`; `40/30 MPa` force-drain latch). |
+| **`d1`** | `PA_N2_OUT` | Pipe Analyzer | Reads `HX1` Cold Out `T`/`P` for dynamic `PUMP_N2_OUT` `L/tick` and diverter check. |
+| **`d2`** | `PA_EXH_OUT` | Pipe Analyzer *(after `BPR_EXH`)* | Reads exact `PUMP_EXH_OUT` intake `T`/`P`; locks discharge to `≤ 350 K` (`77 °C`) and `> 5 kPa`. |
+| **`d3`** | `PR_N2_RAW` | Pressure Regulator (`3,500 kPa`) | Opens (`On = 1`) for Fresh Cold Draw from `N2_HX_BUF`; closes (`On = 0`) in Reheat/Idle. |
+| **`d4`** | `VALVE_REHEAT` | Digital Valve | Opens (`On = 1`) for Reheat when `ΔT ≥ +200 K` (stays On until `≤ +100 K`). |
+| **`d5`** | `PR_N2_RAW_FILL` | Pressure Regulator (`3,500 kPa`) | Tops up `N2_HX_BUF` from `N2_RAW` whenever `<u>PA_N2_RAW_HX</u> ≥ 2,000 kPa`. |
+| **Label `<u>PA_N2_RAW_HX</u>`** | `PA_N2_RAW_HX` | Pipe Analyzer *(upstream of `PR_N2_RAW_FILL`)* | Read via `lbn` to require `≥ 2,000 kPa` `N2_RAW` reserve. |
+| **Label `<u>PA_N2_HOT</u>`** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | Read via `lbn` for `T`, `P`, and `TotalMoles` (`≤ 10.0 mol` cap). |
 | **Label `<u>PA_MIX_BUS_HX</u>`** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | Read via `lbn` to ensure `MIX_BUS` stays `< 1,000 kPa`. |
+| **Label `<u>PUMP_N2_OUT</u>`** | `PUMP_N2_OUT` | **Turbo Volume Pump** (`100 L`) | Controlled via `sbn` (`On` + dynamic `4.4 mol/tick` `Setting`). |
+| **Label `<u>PUMP_EXH_OUT</u>`** | `PUMP_EXH_OUT` | **Turbo Volume Pump** (`100 L`) | Controlled via `sbn` (`On` + dynamic `4.0 mol/tick` `Setting`, `≤ 350 K`). |
+| **Label `<u>VALVE_N2_TO_HOT</u>`** | `VALVE_N2_TO_HOT` | Digital Valve (`StructureDigitalValve`) | Opens when routing output to `N2_HOT` (`Reheat` or hot `Fresh` under `10.0 mol`). |
+| **Label `<u>VALVE_N2_TO_RAW</u>`** | `VALVE_N2_TO_RAW` | Digital Valve (`StructureDigitalValve`) | Opens when routing cool or full-tank overflow through `RAD_N2_RET` back to `N2_RAW`. |
 
----
-
-## IC10 Code (`HX_Controller.ic10`)
-
-```ic10
-# Docs: HeatExhangerSubDiagram.md | Network: XFMR_3 (Purple)
-alias paExhIn d0
-alias paN2In d1
-alias paExhOut d2
-alias prN2Raw d3
-alias vReheat d4
-
-define HASH_PA HASH("StructurePipeAnalysizer")
-define NAME_PA_HOT HASH("PA_N2_HOT")
-define NAME_PA_BUS HASH("PA_MIX_BUS_HX")
-define NAME_PA_RAW HASH("PA_N2_RAW_HX")
-define HASH_PUMP_REG HASH("StructureVolumePump")
-define NAME_PUMP_N2 HASH("PUMP_N2_OUT")
-define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_PUMP_EXH HASH("PUMP_EXH_OUT")
-
-define TARGET_HOT_K 2447.5
-define MAX_HOT_KPA 44000.0
-define MAX_EXH_OUT_K 350.0
-define MAX_BUS_KPA 1000.0
-define MIN_RAW_KPA 4000.0
-define MIN_GAS_KPA 5.0
-define MIN_DELTA_K 25.0
-
-alias rExhInT r0
-alias rExhInP r1
-alias rN2InT r2
-alias rN2InP r3
-alias rExhOutT r4
-alias rExhOutP r5
-alias rHotT r6
-alias rHotP r7
-alias rBusP r8
-alias rNeedHeat r9
-alias rReheat r10
-alias rDrawFresh r11
-alias rPumpN2 r12
-alias rPumpExh r13
-alias rTmp r14
-
-main:
-yield
-l rExhInT paExhIn Temperature
-l rExhInP paExhIn Pressure
-l rN2InT paN2In Temperature
-l rN2InP paN2In Pressure
-l rExhOutT paExhOut Temperature
-l rExhOutP paExhOut Pressure
-lbn rHotT HASH_PA NAME_PA_HOT Temperature Average
-lbn rHotP HASH_PA NAME_PA_HOT Pressure Average
-lbn rBusP HASH_PA NAME_PA_BUS Pressure Average
-
-slt rReheat rHotT TARGET_HOT_K
-sgt rTmp rHotP MIN_GAS_KPA
-and rReheat rReheat rTmp
-
-slt rDrawFresh rHotP MAX_HOT_KPA
-seq rTmp rReheat 0
-and rDrawFresh rDrawFresh rTmp
-
-lbn rTmp HASH_PA NAME_PA_RAW Pressure Average
-sge rTmp rTmp MIN_RAW_KPA
-and rDrawFresh rDrawFresh rTmp
-
-or rNeedHeat rReheat rDrawFresh
-
-sgt rTmp rExhInP MIN_GAS_KPA
-and rNeedHeat rNeedHeat rTmp
-add rTmp rHotT MIN_DELTA_K
-sgt rTmp rExhInT rTmp
-and rNeedHeat rNeedHeat rTmp
-
-and rReheat rReheat rNeedHeat
-and rDrawFresh rDrawFresh rNeedHeat
-
-sgt rTmp rN2InP MIN_GAS_KPA
-and rPumpN2 rNeedHeat rTmp
-
-sgt rPumpExh rExhOutP MIN_GAS_KPA
-sle rTmp rExhOutT MAX_EXH_OUT_K
-and rPumpExh rPumpExh rTmp
-slt rTmp rBusP MAX_BUS_KPA
-and rPumpExh rPumpExh rTmp
-
-s prN2Raw On rDrawFresh
-s vReheat On rReheat
-sbn HASH_PUMP_REG NAME_PUMP_N2 On rPumpN2
-sbn HASH_PUMP_TURBO NAME_PUMP_EXH On rPumpExh
-j main
-```
+*(Optional failsafe: add a `55 MPa` `BPR` → exterior Passive Vent on `N2_HOT` / `EXH_HOT` as a burst-only last resort.)*

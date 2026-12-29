@@ -1,91 +1,114 @@
-# Docs: HeatExhangerSubDiagram.md | Network: XFMR_3 (Purple)
+# Docs: HeatExhangerSubDiagram.md | Housing: IC_HX | XFMR_3 (Purple)
+# d0=PA_EXH_IN d1=PA_N2_OUT d2=PA_EXH_OUT d3=PR_N2_RAW d4=VALVE_REHEAT d5=PR_N2_RAW_FILL
+# r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP
+# r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=flowRate
 alias paExhIn d0
-alias paN2In d1
+alias paN2Out d1
 alias paExhOut d2
 alias prN2Raw d3
-alias valveReheat d4
+alias vReheat d4
+alias prRawFill d5
 define HASH_PA HASH("StructurePipeAnalysizer")
-define HASH_PUMP_REG HASH("StructureVolumePump")
-define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define MAX_HOT_PIPE_MOL 2.21
-define MIN_RAW_KPA 2000.0
-alias rExhInTemp r0
-alias rExhInPress r1
-alias rN2InTemp r2
-alias rN2InPress r3
-alias rExhOutTemp r4
-alias rExhOutPress r5
-alias rHotTemp r6
-alias rHotMols r7
-alias rBusPress r8
-alias rExhPumpOn r9
-alias rNeedHeat r10
-alias rReheatOn r11
-alias rDrawFresh r12
-alias rN2PumpOn r13
-alias rTmp r14
+define HASH_PUMP HASH("StructureTurboVolumePump")
+define N2_MOL_RATE 4.4
+define EXH_MOL_RATE 4.0
+move r10 0
+move r11 0
 main:
 yield
-l rExhInTemp paExhIn Temperature
-l rExhInPress paExhIn Pressure
-l rN2InTemp paN2In Temperature
-l rN2InPress paN2In Pressure
-l rExhOutTemp paExhOut Temperature
-l rExhOutPress paExhOut Pressure
-lbn rHotTemp HASH_PA HASH("PA_N2_HOT") Temperature Average
-lbn rHotMols HASH_PA HASH("PA_N2_HOT") TotalMoles Average
-lbn rBusPress HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
-# 1. Cooled Exhaust -> MIX_BUS (only when <= 350 K and MIX_BUS < 1,000 kPa)
-sgt rExhPumpOn rExhOutPress 5.0
-bnan rExhOutTemp exh_off
-sle rTmp rExhOutTemp 350.0
-and rExhPumpOn rExhPumpOn rTmp
-slt rTmp rBusPress 1000.0
-and rExhPumpOn rExhPumpOn rTmp
-j apply_exh
-exh_off:
-move rExhPumpOn 0
-apply_exh:
-sbn HASH_PUMP_TURBO HASH("PUMP_EXH_OUT") On rExhPumpOn
-# 2. Check if N2_HOT needs more moles (< 1,336 mol tank = 2.21 mol pipe) or reheat (< 2,447.5 K)
-move rNeedHeat 0
-bnan rHotMols check_hot_temp
-slt rNeedHeat rHotMols MAX_HOT_PIPE_MOL
-check_hot_temp:
-bnan rHotTemp check_reheat
-slt rTmp rHotTemp 2447.5
-or rNeedHeat rNeedHeat rTmp
-# 3. Reheat Loop vs. Fresh Draw (requires PA_N2_RAW_HX >= 2,000 kPa)
-check_reheat:
-move rReheatOn 0
-bnan rHotMols check_fresh
-sgt rTmp rHotMols 0.10
-bnan rHotTemp check_fresh
-slt rReheatOn rHotTemp 2447.5
-and rReheatOn rReheatOn rTmp
-check_fresh:
-move rDrawFresh 0
-bnez rReheatOn apply_n2_in
-beqz rNeedHeat apply_n2_in
-bnan rHotMols apply_n2_in
-bge rHotMols MAX_HOT_PIPE_MOL apply_n2_in
-lbn rTmp HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
-bnan rTmp apply_n2_in
-blt rTmp MIN_RAW_KPA apply_n2_in
-slt rDrawFresh rN2InPress 3200.0
-apply_n2_in:
-s valveReheat On rReheatOn
-s prN2Raw On rDrawFresh
-# 4. Pump Heated N2 into N2_HOT once >= 2,447.5 K and below 1,336 mol cap
-move rN2PumpOn 0
-beqz rNeedHeat apply_n2_out
-sgt rN2PumpOn rN2InPress 50.0
-bnan rN2InTemp n2_out_off
-sge rTmp rN2InTemp 2447.5
-and rN2PumpOn rN2PumpOn rTmp
-j apply_n2_out
-n2_out_off:
-move rN2PumpOn 0
-apply_n2_out:
-sbn HASH_PUMP_REG HASH("PUMP_N2_OUT") On rN2PumpOn
+l r0 paExhIn Temperature
+l r1 paExhIn Pressure
+l r4 paN2Out Temperature
+l r5 paN2Out Pressure
+l r2 paExhOut Temperature
+l r3 paExhOut Pressure
+lbn r6 HASH_PA HASH("PA_N2_HOT") Temperature Average
+lbn r7 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
+lbn r8 HASH_PA HASH("PA_N2_HOT") Pressure Average
+lbn r9 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
+# 1. Keep N2_HX_BUF topped up when PA_N2_RAW_HX >= 2,000 kPa
+lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
+sge r13 r13 2000.0
+s prRawFill On r13
+# 2. EXH_HOT emergency force-drain latch (40 MPa ON / 30 MPa OFF)
+sge r13 r1 40000.0
+select r11 r13 1 r11
+sle r13 r1 30000.0
+select r11 r13 0 r11
+# 3. Mode: 0=Idle, 1=Fresh cold draw, 2=Reheat (ΔT +200 ON / +100 OFF)
+sgt r13 r1 10.0
+beqz r13 set_idle
+bnez r11 set_fresh
+sgt r13 r7 0.10
+sgt r14 r8 100.0
+and r13 r13 r14
+beqz r13 set_fresh
+sub r13 r0 r6
+beq r10 2 chk_reheat_stay
+bge r13 200.0 set_reheat
+j set_fresh
+chk_reheat_stay:
+bgt r13 100.0 set_reheat
+set_fresh:
+move r10 1
+j apply_inlets
+set_reheat:
+move r10 2
+j apply_inlets
+set_idle:
+move r10 0
+apply_inlets:
+seq r13 r10 1
+s prN2Raw On r13
+seq r13 r10 2
+s vReheat On r13
+# 4. Output diverter: VALVE_N2_TO_HOT vs VALVE_N2_TO_RAW (radiator return)
+move r12 0
+move r13 0
+beqz r10 write_div
+beq r10 2 div_hot
+slt r12 r7 10.0
+sle r13 r7 0.10
+sub r14 r6 100.0
+sge r14 r4 r14
+or r13 r13 r14
+and r12 r12 r13
+seq r13 r12 0
+j write_div
+div_hot:
+move r12 1
+move r13 0
+write_div:
+sbn HASH("StructureDigitalValve") HASH("VALVE_N2_TO_HOT") On r12
+sbn HASH("StructureDigitalValve") HASH("VALVE_N2_TO_RAW") On r13
+# 5. Dynamic L/tick on PUMP_N2_OUT (Turbo 100 L)
+sgtz r13 r10
+sgt r14 r5 5.0
+and r13 r13 r14
+sbn HASH_PUMP HASH("PUMP_N2_OUT") On r13
+move r15 N2_MOL_RATE
+move r13 r4
+move r14 r5
+jal calc_flow
+sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting r13
+# 6. Dynamic L/tick on PUMP_EXH_OUT (hard <= 350 K & MIX_BUS < 1,000 kPa)
+sgt r13 r3 5.0
+sle r14 r2 350.0
+and r13 r13 r14
+slt r14 r9 1000.0
+and r13 r13 r14
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r13
+move r15 EXH_MOL_RATE
+move r13 r2
+move r14 r3
+jal calc_flow
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting r13
 j main
+calc_flow:
+mul r13 r13 r15
+mul r13 r13 8.314
+max r14 r14 1.0
+div r13 r13 r14
+max r13 r13 0.1
+min r13 r13 100.0
+j ra

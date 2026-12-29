@@ -13,7 +13,6 @@ alias rTgtPress r1
 alias rCurTemp r2
 alias rCurPress r3
 alias rOpenCH4 r4
-alias rOpenO2 r5
 alias rOpenHot r6
 alias rOpenCold r7
 alias rFPumpOn r8
@@ -26,7 +25,6 @@ alias rOpenMould r14
 main:
 yield
 move rOpenCH4 0
-move rOpenO2 0
 move rOpenHot 0
 move rOpenCold 0
 move rFPumpOn 0
@@ -61,11 +59,10 @@ and rOpenHot rOpenHot rTmp
 bnez rOpenHot cold_spark
 fire_combust:
 lbn rOpenCH4 HASH_PA HASH("PA_STUB_CH4") Pressure Average
-lbn rOpenO2 HASH_PA HASH("PA_STUB_O2") Pressure Average
+lbn rTmp HASH_PA HASH("PA_STUB_O2") Pressure Average
 sge rOpenCH4 rOpenCH4 2000.0
-sge rOpenO2 rOpenO2 2000.0
-and rOpenCH4 rOpenCH4 rOpenO2
-move rOpenO2 rOpenCH4
+sge rTmp rTmp 2000.0
+and rOpenCH4 rOpenCH4 rTmp
 j cold_spark
 need_press_hot:
 lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
@@ -92,7 +89,9 @@ move rFPumpOn 1
 seq rOpenMould rRecipe 0
 apply_outputs:
 lbn rTmp HASH_PA HASH("PA_DISP_HOT") Temperature Average
-sge rTmp rTmp 2200.0
+sge rTmp rTmp rTgtTemp
+sgtz rTmp2 rTgtTemp
+and rTmp rTmp rTmp2
 sbn HASH("StructurePressureRegulator") HASH("PR_HOT") On rTmp
 lbn rTmp HASH_PA HASH("PA_DISP_COLD") Temperature Average
 sgtz rTmp2 rTmp
@@ -106,7 +105,7 @@ write_outs:
 s furnace On 1
 s furnace Open rOpenMould
 s vCH4 On rOpenCH4
-s vO2 On rOpenO2
+s vO2 On rOpenCH4
 s vHot On rOpenHot
 s vCold On rOpenCold
 s furnace SettingInput rInSet
