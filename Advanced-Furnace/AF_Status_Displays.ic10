@@ -40,7 +40,8 @@ lbn rRecipe HASH_MEM NAME_MEM_R Setting Average
 l rCurTemp furnace Temperature
 l rCurPress furnace Pressure
 
-beqz rRecipe purge_cols
+beqz rRecipe expel_cols
+beq rRecipe 1 purge_cols
 blez rTgtTemp purge_cols
 
 sub rDiffT rCurTemp rTgtTemp
@@ -71,21 +72,23 @@ and rTmp rColPrep rTmp
 select rColPrep rTmp COL_GREEN COL_YELLOW
 j apply_leds
 
+expel_cols:
+move rColPrep COL_RED
+move rColT COL_WHITE
+move rColP COL_WHITE
+j apply_leds
 purge_cols:
 move rColPrep COL_WHITE
 move rColT COL_WHITE
 move rColP COL_WHITE
-
 apply_leds:
 sbn LS LED_PREP Color rColPrep
 sbn LM LED_PREP Color rColPrep
 sbn LB LED_PREP Color rColPrep
-
 move rName LED_TEMP
 move rVal rCurTemp
 move rCol rColT
 jal write_num
-
 move rName LED_PRESS
 move rVal rCurPress
 move rCol rColP

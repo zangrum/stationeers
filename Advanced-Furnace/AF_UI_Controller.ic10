@@ -6,9 +6,10 @@ define MEM HASH("StructureLogicMemory")
 define LS HASH("StructureConsoleLED1x2Side")
 define LM HASH("StructureConsoleLED1x2")
 define LB HASH("StructureConsoleLED1x2Back")
-move r1 0
+move r1 1
 move r3 0
 move sp 0
+push 0
 push 0
 push 1000
 push 800
@@ -21,6 +22,7 @@ push 975
 push 1500
 push 2150
 push 0
+push 0
 push 2000
 push 1600
 push 1500
@@ -31,6 +33,7 @@ push 55000
 push 27500
 push 35000
 push 15000
+push STR("EXPEL")
 push STR("PURGE")
 push STR("STEEL")
 push STR("ELECTR")
@@ -44,14 +47,14 @@ push STR("ASTROL")
 push STR("STELLT")
 sbn MEM HASH("MEM_TGT_TEMP") Setting 0
 sbn MEM HASH("MEM_TGT_PRESS") Setting 0
-sbn MEM HASH("MEM_SEL_RECIPE") Setting 0
+sbn MEM HASH("MEM_SEL_RECIPE") Setting 1
 main:
 yield
 l r0 dialRecipe Setting
 max r0 r0 0
-min r0 r0 10
-lbn r2 HASH("StructureLogicButton") HASH("BTN_CONFIRM") Setting Maximum
-add r14 r0 22
+min r0 r0 11
+lbn r2 HASH("StructureEmergencyButton") HASH("BTN_CONFIRM") Setting Maximum
+add r14 r0 24
 get r12 db r14
 move r11 HASH("LED_PREVIEW")
 jal write_str
@@ -64,14 +67,14 @@ beqz r2 btn_done
 bnez r3 btn_done
 move r1 r0
 get r4 db r1
-add r14 r1 11
+add r14 r1 12
 get r5 db r14
 sbn MEM HASH("MEM_TGT_TEMP") Setting r4
 sbn MEM HASH("MEM_TGT_PRESS") Setting r5
 sbn MEM HASH("MEM_SEL_RECIPE") Setting r1
 btn_done:
 move r3 r2
-add r14 r1 22
+add r14 r1 24
 get r12 db r14
 move r11 HASH("LED_PREP")
 jal write_str

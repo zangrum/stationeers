@@ -3,3 +3,12 @@
 - Keep `.ic10` scripts in standalone `.ic10` files; do not embed full IC10 code blocks inside `.md` documentation files.
 - Always read `STATUS.md` first when resuming work, and update `STATUS.md` as chips are tested or modified.
 - Preserve existing content in `.md` files when editing; modify one file at a time unless asked otherwise.
+
+## Stationeers in game information
+- Prefer using "stationeers-wiki.com" when searching for information about in game components.
+- If your looking up information about IC10 instructions use https://stationeers-wiki.com/IC10/instructions
+
+## Web Search & Browsing Rules
+- Prefer targeted search queries over opening full web pages with the browser subagent.
+- Fetch at most 1–2 official documentation URLs per task; do not crawl multiple pages unless explicitly asked.
+- Summarize findings in under 10 bullet points and discard raw HTML/text boilerplate.

@@ -182,7 +182,7 @@ flowchart LR
     IC_GRD["<b>IC_GRD: AF_Manifold_Guard</b><br/>(AF_Manifold_Guard.ic10)"]
     IC_TELEM["<b>IC_TELEM: Gas_Telemetry_Displays</b><br/>(Gas_Telemetry_Displays.ic10 | Non-Furnace)"]
 
-    DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 10)"]
+    DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 11)"]
     BTN["<b><u>BTN_CONFIRM</u></b> (UI Batch lbn)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     SENS_CH["<b>GAS_SENSOR_CHAMBER</b> (Telem d0)"]
@@ -289,10 +289,10 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | Volume Pump *(Regular `10 L`)* | `HX_Controller.ic10` (`sbn`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | Logic Button *(`Kit (Logic I/O)`)* | `AF_UI_Controller.ic10` (`lbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | **Important Button** (`StructureEmergencyButton`, `1668452680`) | `AF_UI_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
-  | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Status_Displays.ic10` (`lbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `LED_PREVIEW` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `LED_PREP` | **Medium LED Display** *(`2x Kit (Console)`)* | `AF_UI_Controller.ic10` (`sbn` text), `AF_Status_Displays.ic10` (`sbn` `Color`) |
   | **Block 4 (`XFMR_4` — Green)** | `PA_STUB_O2` | Pipe Analyzer *(on `10 L` `O2` stub)* | `AF_Furnace_Controller.ic10` (`lbn`) |

@@ -120,7 +120,7 @@ Every pipe connection across all 5 Subsystem Build Pages and the Counterflow HX 
 - [ ] **48x `Kit (Console)`** *(Place all **48x as 24x Medium LED Display** [`2x` each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>` [`Mode = 13` `mol`]** — zero circuitboards required)* — `240 g Iron`, `240 g Copper`
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
 - [ ] **5x `Kit (Logic Memory)`** *(`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`, `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)* — `25 g Iron`, `10 g Copper`, `5 g Gold`
-- [ ] **2x `Kit (Logic I/O)`** *(1x Logic Dial `DIAL_RECIPE` + 1x Logic Button `<u>BTN_CONFIRM</u>`)* — `10 g Iron`, `4 g Copper`, `2 g Gold`
+- [ ] **2x `Kit (Logic I/O)`** *(1x Logic Dial `DIAL_RECIPE`, **`Mode = 11`** + button — or `Kit (Logic Switch)` for **Important Button** `<u>BTN_CONFIRM</u>` `StructureEmergencyButton`)* — `10 g Iron`, `4 g Copper`, `2 g Gold`
 - [ ] **1x `Kit (Sensor)`** *(Gas Sensor `GAS_SENSOR_CHAMBER`)* — `5 g Iron`, `5 g Copper`, `2 g Gold`
 
 ### Autolathe

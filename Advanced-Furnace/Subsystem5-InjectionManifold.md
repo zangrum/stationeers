@@ -13,10 +13,10 @@
   * **`PA_AF_IN` (`d0` on `AF_Manifold_Guard.ic10`):** Monitors `[Orange]` `AF_IN` and slams `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, and `VALVE_N2O` shut if fuel and oxidizer coexist above `300 K`.
   * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
 * **Split Operator Control, Memory Interface & 24-Screen Medium LED Telemetry Wall (`48x Kit (Console)` Total):**
-  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 10`) & `<u>BTN_CONFIRM</u>` (`Logic Button`):** Turn `DIAL_RECIPE` (`0` = Purge, `1`–`10` = Alloys including separate `9` Astroloy & `10` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the alloy string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
+  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 11`) & `<u>BTN_CONFIRM</u>` (Important Button `StructureEmergencyButton`):** Turn `DIAL_RECIPE` (`0` = Expel [gas + ore], `1` = Purge [gas only], `2`–`11` = Alloys including separate `10` Astroloy & `11` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
   * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`) and `IC_AF_LED` (`AF_Status_Displays.ic10`).
   * **`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD` & `IC_TELEM` (`5x Kit (IC Housing)`):** 4 dedicated furnace controllers (`IC_UI` selection/memory, `IC_FURN` closed-loop `± 25 K` / `± 250 kPa` regulation, `IC_AF_LED` status values & colors, `IC_GRD` manifold auto-ignition safety) plus separate non-furnace `IC_TELEM` (twin `TotalMoles` gas & room telemetry) sharing `XFMR_4` (**Green**).
-  * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** `IC_UI` sets preview text/color and `LED_PREP` string hash; `IC_AF_LED` sets `LED_PREP` color (**White** Purge, **Green** ready within `± 21.25 K` & `± 212.5 kPa`, **Yellow** conditioning).
+  * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** `IC_UI` sets preview text/color and `LED_PREP` string hash; `IC_AF_LED` sets `LED_PREP` color (**Red** Expel, **White** Purge, **Green** ready within `± 21.25 K` & `± 212.5 kPa`, **Yellow** conditioning).
   * **`<u>LED_TEMP</u>` & `<u>LED_PRESS</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 0` Numeric):** Driven by `IC_AF_LED` showing live Kelvin (`K`) and kPa (`kPa`) colored **White** (Purge), **Green** (`≤ 50%` of `±`: `± 12.5 K` / `± 125 kPa`), **Yellow** (`50%–85%`: `12.5–21.25 K` / `125–212.5 kPa`), or **Red** (`≤ 15%` from edge or outside: `> ± 21.25 K` / `> ± 212.5 kPa`).
   * **9 Twin Gas Inventory Displays (`18x Medium LED Display`, `Mode = 13` `mol`):** `<u>LED_GAS_N2</u>`, `<u>LED_GAS_HOT</u>`, `<u>LED_GAS_COLD</u>`, `<u>LED_GAS_O2</u>`, `<u>LED_GAS_H2</u>`, `<u>LED_GAS_CH4</u>`, `<u>LED_GAS_N2O</u>`, `<u>LED_GAS_CO2</u>`, `<u>LED_GAS_POL</u>` (2x each: 1 set at the tank farm + 1 set inside the furnace control room) driven by 9 dedicated Green-network Pipe Analyzers (`<u>PA_DISP_*</u>`).
   * **Furnace Chamber Atmosphere Gauges (`2x Medium LED Display`):** `<u>LED_ROOM_PRESS</u>` (`Mode = 2` `kPa`, Green inside `95–110 kPa`) and `<u>LED_ROOM_TEMP</u>` (`Mode = 0` `K`, Green `≤ 313.15 K` / `40 °C`) driven by `GAS_SENSOR_CHAMBER` (`d0` on `IC_TELEM`).
@@ -60,8 +60,8 @@ flowchart LR
     COND_VALVE["<b>COND_VALVE</b><br/>(Condensation Valve -> Liquid Drain)"]
     OUT_AF(["To Subsystem 1:<br/>Injected Charge [Orange]"])
 
-    DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=10 | UI d0)"]
-    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Logic Button | UI Batch lbn)"]
+    DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=11 | UI d0)"]
+    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Important Button | UI Batch lbn)"]
     IC_UI["<b>IC_UI</b><br/>(IC Housing: AF_UI_Controller.ic10)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     IC_FURN["<b>IC_FURN</b><br/>(IC Housing: AF_Furnace_Controller.ic10)"]

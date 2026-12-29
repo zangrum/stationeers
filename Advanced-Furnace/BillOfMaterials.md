@@ -34,7 +34,7 @@
 - [ ] **48x `Kit (Console)`** *(Place all **48x as 24x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` in `Mode = 13` `mol`])*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
 - [ ] **5x `Kit (Logic Memory)`** *(3x on `XFMR_4` Green: `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` + 2x on `XFMR_5` Yellow: `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)*
-- [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, `Mode = 10` + **1x as Logic Button** `<u>BTN_CONFIRM</u>`)*
+- [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, **`Mode = 11`** + **1x Logic Button** — or **`Kit (Logic Switch)`** for **Important Button** `<u>BTN_CONFIRM</u>` `StructureEmergencyButton`)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** `GAS_SENSOR_CHAMBER` inside N2 chamber for `100–105 kPa` & `°C` verification)*
 
 ### Autolathe
@@ -89,7 +89,7 @@
 ## 5. Sensors, Analyzers, Consoles, Memory & Automation (Main System)
 - [ ] **26x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), **9x `<u>PA_DISP_*</u>` Green-network tank inventory analyzers** (`N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`), 1x `<u>PA_MIX_BUS</u>`, 1x `<u>PA_COOL_LOOP</u>`, 1x `<u>PA_N2_COLD</u>` (`16.42 mol` cap on `XFMR_2`), 1x `<u>PA_N2_RAW</u>` (enforcing `≥ 10,000 kPa` reserve on `XFMR_2`), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber (wired to `<u>IC_TELEM</u>` `d0` on `XFMR_4` **Green**) to verify `100–105 kPa` (`Mode = 14` `Pa`) and `20–40 °C` (`Mode = 4` `°C`).
-- [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, `Mode = 10` for `0`–`10` including separate Astroloy `9` & Stellite `10`) + **1x as Logic Button** (`<u>BTN_CONFIRM</u>`).
+- [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, **`Mode = 11`** for `0`–`11`: `0` = Expel, `1` = Purge, `2`–`11` = Alloys including Astroloy `10` & Stellite `11`) + **1x button** (currently placed as **Important Button** `<u>BTN_CONFIRM</u>`, `StructureEmergencyButton` `1668452680`).
 - [ ] **5x `Kit (Logic Memory)`** — 3x on `XFMR_4` **Green** (`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`) + 2x on `XFMR_5` **Yellow** (`<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`).
 - [ ] **48x `Kit (Console)`** — Place all **48x as 24x Medium LED Display** (`2x` consoles each -> `StructureConsoleLED1x2Side` / `StructureConsoleLED1x2` / `StructureConsoleLED1x2Back`): `<u>LED_PREVIEW</u>` (`Mode = 10`), `<u>LED_PREP</u>` (`Mode = 10` + Ready Color), `<u>LED_TEMP</u>` (`Mode = 4` + Tolerance Color), `<u>LED_PRESS</u>` (`Mode = 2` + Tolerance Color), `<u>LED_ROOM_PRESS</u>` (`Mode = 14` `Pa`), `<u>LED_ROOM_TEMP</u>` (`Mode = 4` `°C`), plus **18x twin `<u>LED_GAS_*</u>` (`Mode = 13` `mol`)** (`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` — 1 set at tank bank + 1 set in control room).
 - [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
@@ -136,5 +136,5 @@
 - [ ] **`IceDemandController.md`** — Pinouts, Labeller setup (`VEND_ICE`, `ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`), `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
 - [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
 - [ ] **`AF_Recipe_Controller.md`** — Furnace Control, Memory, Status Display & Safety Guard reference, `AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Manifold_Guard.ic10`, and non-furnace `Gas_Telemetry_Displays.ic10`.
-- [ ] **`AlloyRecipes.md`** — `F1`-verified alloy smelting windows, controller targets (`0`–`10`), ore ratios, and `± 25 K` / `± 250 kPa` color bands.
+- [ ] **`AlloyRecipes.md`** — `F1`-verified alloy smelting windows, controller targets (`0`–`11`), ore ratios, and `± 25 K` / `± 250 kPa` color bands.
 - [ ] **`PreparingForAdvanceFurnace.md`** — Mining stack counts, ingot smelting list, `3×` pipe/cable distance calculations, and printer fabrication queues.
