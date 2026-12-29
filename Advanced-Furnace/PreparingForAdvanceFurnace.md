@@ -121,6 +121,7 @@ Every pipe connection across all 5 Subsystem Build Pages and the Counterflow HX 
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
 - [ ] **5x `Kit (Logic Memory)`** *(`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`, `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)* — `25 g Iron`, `10 g Copper`, `5 g Gold`
 - [ ] **2x `Kit (Logic I/O)`** *(1x Logic Dial `DIAL_RECIPE`, **`Mode = 11`** + button — or `Kit (Logic Switch)` for **Important Button** `<u>BTN_CONFIRM</u>` `StructureEmergencyButton`)* — `10 g Iron`, `4 g Copper`, `2 g Gold`
+- [ ] **1x `Kit (Logic Switch)`** *(Lever `SW_EJECT` on `IC_FURN` `d5` — ejects ingots without purging gas; 2x if also placing Important Button)*
 - [ ] **1x `Kit (Sensor)`** *(Gas Sensor `GAS_SENSOR_CHAMBER`)* — `5 g Iron`, `5 g Copper`, `2 g Gold`
 
 ### Autolathe

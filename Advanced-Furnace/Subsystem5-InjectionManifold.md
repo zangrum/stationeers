@@ -14,6 +14,7 @@
   * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
 * **Split Operator Control, Memory Interface & 24-Screen Medium LED Telemetry Wall (`48x Kit (Console)` Total):**
   * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 11`) & `<u>BTN_CONFIRM</u>` (Important Button `StructureEmergencyButton`):** Turn `DIAL_RECIPE` (`0` = Expel [gas + ore], `1` = Purge [gas only], `2`–`11` = Alloys including separate `10` Astroloy & `11` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
+  * **`SW_EJECT` (`d5` on `IC_FURN`, Lever / `Kit (Logic Switch)`):** Flip **On** to open the furnace mould (`Open = 1`) and dump finished ingots into the output chute **without** purging hot pressurized gas; flip **Off** before loading the next batch.
   * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`) and `IC_AF_LED` (`AF_Status_Displays.ic10`).
   * **`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD` & `IC_TELEM` (`5x Kit (IC Housing)`):** 4 dedicated furnace controllers (`IC_UI` selection/memory, `IC_FURN` closed-loop `± 25 K` / `± 250 kPa` regulation, `IC_AF_LED` status values & colors, `IC_GRD` manifold auto-ignition safety) plus separate non-furnace `IC_TELEM` (twin `TotalMoles` gas & room telemetry) sharing `XFMR_4` (**Green**).
   * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** `IC_UI` sets preview text/color and `LED_PREP` string hash; `IC_AF_LED` sets `LED_PREP` color (**Red** Expel, **White** Purge, **Green** ready within `± 21.25 K` & `± 212.5 kPa`, **Yellow** conditioning).
@@ -62,6 +63,7 @@ flowchart LR
 
     DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=11 | UI d0)"]
     BTN["<b><u>BTN_CONFIRM</u></b><br/>(Important Button | UI Batch lbn)"]
+    EJECT["<b>SW_EJECT</b><br/>(Lever | Furn d5 -> Open)"]
     IC_UI["<b>IC_UI</b><br/>(IC Housing: AF_UI_Controller.ic10)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     IC_FURN["<b>IC_FURN</b><br/>(IC Housing: AF_Furnace_Controller.ic10)"]
@@ -109,8 +111,8 @@ flowchart LR
     AF_IN -- "[Orange]" --> PA_AF_IN
     PA_AF_IN -- "[Orange]" --> OUT_AF
 
-    %% Links 27-36: Split UI, Memory Interface, Status LEDs, Telemetry & Furnace Regulation (Green Data)
-    DIAL -. "Preview 0-10 [Green Data]" .-> IC_UI
+    %% Links 27-37: Split UI, Memory Interface, Status LEDs, Telemetry & Furnace Regulation (Green Data)
+    DIAL -. "Preview 0-11 [Green Data]" .-> IC_UI
     BTN -. "Confirm [Green Data]" .-> IC_UI
     IC_UI -. "Preview + Prep Hash [Green Data]" .-> LED_UI
     IC_UI -. "Write Targets [Green Data]" .-> MEMS
@@ -120,6 +122,7 @@ flowchart LR
     IC_AF_LED -. "Live K / kPa + Color [Green Data]" .-> LED_GAUGE
     IC_TELEM -. "9x TotalMoles + Room Gauges [Green Data]" .-> LED_TWIN
     PA_AF_IN -. "Manifold Safety [Green Data]" .-> IC_GRD
+    EJECT -. "Eject Ingots (Keep Gas) [Green Data]" .-> IC_FURN
 
     %% Boundary & Pipe Node Styling
     style IN_O2 fill:#3a3f44,stroke:#ecf0f1,stroke-width:3px,color:#fff
@@ -132,6 +135,7 @@ flowchart LR
     style OUT_AF fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style DIAL fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style BTN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style EJECT fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style IC_UI fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style MEMS fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style IC_FURN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
@@ -150,5 +154,5 @@ flowchart LR
     linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
-    linkStyle 27,28,29,30,31,32,33,34,35,36 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 27,28,29,30,31,32,33,34,35,36,37 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
 ```

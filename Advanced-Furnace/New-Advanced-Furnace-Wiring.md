@@ -170,7 +170,7 @@ flowchart LR
 ---
 
 ## Block 4: Furnace, Split UI/Furnace/Status/Guard & Telemetry Controllers (`XFMR_4` — Green + White Data)
-*All 5 IC housings (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD`, and non-furnace `IC_TELEM`), `DIAL_RECIPE`, `<u>BTN_CONFIRM</u>`, the 3 Logic Memory chips, `GAS_SENSOR_CHAMBER` (`Telem d0`), all 4 `10 L` stub Pipe Analyzers, all 9 tank-header `<u>PA_DISP_*</u>` analyzers, and all 24 Medium LED Displays share the **Green** Power + Data bus behind `XFMR_4`.*
+*All 5 IC housings (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD`, and non-furnace `IC_TELEM`), `DIAL_RECIPE`, `<u>BTN_CONFIRM</u>`, `SW_EJECT` (`Furn d5`), the 3 Logic Memory chips, `GAS_SENSOR_CHAMBER` (`Telem d0`), all 4 `10 L` stub Pipe Analyzers, all 9 tank-header `<u>PA_DISP_*</u>` analyzers, and all 24 Medium LED Displays share the **Green** Power + Data bus behind `XFMR_4`.*
 
 ```mermaid
 flowchart LR
@@ -184,6 +184,7 @@ flowchart LR
 
     DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 11)"]
     BTN["<b><u>BTN_CONFIRM</u></b> (UI Batch lbn)"]
+    EJECT["<b>SW_EJECT</b> (Furn d5 | Lever)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
     SENS_CH["<b>GAS_SENSOR_CHAMBER</b> (Telem d0)"]
     PA_GUARD["<b>PA_AF_IN</b> (Grd d0)"]
@@ -212,14 +213,15 @@ flowchart LR
     BUS_4 -- "[Green]" --> LEDS_CTRL
     BUS_4 -- "[Green]" --> LEDS_TWIN
 
-    %% 16-17: Advanced Furnace (Green Power Port + White Data-Only Port)
+    %% 16-18: Advanced Furnace (Green Power Port + White Data-Only Port) & Eject Lever
     BUS_4 -- "Power Port [Green]" --> AF
     BUS_4 -. "Data-Only Port [White]" .-> AF
+    BUS_4 -- "[Green]" --> EJECT
 
     style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style BUS_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#2ecc71,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18 stroke:#2ecc71,stroke-width:3px
     linkStyle 17 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
 ```
 
@@ -290,6 +292,7 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_EXH_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_MIX_BUS_HX` | Pipe Analyzer *(Duplicate #2)* | `HX_Controller.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `BTN_CONFIRM` | **Important Button** (`StructureEmergencyButton`, `1668452680`) | `AF_UI_Controller.ic10` (`lbn`) |
+  | **Block 4 (`XFMR_4` — Green)** | `SW_EJECT` | **Lever** (`Kit (Logic Switch)`) | `AF_Furnace_Controller.ic10` (`d5`, `Setting` → `Open = 1` without purging gas) |
   | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_TEMP` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `MEM_TGT_PRESS` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |
   | **Block 4 (`XFMR_4` — Green)** | `MEM_SEL_RECIPE` | Logic Memory *(`Kit (Logic Memory)`)* | `AF_UI_Controller.ic10` (`sbn`), `AF_Furnace_Controller.ic10` (`lbn`), `AF_Status_Displays.ic10` (`lbn`) |

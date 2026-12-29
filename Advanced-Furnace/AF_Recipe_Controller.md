@@ -1,7 +1,7 @@
 # Automated Advanced Furnace Controls, Memory Interface & Smelt Controllers
 
 * **UI & Selection Script:** [AF_UI_Controller.ic10](./AF_UI_Controller.ic10) (`IC_UI`, `92` lines — Dial, Confirm Button, `LED_PREVIEW` & `LED_PREP` `STR(...)` Text)
-* **Furnace Regulation Script:** [AF_Furnace_Controller.ic10](./AF_Furnace_Controller.ic10) (`IC_FURN`, `115` lines — Closed-Loop `± 25 K` / `± 250 kPa` Controller + Cold Start Spark + `EXPEL`/`PURGE`)
+* **Furnace Regulation Script:** [AF_Furnace_Controller.ic10](./AF_Furnace_Controller.ic10) (`IC_FURN`, `114` lines — Closed-Loop `± 25 K` / `± 250 kPa` Controller + Cold Start Spark + `EXPEL`/`PURGE` + `SW_EJECT` Lever)
 * **Furnace Status & Color Script:** [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED`, `111` lines — `LED_PREP` Color, `LED_TEMP` & `LED_PRESS` Values/Colors)
 * **Safety Watchdog Script:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`IC_GRD` / `AF_Manifold_Guard.ic10`, `58` lines — Input Manifold Auto-Ignition Lockout)
 * **Gas & Room Telemetry Script *(non-furnace, shares `XFMR_4` Green)*:** [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10) (`IC_TELEM`, `86` lines — Twin `TotalMoles` `Mode = 13` Gas Displays & Furnace Room Gauges)
@@ -17,8 +17,8 @@ The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`
    * Reads **`DIAL_RECIPE`** (`d0`, **`Mode = 11`** for `0`–`11`: `0` = **`EXPEL`**, `1` = **`PURGE`**, `2`–`11` = Alloys including **Astroloy** `10` and **Stellite** `11`; safe boot default = **`1` `PURGE`**) and **`<u>BTN_CONFIRM</u>`** (**Important Button** `StructureEmergencyButton` `1668452680`, read via `lbn`). No `AF` pin required.
    * Shows the unconfirmed dial selection in real time on **`<u>LED_PREVIEW</u>`** (`Mode = 10` string mode) in **Green (`Color = 2`)** when matching the active recipe or **Yellow (`Color = 5`)** while unconfirmed.
    * When **`<u>BTN_CONFIRM</u>`** is pressed, commits the confirmed recipe ID to **`<u>MEM_SEL_RECIPE</u>`**, writes target Kelvin temperature to **`<u>MEM_TGT_TEMP</u>`**, writes target kPa pressure to **`<u>MEM_TGT_PRESS</u>`**, and writes **`<u>LED_PREP</u>`**'s `On`, `Mode = 10`, and `Setting` packed ASCII `STR(...)` value (max `6` chars; leaving `Color` exclusively to `IC_AF_LED`).
-2. **`AF_Furnace_Controller.ic10` (`IC_FURN`, `115` lines — Closed-Loop Temperature/Pressure Controller):**
-   * Reads **`<u>MEM_TGT_TEMP</u>`**, **`<u>MEM_TGT_PRESS</u>`**, and **`<u>MEM_SEL_RECIPE</u>`** via `lbn` (`0` = `EXPEL`: evacuates gas **and** sets `Open = 1` to dump ores/reagents; `1` = `PURGE`: evacuates gas only with `Open = 0`; `2`–`11` = Active Smelt with `Open = 0`). Forces `s furnace On 1` every tick, floors the `need_heat` combustion ceiling at `0.5 * rTgtPress` so low-pressure alloys (Steel/Electrum/Solder) still fire `CH4`/`O2`, and runs `cold_spark` (`s furnace Activate 1` when `rCurTemp < 573.15 K`, `rCurTemp < rTgtTemp - 12.5`, and `rCurPress >= 50 kPa`) for enclosed cold starts. Actively regulates within **`± 12.5 K`** / **`-125 kPa` to `+250 kPa`**, trims over-pressure above **`+250 kPa`** with `F_PUMP`, and calls `Activate` once inside band. No LED writes.
+2. **`AF_Furnace_Controller.ic10` (`IC_FURN`, `114` lines — Closed-Loop Temperature/Pressure Controller):**
+   * Reads **`<u>MEM_TGT_TEMP</u>`**, **`<u>MEM_TGT_PRESS</u>`**, and **`<u>MEM_SEL_RECIPE</u>`** via `lbn` (`0` = `EXPEL`: evacuates gas **and** sets `Open = 1` to dump ores/reagents; `1` = `PURGE`: evacuates gas only with `Open = 0`; `2`–`11` = Active Smelt with `Open = 0`), plus **`SW_EJECT`** (`d5`, Lever / `Kit (Logic Switch)`, guarded by `bdns`) OR'd into `Open` so finished ingots can be dumped between loads without purging hot gas. Forces `s furnace On 1` every tick, floors the `need_heat` combustion ceiling at `0.5 * rTgtPress` so low-pressure alloys (Steel/Electrum/Solder) still fire `CH4`/`O2`, and runs `cold_spark` (`s furnace Activate 1` when `rCurTemp < 573.15 K`, `rCurTemp < rTgtTemp - 12.5`, and `rCurPress >= 50 kPa`) for enclosed cold starts (`Activate` is igniter spark only, not ingot eject). Actively regulates within **`± 12.5 K`** / **`-125 kPa` to `+250 kPa`** and trims over-pressure above **`+250 kPa`** with `F_PUMP`. No LED writes.
 3. **`AF_Status_Displays.ic10` (`IC_AF_LED`, `111` lines — Furnace Status Values & Color Monitor):**
    * Reads **`AF`** (`d0`), **`<u>MEM_TGT_TEMP</u>`**, **`<u>MEM_TGT_PRESS</u>`**, and **`<u>MEM_SEL_RECIPE</u>`**.
    * Writes **`<u>LED_PREP</u>` `Color` only**: **Red (`Color = 4`)** in `EXPEL` (`0`), **White (`Color = 6`)** in `PURGE` (`1`), **Green (`Color = 2`)** when neither gauge is Red (**`≤ ± 21.25 K`** and **`≤ ± 212.5 kPa`**), or **Yellow (`Color = 5`)** while conditioning.
@@ -53,11 +53,12 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
 ### 2. `IC_FURN` (`AF_Furnace_Controller.ic10`) Pinout
 | Pin / Label | Diagram Tag | Device Type | Role |
   | :--- | :--- | :--- | :--- |
-  | **`d0`** | `AF` | Advanced Furnace *(2-Port)* | Forces `On = 1`, reads `Temperature`/`Pressure`, sets `SettingInput`/`SettingOutput`/`Open` (`1` in `EXPEL`), and triggers `Activate` (`cold_spark` & inside target band). |
+  | **`d0`** | `AF` | Advanced Furnace *(2-Port)* | Forces `On = 1`, reads `Temperature`/`Pressure`, sets `SettingInput`/`SettingOutput`/`Open` (`1` in `EXPEL` or when `SW_EJECT` is On), and triggers `Activate` (`cold_spark` ignition only). |
   | **`d1`** | `VALVE_CH4` | Digital Valve | Injects `10 L` `CH4` slugs for combustion heating (`2:1` `O2:CH4`). |
   | **`d2`** | `VALVE_O2` | Digital Valve | Injects `10 L` `O2` slugs paired with `VALVE_CH4`. |
   | **`d3`** | `VALVE_N2_HOT` | Digital Valve | Injects `10 L` `≥ 2,447.5 K` `N2_HOT` slugs to raise temp/pressure safely without fuel. |
   | **`d4`** | `VALVE_N2_COLD` | Digital Valve | Injects `10 L` `~18 °C` `N2_COLD` slugs to cool excess temperature while holding pressure. |
+  | **`d5`** | `SW_EJECT` | Lever (`Kit (Logic Switch)`) | Reads `Setting` (guarded by `bdns`); OR'd with `EXPEL` (`0`) to hold `Open = 1` and dump ingots without purging gas. |
   | **Label `<u>MEM_TGT_TEMP</u>`** | `MEM_TGT_TEMP` | Logic Memory | Read via `lbn` for target Kelvin temperature. |
   | **Label `<u>MEM_TGT_PRESS</u>`** | `MEM_TGT_PRESS` | Logic Memory | Read via `lbn` for target kPa pressure. |
   | **Label `<u>MEM_SEL_RECIPE</u>`** | `MEM_SEL_RECIPE` | Logic Memory | Read via `lbn` (`0` = `EXPEL` opens mould `Open = 1`; `1` = `PURGE` keeps `Open = 0`). |
@@ -159,7 +160,7 @@ stateDiagram-v2
 | + 9 `Pa` displays *(compacted stack loop)* | `~80–90` | Yes | Fits `mol` + `Pa` + room gauges on **1 chip**, *no furnace logic*. |
 | + 9 `Pa` displays + Furnace LED colors *(compacted)* | `~115–125+` | **No / Risky** | Exceeds target cap and couples storage telemetry to furnace control. |
 
-**Implemented Split:** Added **1 new IC10 housing (`IC_AF_LED` — `AF_Status_Displays.ic10`, `111` lines)** dedicated to furnace status displays and colors. Removing LED display/color code from `AF_UI_Controller.ic10` (`92` lines) and `AF_Furnace_Controller.ic10` (`115` lines) makes every furnace controller single-purpose and comfortably under `115` lines.
+**Implemented Split:** Added **1 new IC10 housing (`IC_AF_LED` — `AF_Status_Displays.ic10`, `111` lines)** dedicated to furnace status displays and colors. Removing LED display/color code from `AF_UI_Controller.ic10` (`92` lines) and `AF_Furnace_Controller.ic10` (`114` lines) makes every furnace controller single-purpose and comfortably under `115` lines.
 
 ### Active Role Split (`XFMR_4` — Green Network)
 
@@ -167,7 +168,7 @@ stateDiagram-v2
 | Housing / Script | Lines | Single Responsibility | Pins / Labels |
 | :--- | :---: | :--- | :--- |
 | **`IC_UI`** (`AF_UI_Controller.ic10`) | `92` | Alloy selection (`0`=`EXPEL`, `1`=`PURGE`, `2`–`11`=Alloys), preview text, confirm button (`StructureEmergencyButton`), and Memory writer | `d0 = DIAL_RECIPE` (`Mode = 11`); `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Setting` + `Color`), `LED_PREP` (`Setting` hash only) |
-| **`IC_FURN`** (`AF_Furnace_Controller.ic10`) | `115` | Closed-loop temp/pressure regulation, `On = 1`, `cold_spark`, and `EXPEL` (`Open = 1`) / `PURGE` (`Open = 0`) | `d0 = AF`, `d1 = VALVE_CH4`, `d2 = VALVE_O2`, `d3 = VALVE_N2_HOT`, `d4 = VALVE_N2_COLD`; `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `PA_STUB_*`, `F_PUMP` |
+| **`IC_FURN`** (`AF_Furnace_Controller.ic10`) | `114` | Closed-loop temp/pressure regulation, `On = 1`, `cold_spark`, `EXPEL` (`Open = 1`) / `PURGE` (`Open = 0`), and `SW_EJECT` lever | `d0 = AF`, `d1 = VALVE_CH4`, `d2 = VALVE_O2`, `d3 = VALVE_N2_HOT`, `d4 = VALVE_N2_COLD`, `d5 = SW_EJECT`; `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `PA_STUB_*`, `F_PUMP` |
 | **`IC_AF_LED`** (`AF_Status_Displays.ic10`) *(New)* | `111` | All furnace status values & colors (`LED_PREP` color + `LED_TEMP` & `LED_PRESS` value/color) | `d0 = AF`; `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREP` (`Color` only), `LED_TEMP` (`Setting` + `Color`), `LED_PRESS` (`Setting` + `Color`) |
 | **`IC_GRD`** (`AF_Manifold_Guard.ic10`) *(Existing)* | `58` | Input manifold auto-ignition safety lockout (slams fuel & oxidizer valves shut if fuel + oxidizer coexist `> 300 K`) | `d0 = PA_AF_IN`, `d1 = VALVE_O2`, `d2 = VALVE_CH4`, `d3 = VALVE_H2`, `d4 = VALVE_N2O`, `d5 = AF` *(configured & verified on standby)* |
 
