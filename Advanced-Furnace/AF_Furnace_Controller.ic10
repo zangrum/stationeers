@@ -1,22 +1,13 @@
 # Docs: AF_Recipe_Controller.md | Housing: IC_FURN | XFMR_4 (Green + White Data)
-# Regulation only; IC_AF_LED owns LED_TEMP / LED_PRESS displays & colors
+# d0=AF d1=VALVE_CH4 d2=VALVE_O2 d3=VALVE_N2_HOT d4=VALVE_N2_COLD d5=SW_EJECT
 alias furnace d0
 alias vCH4 d1
 alias vO2 d2
 alias vHot d3
 alias vCold d4
 alias swEject d5
-define HASH_MEM HASH("StructureLogicMemory")
-define NAME_MEM_T HASH("MEM_TGT_TEMP")
-define NAME_MEM_P HASH("MEM_TGT_PRESS")
-define NAME_MEM_R HASH("MEM_SEL_RECIPE")
 define HASH_PA HASH("StructurePipeAnalysizer")
-define NAME_STUB_O2 HASH("PA_STUB_O2")
-define NAME_STUB_CH4 HASH("PA_STUB_CH4")
 define NAME_STUB_HOT HASH("PA_STUB_HOT")
-define NAME_STUB_COLD HASH("PA_STUB_COLD")
-define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
-define NAME_FPUMP HASH("F_PUMP")
 alias rTgtTemp r0
 alias rTgtPress r1
 alias rCurTemp r2
@@ -42,9 +33,9 @@ move rFPumpOn 0
 move rInSet 100
 move rOutSet 0
 move rOpenMould 0
-lbn rTgtTemp HASH_MEM NAME_MEM_T Setting Average
-lbn rTgtPress HASH_MEM NAME_MEM_P Setting Average
-lbn rRecipe HASH_MEM NAME_MEM_R Setting Average
+lbn rTgtTemp HASH("StructureLogicMemory") HASH("MEM_TGT_TEMP") Setting Average
+lbn rTgtPress HASH("StructureLogicMemory") HASH("MEM_TGT_PRESS") Setting Average
+lbn rRecipe HASH("StructureLogicMemory") HASH("MEM_SEL_RECIPE") Setting Average
 l rCurTemp furnace Temperature
 l rCurPress furnace Pressure
 blez rTgtTemp purge_mode
@@ -61,9 +52,16 @@ need_heat:
 sub rTmp rTgtPress 2500.0
 mul rTmp2 rTgtPress 0.5
 max rTmp rTmp rTmp2
-bge rCurPress rTmp need_press_hot
-lbn rOpenCH4 HASH_PA NAME_STUB_CH4 Pressure Average
-lbn rOpenO2 HASH_PA NAME_STUB_O2 Pressure Average
+blt rCurPress rTmp fire_combust
+lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
+sge rOpenHot rOpenHot 2000.0
+lbn rTmp HASH_PA NAME_STUB_HOT Temperature Average
+sgt rTmp rTmp rTgtTemp
+and rOpenHot rOpenHot rTmp
+bnez rOpenHot cold_spark
+fire_combust:
+lbn rOpenCH4 HASH_PA HASH("PA_STUB_CH4") Pressure Average
+lbn rOpenO2 HASH_PA HASH("PA_STUB_O2") Pressure Average
 sge rOpenCH4 rOpenCH4 2000.0
 sge rOpenO2 rOpenO2 2000.0
 and rOpenCH4 rOpenCH4 rOpenO2
@@ -72,10 +70,7 @@ j cold_spark
 need_press_hot:
 lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
 sge rOpenHot rOpenHot 2000.0
-sub rTmp rTgtTemp 12.5
-blt rCurTemp rTmp cold_spark
 j apply_outputs
-
 # Cold start: spark CH4+O2 below 573.15 K auto-ignition
 cold_spark:
 bge rCurTemp 573.15 apply_outputs
@@ -83,21 +78,27 @@ blt rCurPress 50.0 apply_outputs
 s furnace Activate 1
 j apply_outputs
 need_cool:
-lbn rOpenCold HASH_PA NAME_STUB_COLD Pressure Average
+lbn rOpenCold HASH_PA HASH("PA_STUB_COLD") Pressure Average
 sge rOpenCold rOpenCold 2000.0
 j apply_outputs
-
 trim_overpress:
 move rOutSet 25
 move rFPumpOn 1
 j apply_outputs
-
 purge_mode:
 move rInSet 0
 move rOutSet 100
 move rFPumpOn 1
 seq rOpenMould rRecipe 0
 apply_outputs:
+lbn rTmp HASH_PA HASH("PA_DISP_HOT") Temperature Average
+sge rTmp rTmp 2200.0
+sbn HASH("StructurePressureRegulator") HASH("PR_HOT") On rTmp
+lbn rTmp HASH_PA HASH("PA_DISP_COLD") Temperature Average
+sgtz rTmp2 rTmp
+sle rTmp rTmp 300.0
+and rTmp rTmp rTmp2
+sbn HASH("StructurePressureRegulator") HASH("PR_COLD") On rTmp
 bdns swEject write_outs
 l rTmp swEject Setting
 select rOpenMould rTmp 1 rOpenMould
@@ -110,5 +111,5 @@ s vHot On rOpenHot
 s vCold On rOpenCold
 s furnace SettingInput rInSet
 s furnace SettingOutput rOutSet
-sbn HASH_PUMP_TURBO NAME_FPUMP On rFPumpOn
+sbn HASH("StructureTurboVolumePump") HASH("F_PUMP") On rFPumpOn
 j main
