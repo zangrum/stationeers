@@ -63,4 +63,12 @@ co2_press:
 sgt rTmp rPress 5.0
 and rCO2Heat rCO2Heat rTmp
 sbn HASH_HEATER HASH("HTR_CO2") On rCO2Heat
+
+# 4. RAD_N2_RET Cooled Return -> N2_RAW (<= 350 K & > 5 kPa)
+lbn rTemp HASH_PA HASH("PA_RET") Temperature Average
+lbn rPress HASH_PA HASH("PA_RET") Pressure Average
+sle rTmp rTemp 350.0
+sgt rTemp rPress 5.0
+and rTmp rTmp rTemp
+sbn HASH("StructureTurboVolumePump") HASH("PUMP_RET") On rTmp
 j main

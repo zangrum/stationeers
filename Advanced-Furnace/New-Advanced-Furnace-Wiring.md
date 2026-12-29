@@ -296,6 +296,8 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
   | **Block 2 (`XFMR_2` — Blue)** | `HTR_N2O` | Pipe Heater *(on `[Green]` `N2O` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
   | **Block 2 (`XFMR_2` — Blue)** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`lbn`) |
   | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
+  | **Block 2 (`XFMR_2` — Blue)** | `PA_RET` | Pipe Analyzer *(after `RAD_N2_RET`)* | `Storage_Bus_Heaters.ic10` (`lbn` `≤ 350 K` & `> 5 kPa`) |
+  | **Block 2 (`XFMR_2` — Blue)** | `PUMP_RET` | **Turbo Volume Pump** *(`100 L` max)* | `Storage_Bus_Heaters.ic10` (`sbn` drains to `N2_RAW`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_N2_RAW_HX` | Pipe Analyzer *(upstream of `PR_N2_RAW_FILL`)* | `HX_Controller.ic10` (`lbn` `≥ 2,000 kPa`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lbn` `≤ 10.0 mol`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn` dynamic `4.4 mol/t`) |

@@ -18,6 +18,8 @@ This subsystem splits the `XFMR_2` (**Blue**) thermal conditioning network acros
    * Measures the `[Green]` `N2O` storage header directly via **`<u>PA_HTR_N2O</u>`** (`lbn`)—turning `<u>HTR_N2O</u>` `On` when `N2O` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)** to prevent `N2O` liquefaction up to `5.0 MPa`.
 4. **Dedicated `CO2` Storage Line Heater (`<u>HTR_CO2</u>` + `<u>PA_HTR_CO2</u>` in `Storage_Bus_Heaters.ic10` on `<u>IC_STORAGE_TEMP</u>`):**
    * Measures the `[Grey]` `CO2` storage header directly via **`<u>PA_HTR_CO2</u>`** (`lbn`)—turning `<u>HTR_CO2</u>` `On` when `CO2` pressure is `> 5 kPa` and temperature dips below **`295 K` (`22 °C`)**, and shutting off at **`298 K` (`25 °C`)** to prevent `CO2` liquefaction up to `5.0 MPa`.
+5. **`RAD_N2_RET` Cooled Return Pump (`<u>PA_RET</u>` + `<u>PUMP_RET</u>` in `Storage_Bus_Heaters.ic10` on `<u>IC_STORAGE_TEMP</u>`):**
+   * Isolates `N2_RAW` from the `RAD_N2_RET` vacuum radiator return line (fed by `BPR_N2_HOT` and `VALVE_N2_TO_RAW`), turning **`<u>PUMP_RET</u>`** (`Turbo 100 L`) **On** only when `<u>PA_RET</u>` reads **`≤ 350 K` and `> 5 kPa`** so `N2_RAW` never super-cools or receives hot gas.
 
 ---
 
@@ -40,3 +42,5 @@ This subsystem splits the `XFMR_2` (**Blue**) thermal conditioning network acros
 | **`<u>IC_STORAGE_TEMP</u>`** | **`<u>HTR_N2O</u>`** | `HTR_N2O` | Pipe Heater *(Batch `sbn`)* | Warms `[Green]` `N2O` storage line independently when `< 295 K` (`22 °C`). |
 | **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PA_HTR_CO2</u>`** | `PA_HTR_CO2` | Pipe Analyzer *(on `[Grey]` `CO2` pipe)* | Read via `lbn` to measure `CO2` storage line temperature (`295–298 K`) and pressure (`> 5 kPa`). |
 | **`<u>IC_STORAGE_TEMP</u>`** | **`<u>HTR_CO2</u>`** | `HTR_CO2` | Pipe Heater *(Batch `sbn`)* | Warms `[Grey]` `CO2` storage line independently when `< 295 K` (`22 °C`). |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PA_RET</u>`** | `PA_RET` | Pipe Analyzer *(after `RAD_N2_RET`)* | Read via `lbn` (`≤ 350 K` & `> 5 kPa`) so `N2_RAW` stays isolated from vacuum radiators. |
+| **`<u>IC_STORAGE_TEMP</u>`** | **`<u>PUMP_RET</u>`** | `PUMP_RET` | **Turbo Volume Pump** (`100 L`, Batch `sbn`) | Drains cooled `RAD_N2_RET` return gas cleanly into `N2_RAW`. |

@@ -22,7 +22,7 @@ This **3-stage series Counterflow Heat Exchanger (`HX1 → HX2 → HX3`)** recov
    * **Emergency Force-Drain Override:** If `PA_EXH_IN ≥ 40,000 kPa`, latches **Fresh Cold Draw** until `PA_EXH_IN ≤ 30,000 kPa` so `EXH_HOT` can never back up toward `60 MPa`.
 4. **Zero-Gas-Loss Output Diverter & Radiator Return:**
    * After `<u>PUMP_N2_OUT</u>`, mutually exclusive Digital Valves **`<u>VALVE_N2_TO_HOT</u>`** and **`<u>VALVE_N2_TO_RAW</u>`** route output to `N2_HOT` only when `PA_N2_HOT < 10.0 mol` **and** (`≤ 0.10 mol` or `T(N2_OUT) ≥ T(N2_HOT) − 100 K`).
-   * Otherwise (cool-exhaust batches like Solder `500 K`, or full `N2_HOT` overflow), **`<u>VALVE_N2_TO_RAW</u>`** — along with **`BPR_N2_HOT` (`45 MPa`)** over-pressure relief — discharges through a **Luna vacuum radiator return line** (`1–2x Medium Radiator`, plain pipe, cooled `≤ 350 K`) straight back into **`N2_RAW`**. Zero gas is vented to atmosphere and neither `MIX_BUS` nor `N2_RAW` heats up.
+   * Otherwise (cool-exhaust batches like Solder `500 K`, or full `N2_HOT` overflow), **`<u>VALVE_N2_TO_RAW</u>`** — along with **`BPR_N2_HOT` (`45 MPa`)** over-pressure relief — discharges through **`RAD_N2_RET`** (`1–2x Medium Radiator`, plain pipe) → **`<u>PA_RET</u>`** → **`<u>PUMP_RET</u>`** (Turbo `100 L`, **`XFMR_2` Blue**, driven by `IC_STORAGE_TEMP` / [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10)) back into **`N2_RAW`**, opening only when **`PA_RET ≤ 350 K` and `> 5 kPa`** so `N2_RAW` is completely isolated from the radiator (no super-cooling, no hot gas return, zero gas lost).
 
 ---
 
@@ -58,8 +58,10 @@ flowchart LR
     PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(<= 10.0 mol cap)"]
     N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] Best-Effort Hot | 6,040 mol")]
     BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa)"]
-    RAD_RET["<b>RAD_N2_RET</b><br/>(1-2x Med Rad in Vacuum <= 350 K)"]
-    OUT_RAW(["Return to N2_RAW [Black]<br/>(Zero Gas Lost)"])
+    RAD_RET["<b>RAD_N2_RET</b><br/>(1-2x Med Rad in Vacuum)"]
+    PA_RET["<b><u>PA_RET</u></b><br/>(XFMR_2 Blue | <= 350 K)"]
+    PUMP_RET["<b><u>PUMP_RET</u></b><br/>(Turbo 100 L | XFMR_2 Blue)"]
+    OUT_RAW(["Return to N2_RAW [Black]<br/>(Isolated, Zero Gas Lost)"])
     OUT_HOT(["To Subsystem 5:<br/>Tank Hot N2 [Black/Red]"])
 
     %% Links 0-5: Hot Exhaust Series Chain (Hot -> Cold)
@@ -98,7 +100,9 @@ flowchart LR
     N2_HOT -- "[Black/Red]" --> OUT_HOT
     BPR_HOT -- "Excess [Black/Red]" --> RAD_RET
     V_TO_RAW -- "Cool/Full Overflow [Black/Red]" --> RAD_RET
-    RAD_RET -- "<= 350 K [Black]" --> OUT_RAW
+    RAD_RET -- "[Black]" --> PA_RET
+    PA_RET -- "[Black]" --> PUMP_RET
+    PUMP_RET -- "<= 350 K [Black]" --> OUT_RAW
 
     %% Node Styling
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
@@ -116,7 +120,7 @@ flowchart LR
     %% Pipe Colors
     linkStyle 0,1,2,3,4 stroke:#9b59b6,stroke-width:3px
     linkStyle 5,6,7,8,9 stroke:#a0522d,stroke-width:3px
-    linkStyle 10,11,12,13,14,29 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 10,11,12,13,14,29,30,31 stroke:#7f8c8d,stroke-width:3px
     linkStyle 15,16,17,18,19,20,21,22,23,24,25,26,27,28 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
 ```
 
@@ -138,6 +142,8 @@ flowchart LR
 | **Label `<u>PUMP_N2_OUT</u>`** | `PUMP_N2_OUT` | **Turbo Volume Pump** (`100 L`) | Controlled via `sbn` (`On` + dynamic `4.4 mol/tick` `Setting`). |
 | **Label `<u>PUMP_EXH_OUT</u>`** | `PUMP_EXH_OUT` | **Turbo Volume Pump** (`100 L`) | Controlled via `sbn` (`On` + dynamic `4.0 mol/tick` `Setting`, `≤ 350 K`). |
 | **Label `<u>VALVE_N2_TO_HOT</u>`** | `VALVE_N2_TO_HOT` | Digital Valve (`StructureDigitalValve`) | Opens when routing output to `N2_HOT` (`Reheat` or hot `Fresh` under `10.0 mol`). |
-| **Label `<u>VALVE_N2_TO_RAW</u>`** | `VALVE_N2_TO_RAW` | Digital Valve (`StructureDigitalValve`) | Opens when routing cool or full-tank overflow through `RAD_N2_RET` back to `N2_RAW`. |
+| **Label `<u>VALVE_N2_TO_RAW</u>`** | `VALVE_N2_TO_RAW` | Digital Valve (`StructureDigitalValve`) | Opens when routing cool or full-tank overflow through `RAD_N2_RET`. |
+| **Label `<u>PA_RET</u>` *(Blue!)*** | `PA_RET` | Pipe Analyzer (**`XFMR_2` Blue**) | Read by `IC_STORAGE_TEMP` (`Storage_Bus_Heaters.ic10`) to isolate `N2_RAW` from `RAD_N2_RET`. |
+| **Label `<u>PUMP_RET</u>` *(Blue!)*** | `PUMP_RET` | **Turbo Volume Pump** (`100 L`, **`XFMR_2` Blue**) | Drains `RAD_N2_RET` into `N2_RAW` when `<u>PA_RET</u> ≤ 350 K` and `> 5 kPa`. |
 
 *(Optional failsafe: add a `55 MPa` `BPR` → exterior Passive Vent on `N2_HOT` / `EXH_HOT` as a burst-only last resort.)*
