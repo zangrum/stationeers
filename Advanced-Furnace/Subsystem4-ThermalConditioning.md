@@ -18,7 +18,7 @@
     3. **Transfer (`state_transfer`):** Runs **`<u>PUMP_N2_COLD</u>`** (`100 L` Turbo) to move the verified `≤ 291 K` batch into `N2_COLD` until `<u>PA_COOL_LOOP</u> ≤ 50 kPa` or `<u>PA_N2_COLD</u> ≥ min(9,920 mol, 10% × N2_RAW)`.
   * **`BPR_N2_COLD` (`45,000 kPa` / `45 MPa`):** Back-Pressure Regulator venting to an exterior Passive Vent as an over-pressure failsafe.
 * **High-Temperature Nitrogen (`N2_HOT` — Best-Effort Exhaust Heat, Zero-Gas-Loss Relief):**
-  * Heated via the **3-stage series Counterflow Heat Exchanger** ([HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)) with inline **`N2_HX_BUF`** (`6,000 L`), **`PR_N2_RAW_FILL`** (`d5`, `3,500 kPa`), **`PR_N2_RAW`** (`d3`, `3,500 kPa`), **`PR_REHEAT`** (`d4`, `3,500 kPa`, `ΔT +200 / +100 K`), **Turbo `100 L` `<u>PUMP_N2_OUT</u>`** (`4.4 mol/tick` dynamic), and **`<u>VALVE_N2_TO_HOT</u>` / `<u>VALVE_N2_TO_RAW</u>`** diverter.
+  * Heated via the **3-stage continuous-flow Counterflow Heat Exchanger** ([HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)) with inline **`N2_HX_BUF`** (`6,000 L`, **`<u>PA_N2_RAW_BUF</u>`**, **`<u>PR_N2_RAW_FILL</u>`** @ `3,500 kPa`), **4 Turbo `100 L` pumps** (`<u>PUMP_EXH_IN</u>`/`OUT` @ `4.0 mol/tick`, `<u>PUMP_N2_IN</u>`/`OUT` @ `4.4 mol/tick` — zero regulators in active HX loops, no `REHEAT`), and **both output diverters** (`<u>VALVE_EXH_TO_BUS</u>`/`LOOP` + `<u>VALVE_N2_TO_HOT</u>`/`RAW`) so gas never stops moving.
   * **`BPR_N2_HOT` (`45,000 kPa` / `45 MPa`)** and `<u>VALVE_N2_TO_RAW</u>` both return through a **Luna vacuum radiator line (`RAD_N2_RET`, `≤ 350 K`)** back into **`N2_RAW`** so zero gas is lost.
 
 ---
@@ -41,7 +41,7 @@ flowchart LR
     N2_COLD["<b>N2_COLD</b><br/>(Small Tank | 9,920 mol @ 18 C)"]
     BPR_COLD["<b>BPR_N2_COLD</b> (45 MPa)<br/>(Back-Pressure Reg -> Vent)"]
 
-    HX_SUB["<b>3-Stage Counterflow HX Sub-Assembly</b><br/>(N2_HX_BUF + HX1-3 + PR_EXH + BPR_EXH<br/>+ Turbo 4.4 mol/t + Diverter + IC_HX_RESET)"]
+    HX_SUB["<b>3-Stage Continuous-Flow HX</b><br/>(N2_HX_BUF + HX1-3 + 4x Turbo 4.0/4.4 mol/t<br/>+ EXH & N2 Diverters + IC_HX_RESET)"]
     PA_HOT["<b><u>PA_N2_HOT</u></b><br/>(Analyzer <= 6,040 mol | IC_HX lbn)"]
     N2_HOT["<b>N2_HOT</b><br/>(Small Tank | 6,040 mol Best-Effort)"]
     BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa)<br/>(-> RAD_N2_RET -> N2_RAW)"]

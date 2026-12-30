@@ -10,10 +10,10 @@
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
 - [ ] **1x `Kit (In-Line Tank Gas 1x3 (Insulated))`** *(`StructureInsulatedInLineTankGas1x3`, `-2106658858`, `360 L` inside `COOLER_LOOP` for larger chiller batches)*
 - [ ] **13x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_HX_BUF` + `N2_CHAMBER`)*
-- [ ] **25x `Kit (Pressure Regulator)`** *(Place **13x as Back-Pressure Regulator** `BPR_*` incl. `BPR_EXH` @ `200 kPa` & `BPR_EXH_EMPTY_TO_WASTE` reset bypass + **12x as Pressure Regulator** `PR_*` incl. `PR_EXH` @ `1,500 kPa`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, & `PR_REHEAT` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
-- [ ] **12x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `<u>F_PUMP</u>` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `<u>PUMP_EXH_OUT</u>` + 1x `<u>PUMP_N2_OUT</u>` [dynamic `4.0`/`4.4 mol/t`] + 1x `<u>PUMP_N2_COLD</u>` @ `100 L`)*
+- [ ] **20x `Kit (Pressure Regulator)`** *(Place **11x as Back-Pressure Regulator** `BPR_*` + **9x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs — continuous-flow HX uses Turbo pumps instead of regulators)*
+- [ ] **14x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `<u>F_PUMP</u>` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 4x HX continuous-flow pumps `<u>PUMP_EXH_IN</u>`, `<u>PUMP_EXH_OUT</u>`, `<u>PUMP_N2_IN</u>`, `<u>PUMP_N2_OUT</u>` [dynamic `4.0`/`4.4 mol/t`] + 1x `<u>PUMP_N2_COLD</u>` @ `100 L`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump: `<u>PUMP_BASE_WASTE</u>` transferring base `Pol` + `N2O` into `MIX_BUS`)*
-- [ ] **8x `Kit (Pipe Valve)`** *(Place all **8x as Digital Valve** `VALVE_*` — `6x` manifold valves + `<u>VALVE_N2_TO_HOT</u>` + `<u>VALVE_N2_TO_RAW</u>`)*
+- [ ] **10x `Kit (Pipe Valve)`** *(Place all **10x as Digital Valve** `VALVE_*` — `6x` manifold valves + `<u>VALVE_EXH_TO_BUS</u>` + `<u>VALVE_EXH_TO_LOOP</u>` + `<u>VALVE_N2_TO_HOT</u>` + `<u>VALVE_N2_TO_RAW</u>`)*
 - [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
 - [ ] **5–6x `Kit (Medium Radiator)`** *(**3x `RAD_COOLER`** on `<u>COOLER</u>` waste loop + **1x `RAD_CHAMBER`** on Luna chamber loop + **1–2x `RAD_N2_RET`** on zero-gas-loss `N2_HOT`/`VALVE_N2_TO_RAW` return to `N2_RAW`)*
 - [ ] **12x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents + `BPR_N2_COLD` + optional `55 MPa` burst vent)*
@@ -110,14 +110,14 @@
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
 - [ ] **2x `Kit (Tank Insulated)`** (`EXH_HOT` + `N2_HX_BUF` Small `6,000 L`) — Buffers furnace exhaust and guarantees steady `3,500 kPa` `N2` supply (`~16 min` buffered draw).
 - [ ] **7x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_RAW_BUF</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 6,040 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
-- [ ] **6x `Kit (Pressure Regulator)`** — **`<u>PR_EXH</u>`** (`1,500 kPa`), **`<u>BPR_EXH_EMPTY_TO_WASTE</u>`** (`0 kPa` reset bypass between `HX3` Output 1 and `BPR_EXH` → `EXH_HOT`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
-- [ ] **2x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_N2_TO_HOT</u>` and `<u>VALVE_N2_TO_RAW</u>`.
-- [ ] **2x `Kit (Turbo Volume Pump)`** (`<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t` + `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t`, `≤ 350 K`).
+- [ ] **1x `Kit (Pressure Regulator)`** — `<u>PR_N2_RAW_FILL</u>` (`3,500 kPa`, passive fill for `N2_HX_BUF`; zero regulators inside active HX loops).
+- [ ] **4x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_EXH_TO_BUS</u>`, `<u>VALVE_EXH_TO_LOOP</u>`, `<u>VALVE_N2_TO_HOT</u>`, and `<u>VALVE_N2_TO_RAW</u>`.
+- [ ] **4x `Kit (Turbo Volume Pump)`** (`<u>PUMP_EXH_IN</u>` & `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t` + `<u>PUMP_N2_IN</u>` & `<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
 - [ ] **54x `Kit (Pipe Insulated)`** — Isolates high-temp exhaust (`EXH_HOT`), reheat loop, and `N2_HOT` output (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–54)
 - [ ] **1x `Kit (Transformer)`** *(Placed as Small Transformer `XFMR_3`)* — Isolates the HX Controller data network from neighboring IC10 blocks.
-- [ ] **2x `Kit (IC Housing)`** (`<u>IC_HX</u>`, `<u>IC_HX_RESET</u>` with `d0 = IC_HX`) + **2x `Integrated Circuit (IC10)`** — `HX_Controller.ic10` automates `PR_EXH`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, `PR_REHEAT`, `BPR_EXH`, `<u>VALVE_N2_TO_HOT</u>`/`RAW`, `<u>PUMP_N2_OUT</u>`, and `<u>PUMP_EXH_OUT</u>`; `HX_Reset.ic10` resets defaults and safely clears `HX1–3` while `IC_HX` is `Off`.
+- [ ] **2x `Kit (IC Housing)`** (`<u>IC_HX</u>`, `<u>IC_HX_RESET</u>` with `d0 = IC_HX`) + **2x `Integrated Circuit (IC10)`** — `HX_Controller.ic10` drives continuous-flow `4.0`/`4.4 mol/t` Turbo pumps, both output diverters, and `PR_N2_RAW_FILL`; `HX_Reset.ic10` resets defaults and drains `HX1–3` via `VALVE_EXH_TO_LOOP` + `PUMP_EXH_OUT` while `IC_HX` is `Off`.
 - [ ] **6x `Cable Coil (Heavy)`** — 60 heavy cable segments (`3×` routing buffer) for HX pumps, valves, regulators, and analyzers.
   - [ ] Coils 1–6 (1–60 cables)
 
@@ -134,7 +134,7 @@
 - [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`IC_COLD`, `PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD` @ `9,920 mol`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `PA_N2_HOT` @ `6,040 mol`, `N2_HOT`, `BPR_N2_HOT`).
 - [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface, `CHUTE_DIV` diverter & 27-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, `CHUTE_DIV`, 3x `MEM_*`, 9x `PA_DISP_*`, 27x Medium LED Displays).
 - [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 64-item Labeller checklist.
-- [ ] **`HeatExhangerSubDiagram.md`** — 3-stage series Counterflow HX Mermaid diagram (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `PR_EXH`, `BPR_EXH` @ `200 kPa`, dynamic `4.0`/`4.4 mol/t` Turbo pumps, `ΔT +200/+100 K`, diverter + `RAD_N2_RET`), `HX_Controller.ic10`, and `HX_Reset.ic10`.
+- [ ] **`HeatExhangerSubDiagram.md`** — 3-stage continuous-flow Counterflow HX Mermaid diagram (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `PA_N2_RAW_BUF`, 4x Turbo `4.0`/`4.4 mol/t` pumps, exhaust & `N2` diverters + `RAD_N2_RET`), `HX_Controller.ic10`, and `HX_Reset.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle, Medium `...M` & Heavy `...L` filters) for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Zero-screw-pin Labeller setup and two-script split (`Cold_Tank_Chiller.ic10` on `IC_COLD` + `Storage_Bus_Heaters.ic10` on `IC_STORAGE_TEMP`).
 - [ ] **`IceDemandController.md`** — Pinouts, Labeller setup (`VEND_ICE`, `ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`), `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.

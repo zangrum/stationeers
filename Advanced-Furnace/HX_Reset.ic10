@@ -1,8 +1,8 @@
 # Docs: HeatExhangerSubDiagram.md | Housing: IC_HX_RESET | XFMR_3 (Purple)
 # d0=IC_HX (runs ONLY when IC_HX is Off; idle no-op whenever IC_HX is On)
-# Safe stop & reset: shuts ALL N2/reheat/inlet/MIX_BUS flow OFF, keeps analyzers
-# & BPR_N2_HOT On, empties HX1-3 exhaust straight back into EXH_HOT via
-# BPR_EXH_EMPTY_TO_WASTE (Input between HX3 & BPR_EXH, Output on PA_EXH_IN/EXH_HOT).
+# Safe stop & drain for continuous-flow HX: keeps all 7 analyzers & BPR_N2_HOT
+# On, stops N2/inlets/MIX_BUS, drains HX1-3 back into EXH_HOT via
+# VALVE_EXH_TO_LOOP + PUMP_EXH_OUT (zero N2 cycling, zero MIX_BUS heating).
 alias icHX d0
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PR HASH("StructurePressureRegulator")
@@ -16,41 +16,38 @@ yield
 l r0 icHX On
 bnez r0 main
 
-# 1. Pipe Analyzers -> Always ON
+# 1. Pipe Analyzers (all 7 Purple) -> Always ON
 sbn HASH_PA HASH("PA_EXH_IN") On 1
-sbn HASH_PA HASH("PA_N2_OUT") On 1
 sbn HASH_PA HASH("PA_EXH_OUT") On 1
 sbn HASH_PA HASH("PA_N2_RAW_HX") On 1
 sbn HASH_PA HASH("PA_N2_RAW_BUF") On 1
+sbn HASH_PA HASH("PA_N2_OUT") On 1
 sbn HASH_PA HASH("PA_N2_HOT") On 1
 sbn HASH_PA HASH("PA_MIX_BUS_HX") On 1
 
-# 2. Isolate EXH_HOT & shut ALL N2/MIX_BUS flow OFF; keep BPR_N2_HOT safe ON
-sbn HASH_PR HASH("PR_EXH") On 0
-sbn HASH_PR HASH("PR_EXH") Setting 1500.0
+# 2. Safe static defaults: BPR_N2_HOT ON, all inlets/N2/MIX_BUS paths OFF
 sbn HASH_BPR HASH("BPR_N2_HOT") On 1
 sbn HASH_BPR HASH("BPR_N2_HOT") Setting 45000.0
 sbn HASH_PR HASH("PR_N2_RAW_FILL") On 0
 sbn HASH_PR HASH("PR_N2_RAW_FILL") Setting 3500.0
-sbn HASH_PR HASH("PR_N2_RAW") On 0
-sbn HASH_PR HASH("PR_N2_RAW") Setting 3500.0
-sbn HASH_PR HASH("PR_REHEAT") On 0
-sbn HASH_PR HASH("PR_REHEAT") Setting 3500.0
-sbn HASH_BPR HASH("BPR_EXH") On 0
-sbn HASH_BPR HASH("BPR_EXH") Setting 200.0
-sbn HASH_PUMP HASH("PUMP_EXH_OUT") On 0
-sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting 10.0
-sbn HASH_VALVE HASH("VALVE_N2_TO_HOT") On 0
-sbn HASH_VALVE HASH("VALVE_N2_TO_RAW") On 0
+sbn HASH_PUMP HASH("PUMP_EXH_IN") On 0
+sbn HASH_PUMP HASH("PUMP_EXH_IN") Setting 10.0
+sbn HASH_PUMP HASH("PUMP_N2_IN") On 0
+sbn HASH_PUMP HASH("PUMP_N2_IN") Setting 10.0
 sbn HASH_PUMP HASH("PUMP_N2_OUT") On 0
 sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting 10.0
+sbn HASH_VALVE HASH("VALVE_EXH_TO_BUS") On 0
+sbn HASH_VALVE HASH("VALVE_N2_TO_HOT") On 0
+sbn HASH_VALVE HASH("VALVE_N2_TO_RAW") On 0
 
-# 3. Empty HX1-3 exhaust back to EXH_HOT (> 5 kPa & EXH_HOT < 50 MPa)
+# 3. Drain HX1-3 exhaust back to EXH_HOT via VALVE_EXH_TO_LOOP + PUMP_EXH_OUT
 lbn r1 HASH_PA HASH("PA_EXH_OUT") Pressure Average
 lbn r2 HASH_PA HASH("PA_EXH_IN") Pressure Average
 sgt r0 r1 5.0
 slt r3 r2 50000.0
 and r0 r0 r3
-sbn HASH_BPR HASH("BPR_EXH_EMPTY_TO_WASTE") Setting 0.0
-sbn HASH_BPR HASH("BPR_EXH_EMPTY_TO_WASTE") On r0
+sbn HASH_VALVE HASH("VALVE_EXH_TO_LOOP") On r0
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r0
+select r3 r0 20.0 10.0
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting r3
 j main
