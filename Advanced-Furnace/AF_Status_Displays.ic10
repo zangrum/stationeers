@@ -92,7 +92,7 @@ move rCol rColT
 move rMode 3
 jal write_num
 move rName LED_PRESS
-move rVal rCurPress
+mul rVal rCurPress 1000.0
 move rCol rColP
 move rMode 14
 jal write_num

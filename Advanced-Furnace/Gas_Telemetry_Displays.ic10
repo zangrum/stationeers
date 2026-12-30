@@ -13,7 +13,6 @@ alias rName r2
 alias rMode r3
 main:
 yield
-# 1. Furnace Chamber Pressure -> Control Room Display (Mode = 14 'Pa', 100-105 kPa)
 l rVal roomSensor Pressure
 move rCol COL_RED
 blt rVal 80.0 room_p_set
@@ -26,7 +25,6 @@ room_p_set:
 move rName HASH("LED_ROOM_PRESS")
 move rMode 14
 jal set_led_col
-# 2. Furnace Chamber Temp in Celsius -> Control Room Display (Mode = 4 'C', <= 40 C)
 l rVal roomSensor Temperature
 sub rVal rVal 273.15
 move rCol COL_GREEN
@@ -38,7 +36,6 @@ room_t_set:
 move rName HASH("LED_ROOM_TEMP")
 move rMode 4
 jal set_led_col
-# 3. Broadcast Each Gas Tank Header TotalMoles (Mode = 13 'mol') to Twin LEDs
 move rMode 13
 lbn rVal HASH_PA HASH("PA_DISP_N2") TotalMoles Average
 move rName HASH("LED_GAS_N2")
@@ -97,6 +94,9 @@ move rName HASH("LED_PRESS_POL")
 jal set_led
 j main
 set_led:
+bne rMode 14 set_led_raw
+mul rVal rVal 1000.0
+set_led_raw:
 sbn HASH_LED_SIDE rName On 1
 sbn HASH_LED_SIDE rName Mode rMode
 sbn HASH_LED_SIDE rName Setting rVal

@@ -32,7 +32,7 @@ Values in this file were verified directly in-game using **`F1` (Stationpedia)**
 | **`4`** | `°C` |
 | **`10`** | Packed ASCII string hash (`STR("...")`, max `6` chars) |
 | **`13`** | `mol` (`TotalMoles`) |
-| **`14`** | `Pa` (`Pressure`) |
+| **`14`** | `Pa` (`Pressure` — expects **`Pa`**; multiply IC10 `l ... Pressure` [`kPa`] by **`1000`**!) |
 
 ## Also Confirmed
 * **Alloy Recipe Windows:** Full `F1`-verified temperature and pressure windows live in [AlloyRecipes.md](./Advanced-Furnace/AlloyRecipes.md).
