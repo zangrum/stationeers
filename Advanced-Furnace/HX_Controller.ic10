@@ -1,8 +1,5 @@
-# Docs: HeatExhangerSubDiagram.md | Housing: IC_HX | XFMR_3 (Purple) - Zero Screw Pins
-# Labels: PA_EXH_IN PA_N2_OUT PA_EXH_OUT PA_N2_RAW_HX PA_N2_HOT PA_MIX_BUS_HX PR_EXH
-# PR_N2_RAW PR_REHEAT PR_N2_RAW_FILL VALVE_N2_TO_HOT VALVE_N2_TO_RAW PUMP_N2_OUT PUMP_EXH_OUT
-# r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP
-# r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=hotCap/flowRate sp=n2PumpLatch
+# HeatExhangerSubDiagram.md | IC_HX | XFMR_3 (Purple) | Zero Screw Pins
+# r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP r10=mode r11=exhForce r15=hotCap/flow sp=n2Latch
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP HASH("StructureTurboVolumePump")
@@ -25,6 +22,7 @@ lbn r7 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
 lbn r8 HASH_PA HASH("PA_N2_HOT") Pressure Average
 lbn r9 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
 sbn HASH_PR HASH("PR_EXH") On 1
+sbn HASH("StructureBackPressureRegulator") HASH("BPR_EXH_EMPTY_TO_WASTE") On 0
 lbn r15 HASH_PA HASH("PA_N2_RAW_HX") TotalMoles Average
 mul r15 r15 HOT_RAW_RATIO
 min r15 r15 MAX_HOT_MOL
@@ -36,6 +34,8 @@ lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
 sge r13 r13 2000.0
 slt r14 r7 r15
 or r14 r14 r11
+sgt r12 r2 350.0
+or r14 r14 r12
 and r13 r13 r14
 sbn HASH_PR HASH("PR_N2_RAW_FILL") On r13
 sgt r13 r1 10.0
@@ -47,9 +47,11 @@ and r13 r13 r14
 beqz r13 set_fresh
 sub r13 r0 r6
 beq r10 2 chk_reheat_stay
+bgt r2 330.0 set_fresh
 bge r13 200.0 set_reheat
 j set_fresh
 chk_reheat_stay:
+bgt r2 350.0 set_fresh
 bgt r13 100.0 set_reheat
 set_fresh:
 move r10 1
@@ -82,7 +84,6 @@ move r13 0
 write_div:
 sbn HASH("StructureDigitalValve") HASH("VALVE_N2_TO_HOT") On r12
 sbn HASH("StructureDigitalValve") HASH("VALVE_N2_TO_RAW") On r13
-# 5. Dynamic L/tick on PUMP_N2_OUT (ON >= 500 kPa / OFF <= 200 kPa)
 sge r13 r5 500.0
 select sp r13 1 sp
 sgt r13 r5 200.0
@@ -95,7 +96,6 @@ move r13 r4
 move r14 r5
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting r13
-# 6. Full 100 L/tick on PUMP_EXH_OUT (BPR_EXH paces; <= 350 K & MIX_BUS < 1 MPa)
 sgt r13 r3 5.0
 sle r14 r2 350.0
 and r13 r13 r14

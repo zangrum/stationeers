@@ -8,8 +8,9 @@
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200) | [ ] Stack 5 (201–250)
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–456)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
+- [ ] **1x `Kit (In-Line Tank Gas 1x3 (Insulated))`** *(`StructureInsulatedInLineTankGas1x3`, `-2106658858`, `360 L` inside `COOLER_LOOP` for larger chiller batches)*
 - [ ] **13x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_HX_BUF` + `N2_CHAMBER`)*
-- [ ] **24x `Kit (Pressure Regulator)`** *(Place **12x as Back-Pressure Regulator** `BPR_*` incl. `BPR_EXH` @ `200 kPa` + **12x as Pressure Regulator** `PR_*` incl. `PR_EXH` @ `1,500 kPa`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, & `PR_REHEAT` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
+- [ ] **25x `Kit (Pressure Regulator)`** *(Place **13x as Back-Pressure Regulator** `BPR_*` incl. `BPR_EXH` @ `200 kPa` & `BPR_EXH_EMPTY_TO_WASTE` reset bypass + **12x as Pressure Regulator** `PR_*` incl. `PR_EXH` @ `1,500 kPa`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, & `PR_REHEAT` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
 - [ ] **12x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `<u>F_PUMP</u>` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `<u>PUMP_EXH_OUT</u>` + 1x `<u>PUMP_N2_OUT</u>` [dynamic `4.0`/`4.4 mol/t`] + 1x `<u>PUMP_N2_COLD</u>` @ `100 L`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump: `<u>PUMP_BASE_WASTE</u>` transferring base `Pol` + `N2O` into `MIX_BUS`)*
 - [ ] **8x `Kit (Pipe Valve)`** *(Place all **8x as Digital Valve** `VALVE_*` — `6x` manifold valves + `<u>VALVE_N2_TO_HOT</u>` + `<u>VALVE_N2_TO_RAW</u>`)*
@@ -30,7 +31,7 @@
 - [ ] **19x `Integrated Circuit (IC10)`** *(12x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
 - [ ] **12x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX</u>`, `<u>IC_HX_RESET</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **32x `Kit (Pipe Analyzer)`** *(23x core process/stub/reserve analyzers + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers: `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`)*
+- [ ] **33x `Kit (Pipe Analyzer)`** *(24x core process/stub/reserve analyzers incl. `PA_N2_RAW_BUF` + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers: `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`)*
 - [ ] **54x `Kit (Console)`** *(Place all **54x as 27x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_FURN_STATE</u>`, `<u>LED_REAGENTS</u>`, `<u>LED_CHUTE</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` in `Mode = 13` `mol`])*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
 - [ ] **5x `Kit (Logic Memory)`** *(3x on `XFMR_4` Green: `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` + 2x on `XFMR_5` Yellow: `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)*
@@ -108,8 +109,8 @@
 
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
 - [ ] **2x `Kit (Tank Insulated)`** (`EXH_HOT` + `N2_HX_BUF` Small `6,000 L`) — Buffers furnace exhaust and guarantees steady `3,500 kPa` `N2` supply (`~16 min` buffered draw).
-- [ ] **6x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 6,040 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
-- [ ] **5x `Kit (Pressure Regulator)`** — **`<u>PR_EXH</u>`** (`1,500 kPa`, `IC_HX` On / `IC_HX_RESET` Off isolating `EXH_HOT` from `HX1–3`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
+- [ ] **7x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_RAW_BUF</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 6,040 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
+- [ ] **6x `Kit (Pressure Regulator)`** — **`<u>PR_EXH</u>`** (`1,500 kPa`), **`<u>BPR_EXH_EMPTY_TO_WASTE</u>`** (`0 kPa` reset bypass between `HX3` Output 1 and `BPR_EXH` → `EXH_HOT`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
 - [ ] **2x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_N2_TO_HOT</u>` and `<u>VALVE_N2_TO_RAW</u>`.
 - [ ] **2x `Kit (Turbo Volume Pump)`** (`<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t` + `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t`, `≤ 350 K`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
