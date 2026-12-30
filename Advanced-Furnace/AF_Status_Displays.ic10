@@ -31,6 +31,7 @@ alias rName r10
 alias rVal r11
 alias rCol r12
 alias rTmp r13
+alias rMode r14
 
 main:
 yield
@@ -88,24 +89,26 @@ sbn LB LED_PREP Color rColPrep
 move rName LED_TEMP
 move rVal rCurTemp
 move rCol rColT
+move rMode 3
 jal write_num
 move rName LED_PRESS
 move rVal rCurPress
 move rCol rColP
+move rMode 14
 jal write_num
 j main
 
 write_num:
 sbn LS rName On 1
-sbn LS rName Mode 0
+sbn LS rName Mode rMode
 sbn LS rName Setting rVal
 sbn LS rName Color rCol
 sbn LM rName On 1
-sbn LM rName Mode 0
+sbn LM rName Mode rMode
 sbn LM rName Setting rVal
 sbn LM rName Color rCol
 sbn LB rName On 1
-sbn LB rName Mode 0
+sbn LB rName Mode rMode
 sbn LB rName Setting rVal
 sbn LB rName Color rCol
 j ra

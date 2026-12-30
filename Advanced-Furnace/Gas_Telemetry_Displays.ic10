@@ -67,6 +67,34 @@ jal set_led
 lbn rVal HASH_PA HASH("PA_DISP_POL") TotalMoles Average
 move rName HASH("LED_GAS_POL")
 jal set_led
+move rMode 14
+lbn rVal HASH_PA HASH("PA_DISP_N2") Pressure Average
+move rName HASH("LED_PRESS_N2")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_HOT") Pressure Average
+move rName HASH("LED_PRESS_HOT")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_COLD") Pressure Average
+move rName HASH("LED_PRESS_COLD")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_O2") Pressure Average
+move rName HASH("LED_PRESS_O2")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_H2") Pressure Average
+move rName HASH("LED_PRESS_H2")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_CH4") Pressure Average
+move rName HASH("LED_PRESS_CH4")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_N2O") Pressure Average
+move rName HASH("LED_PRESS_N2O")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_CO2") Pressure Average
+move rName HASH("LED_PRESS_CO2")
+jal set_led
+lbn rVal HASH_PA HASH("PA_DISP_POL") Pressure Average
+move rName HASH("LED_PRESS_POL")
+jal set_led
 j main
 set_led:
 sbn HASH_LED_SIDE rName On 1

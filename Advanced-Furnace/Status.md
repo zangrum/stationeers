@@ -17,9 +17,9 @@
 
 ## Remaining Features & Untested Chips (Next Items to Complete)
 
-### 1. New Feature: Add Twin Pressure (`Pa` / `Mode = 14`) Displays Alongside the 9 Twin Molar Displays (`XFMR_4` — Green)
-* **Goal:** Add a second pair of Medium LED Displays for each of the 9 gas storage headers (`LED_PRESS_N2`, `LED_PRESS_HOT`, `LED_PRESS_COLD`, `LED_PRESS_O2`, `LED_PRESS_H2`, `LED_PRESS_CH4`, `LED_PRESS_N2O`, `LED_PRESS_CO2`, `LED_PRESS_POL` — 1 set outside by the tank bank + 1 set inside the furnace control room = `18x Medium LED Display` / `36x Kit (Console)`), displaying **`Pressure` (`Mode = 14` `Pa`)** alongside the existing `TotalMoles` (`Mode = 13` `mol`) displays.
-* **Implementation note:** Add a second telemetry IC housing on `XFMR_4` (**Green**) (e.g., `IC_TELEM_PRESS` running `Gas_Pressure_Displays.ic10`) reading the exact same 9 `PA_DISP_*` Pipe Analyzers (`lbn ... Pressure Average`) so no new Pipe Analyzers are needed.
+### 1. Ready to Test: Twin Pressure (`Pa` / `Mode = 14`) Displays Alongside the 9 Twin Molar Displays (`XFMR_4` — Green)
+* **Goal:** Display **`Pressure` (`Mode = 14` `Pa`)** on all 9 `LED_PRESS_*` pairs (`LED_PRESS_N2`, `LED_PRESS_HOT`, `LED_PRESS_COLD`, `LED_PRESS_O2`, `LED_PRESS_H2`, `LED_PRESS_CH4`, `LED_PRESS_N2O`, `LED_PRESS_CO2`, `LED_PRESS_POL`) alongside the existing `TotalMoles` (`Mode = 13` `mol`) `LED_GAS_*` displays.
+* **Status:** **Implemented directly inside [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10) (`IC_TELEM`)** — no second IC housing needed! Also updated [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED`) to set `LED_TEMP` = **`Mode 3` (`K`)** and `LED_PRESS` = **`Mode 14` (`Pa`)**. Re-flash both `IC_TELEM` and `IC_AF_LED` and verify.
 
 ### 2. In-Game IC10 Line-Length Cap (`≤ 119` Lines Total Including Blank Lines & Comments)
 * **Resolved:** All 13 `.ic10` scripts fit cleanly under the `≤ 115` target cap. *(Per-script line counts are intentionally omitted from docs so edits don't churn them.)*

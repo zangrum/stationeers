@@ -28,6 +28,7 @@ Values in this file were verified directly in-game using **`F1` (Stationpedia)**
 | :---: | :--- |
 | **`0`** | Numeric (unitless — e.g. `K`, `kPa`, `Reagents`) |
 | **`2`** | `kPa` |
+| **`3`** | `K` (Kelvin) |
 | **`4`** | `°C` |
 | **`10`** | Packed ASCII string hash (`STR("...")`, max `6` chars) |
 | **`13`** | `mol` (`TotalMoles`) |
