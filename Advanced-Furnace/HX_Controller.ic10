@@ -1,5 +1,5 @@
 # Docs: HeatExhangerSubDiagram.md | Housing: IC_HX | XFMR_3 (Purple) - Zero Screw Pins
-# Labels: PA_EXH_IN PA_N2_OUT PA_EXH_OUT PA_N2_RAW_HX PA_N2_HOT PA_MIX_BUS_HX
+# Labels: PA_EXH_IN PA_N2_OUT PA_EXH_OUT PA_N2_RAW_HX PA_N2_HOT PA_MIX_BUS_HX PR_EXH
 # PR_N2_RAW PR_REHEAT PR_N2_RAW_FILL VALVE_N2_TO_HOT VALVE_N2_TO_RAW PUMP_N2_OUT PUMP_EXH_OUT
 # r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP
 # r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=flowRate sp=n2PumpLatch
@@ -23,7 +23,7 @@ lbn r6 HASH_PA HASH("PA_N2_HOT") Temperature Average
 lbn r7 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
 lbn r8 HASH_PA HASH("PA_N2_HOT") Pressure Average
 lbn r9 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
-# 1. Keep N2_HX_BUF topped up when PA_N2_RAW_HX >= 2,000 kPa
+sbn HASH_PR HASH("PR_EXH") On 1
 lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
 sge r13 r13 2000.0
 sbn HASH_PR HASH("PR_N2_RAW_FILL") On r13
@@ -36,7 +36,7 @@ select r11 r13 0 r11
 sgt r13 r1 10.0
 beqz r13 set_idle
 bnez r11 set_fresh
-sgt r13 r7 0.50
+sgt r13 r7 50.0
 sgt r14 r8 2000.0
 and r13 r13 r14
 beqz r13 set_fresh
@@ -64,7 +64,7 @@ move r12 0
 move r13 0
 beqz r10 write_div
 beq r10 2 div_hot
-slt r12 r7 10.0
+slt r12 r7 6040.0
 sle r13 r8 2000.0
 sub r14 r6 100.0
 sge r14 r4 r14

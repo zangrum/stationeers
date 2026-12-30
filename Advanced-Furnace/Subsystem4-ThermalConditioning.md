@@ -2,15 +2,15 @@
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
 * **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_2` **Blue** for `<u>IC_COLD</u>` batch chiller & `<u>IC_STORAGE_TEMP</u>` heaters; `XFMR_3` **Purple** for Counterflow HX)
-* **Automation Scripts:** [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`<u>IC_COLD</u>`), [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`<u>IC_STORAGE_TEMP</u>`), [Cooler_BusHeater.md](./Cooler_BusHeater.md), and [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`<u>IC_HX</u>` / [HX_Controller.ic10](./HX_Controller.ic10))
+* **Automation Scripts:** [Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10) (`<u>IC_COLD</u>`), [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10) (`<u>IC_STORAGE_TEMP</u>`), [Cooler_BusHeater.md](./Cooler_BusHeater.md), and [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`<u>IC_HX</u>` / [HX_Controller.ic10](./HX_Controller.ic10) + `<u>IC_HX_RESET</u>` / [HX_Reset.ic10](./HX_Reset.ic10))
 
 ## Overview & Hardware Purpose
 * **Dual `N2_RAW` Reserve Buffer Analyzers (`<u>PA_N2_RAW</u>` on `XFMR_2` Blue + `<u>PA_N2_RAW_HX</u>` on `XFMR_3` Purple):**
   * Both thermal branches read their own isolated Pipe Analyzer on the `[Black]` `N2_RAW` header (`<u>PA_N2_RAW</u>` on `XFMR_2` **Blue** for `<u>IC_COLD</u>`, and `<u>PA_N2_RAW_HX</u>` on `XFMR_3` **Purple** for `<u>IC_HX</u>`).
   * Both scripts hold fresh Nitrogen draws closed until `N2_RAW` builds at least **`2,000 kPa` (`2 MPa`)** so neither thermal tank drains your `N2_RAW` reserve at cold startup.
-* **Tank `TotalMoles` Caps (`16.42 mol` on `<u>PA_N2_COLD</u>` & `10.0 mol` on `<u>PA_N2_HOT</u>`):**
-  * **Cold Tank (`N2_COLD` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_COLD</u>` ([Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10)) caps charging once `<u>PA_N2_COLD</u>` reaches **`16.42 mol`** (`9,920 mol` total / `~4,501 kPa` at `291 K`)—enough for **4 full `60 MPa` furnace runs** of `18 °C` (`291 K`) Nitrogen.
-  * **Hot Tank (`N2_HOT` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_HX</u>` ([HX_Controller.ic10](./HX_Controller.ic10)) caps fresh-draw charging once `<u>PA_N2_HOT</u>` reaches **`10.0 mol`** (`6,040 mol` total: `8.3 MPa @ 1,000 K`, `12.5 MPa @ 1,500 K`, `19.3 MPa @ 2,325 K`)—storing the best achievable exhaust temperature with zero super-hot burner tank.
+* **Tank `TotalMoles` Caps (`16.42 mol` tabled on `<u>PA_N2_COLD</u>` & `6,040 mol` on `<u>PA_N2_HOT</u>`):**
+  * **Cold Tank (`N2_COLD` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_COLD</u>` ([Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10)) targets **`9,920 mol`** total (`~4,501 kPa` at `291 K`)—enough for **4 full `60 MPa` furnace runs** of `18 °C` (`291 K`) Nitrogen. *(Updating `MAX_COLD_PIPE_MOL 16.42` → `~9,920 mol` for whole-network `TotalMoles` is tabled in [Status.md](./Status.md).)*
+  * **Hot Tank (`N2_HOT` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_HX</u>` ([HX_Controller.ic10](./HX_Controller.ic10)) caps fresh-draw charging once `<u>PA_N2_HOT</u>` reaches **`6,040 mol`** (`8.3 MPa @ 1,000 K`, `12.5 MPa @ 1,500 K`, `19.3 MPa @ 2,325 K`)—storing the best achievable exhaust temperature with zero super-hot burner tank.
 * **Zero-Screw-Pin Closed-Loop Batch Chiller (`<u>IC_COLD</u>` on `XFMR_2` Blue):**
   * `<u>IC_COLD</u>` addresses all 6 Blue chiller devices strictly by exact Labeller name (`lbn` / `sbn` — zero `d0`–`d5` screw pins):
     1. **Fill (`state_fill`):** When `<u>PA_N2_RAW</u> ≥ 10,000 kPa` and `<u>PA_N2_COLD</u> < 16.42 mol`, opens **`<u>PR_COOLER</u>`** (`4,000 kPa`) until `<u>PA_COOL_LOOP</u>` reaches `3,500 kPa`, then closes `<u>PR_COOLER</u>` (`On = 0`) to isolate the batch.
@@ -41,8 +41,8 @@ flowchart LR
     N2_COLD["<b>N2_COLD</b><br/>(Small Tank | 9,920 mol @ 18 C)"]
     BPR_COLD["<b>BPR_N2_COLD</b> (45 MPa)<br/>(Back-Pressure Reg -> Vent)"]
 
-    HX_SUB["<b>3-Stage Counterflow HX Sub-Assembly</b><br/>(N2_HX_BUF + HX1-3 + BPR_EXH 200 kPa<br/>+ Turbo 4.4 mol/t + Diverter)"]
-    PA_HOT["<b><u>PA_N2_HOT</u></b><br/>(Analyzer <= 10.0 mol | IC_HX lbn)"]
+    HX_SUB["<b>3-Stage Counterflow HX Sub-Assembly</b><br/>(N2_HX_BUF + HX1-3 + PR_EXH + BPR_EXH<br/>+ Turbo 4.4 mol/t + Diverter + IC_HX_RESET)"]
+    PA_HOT["<b><u>PA_N2_HOT</u></b><br/>(Analyzer <= 6,040 mol | IC_HX lbn)"]
     N2_HOT["<b>N2_HOT</b><br/>(Small Tank | 6,040 mol Best-Effort)"]
     BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa)<br/>(-> RAD_N2_RET -> N2_RAW)"]
 

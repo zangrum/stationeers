@@ -27,8 +27,8 @@
 - [ ] **14x `Gas Filter`** *(Medium `...M` or Heavy `...L` — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
   - [ ] 2x Nitrogen (`N2`) | [ ] 2x Oxygen (`O2`) | [ ] 2x Hydrogen (`H2`) | [ ] 2x Methane (`CH4`)
   - [ ] 2x Nitrous Oxide (`N2O`) | [ ] 2x Carbon Dioxide (`CO2`) | [ ] 2x Pollutants (`X`)
-- [ ] **18x `Integrated Circuit (IC10)`** *(11x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
-- [ ] **11x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
+- [ ] **19x `Integrated Circuit (IC10)`** *(12x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
+- [ ] **12x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX</u>`, `<u>IC_HX_RESET</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
 - [ ] **32x `Kit (Pipe Analyzer)`** *(23x core process/stub/reserve analyzers + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers: `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`)*
 - [ ] **54x `Kit (Console)`** *(Place all **54x as 27x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_FURN_STATE</u>`, `<u>LED_REAGENTS</u>`, `<u>LED_CHUTE</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` in `Mode = 13` `mol`])*
@@ -65,7 +65,7 @@
   - [ ] Stack 1 (1–12)
 
 ## 2. Tanks & Filters (Main System)
-- [ ] **11x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `N2_CHAMBER` (`2,000–5,000 kPa` @ `20 °C`), 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`, `6,040 mol` / `10.0 mol` pipe cap), 1x Cold N2 (`N2_COLD`, `9,920 mol` cap), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
+- [ ] **11x `Kit (Tank Insulated)`** *(Small or Large)* — 1x `N2_CHAMBER` (`2,000–5,000 kPa` @ `20 °C`), 1x `MIX_BUS_BUF` (absorbs Ice Crusher pressure spikes), 1x Raw N2 Buffer (`N2_RAW`), 1x Hot N2 (`N2_HOT`, `6,040 mol` cap), 1x Cold N2 (`N2_COLD`, `9,920 mol` cap), and 1x each for `O2`, Hydrogen (`H2`), Methane (`CH4`), `N2O`, `CO2`, and Pollutants (`X`).
   - [ ] `N2_CHAMBER` | [ ] `MIX_BUS_BUF` | [ ] `N2_RAW` | [ ] `N2_HOT` | [ ] `N2_COLD` | [ ] `O2`
   - [ ] `H2` | [ ] `CH4` | [ ] `N2O` | [ ] `CO2` | [ ] `Pol (X)`
 - [ ] **14x `Gas Filter`** *(Medium `...M` or Heavy `...L`)* — 2x of each gas type for the 7 Filtration Units.
@@ -108,32 +108,32 @@
 
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
 - [ ] **2x `Kit (Tank Insulated)`** (`EXH_HOT` + `N2_HX_BUF` Small `6,000 L`) — Buffers furnace exhaust and guarantees steady `3,500 kPa` `N2` supply (`~16 min` buffered draw).
-- [ ] **6x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 10.0 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
-- [ ] **5x `Kit (Pressure Regulator)`** — **`PR_EXH`** (`1,500 kPa`, manual always-On isolating `EXH_HOT` from `HX1–3`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
+- [ ] **6x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 6,040 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
+- [ ] **5x `Kit (Pressure Regulator)`** — **`<u>PR_EXH</u>`** (`1,500 kPa`, `IC_HX` On / `IC_HX_RESET` Off isolating `EXH_HOT` from `HX1–3`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
 - [ ] **2x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_N2_TO_HOT</u>` and `<u>VALVE_N2_TO_RAW</u>`.
 - [ ] **2x `Kit (Turbo Volume Pump)`** (`<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t` + `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t`, `≤ 350 K`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
 - [ ] **54x `Kit (Pipe Insulated)`** — Isolates high-temp exhaust (`EXH_HOT`), reheat loop, and `N2_HOT` output (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–54)
 - [ ] **1x `Kit (Transformer)`** *(Placed as Small Transformer `XFMR_3`)* — Isolates the HX Controller data network from neighboring IC10 blocks.
-- [ ] **1x `Kit (IC Housing)`** (`<u>IC_HX</u>`) + **1x `Integrated Circuit (IC10)`** — Automates `PR_N2_RAW_FILL`, `PR_N2_RAW`, `PR_REHEAT`, `<u>VALVE_N2_TO_HOT</u>`/`RAW`, `<u>PUMP_N2_OUT</u>`, and `<u>PUMP_EXH_OUT</u>` (`HX_Controller.ic10`).
+- [ ] **2x `Kit (IC Housing)`** (`<u>IC_HX</u>`, `<u>IC_HX_RESET</u>` with `d0 = IC_HX`) + **2x `Integrated Circuit (IC10)`** — `HX_Controller.ic10` automates `PR_EXH`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, `PR_REHEAT`, `BPR_EXH`, `<u>VALVE_N2_TO_HOT</u>`/`RAW`, `<u>PUMP_N2_OUT</u>`, and `<u>PUMP_EXH_OUT</u>`; `HX_Reset.ic10` resets defaults and safely clears `HX1–3` while `IC_HX` is `Off`.
 - [ ] **6x `Cable Coil (Heavy)`** — 60 heavy cable segments (`3×` routing buffer) for HX pumps, valves, regulators, and analyzers.
   - [ ] Coils 1–6 (1–60 cables)
 
 ---
 
-## 7. Complete Repository File Checklist (All 16 Markdown Files + 12 `.ic10` Scripts)
-*Use this checklist to verify your repository directory contains all 16 current, up-to-date Markdown files (plus all 12 `.ic10` script files).*
+## 7. Complete Repository File Checklist (All 16 Markdown Files + 13 `.ic10` Scripts)
+*Use this checklist to verify your repository directory contains all 16 current, up-to-date Markdown files (plus all 13 `.ic10` script files).*
 
 - [ ] **`README.md`** — Master repository index, pipe/wire color legend, 64-item Labeller reference, and commissioning troubleshooting guide.
 - [ ] **`New-Advanced-Furnace.md`** — Master Overview & Navigation Hub linking the cross-subsystem diagram to all 5 modular subsystem build pages.
 - [ ] **`Subsystem1-FurnaceChamber.md`** — Build diagram & setup for the `100–105 kPa` Actively Cooled Luna Nitrogen Furnace Chamber (`AF`, `F_PUMP`, `N2_CHAMBER`, `PR_CHAMBER`, `BPR_CHAMBER`, `VP_CHAMBER`, `RAD_CHAMBER`, `GAS_SENSOR_CHAMBER`).
 - [ ] **`Subsystem2-FiltrationSpine.md`** — Build diagram & setup for the Refrigerated Ice Feed, Base Waste Recovery (`PA_BASE_WASTE` + `PUMP_BASE_WASTE`) & 7-Gas Filtration Spine (`VEND_ICE`, `ICE_CRUSHER`, `MIX_BUS`, `MIX_BUS_BUF`, `HEATER_BUS`, 3x `PA_MIX_BUS*`, `COND_BUS`, `BPR_BUS`, 7x Filtration Units, `WASTE_BUS`).
 - [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage, Dedicated Heater Analyzers & Dual `N2_RAW` Reserve Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`, `PA_N2_RAW_HX`).
-- [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`IC_COLD`, `PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD` @ `16.42 mol`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `PA_N2_HOT` @ `10.0 mol`, `N2_HOT`, `BPR_N2_HOT`).
+- [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`IC_COLD`, `PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD` @ `16.42 mol`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `PA_N2_HOT` @ `6,040 mol`, `N2_HOT`, `BPR_N2_HOT`).
 - [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface, `CHUTE_DIV` diverter & 27-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, `CHUTE_DIV`, 3x `MEM_*`, 9x `PA_DISP_*`, 27x Medium LED Displays).
 - [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 64-item Labeller checklist.
-- [ ] **`HeatExhangerSubDiagram.md`** — 3-stage series Counterflow HX Mermaid diagram (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `BPR_EXH` @ `200 kPa`, dynamic `4.0`/`4.4 mol/t` Turbo pumps, `ΔT +200/+100 K`, diverter + `RAD_N2_RET`), and `HX_Controller.ic10`.
+- [ ] **`HeatExhangerSubDiagram.md`** — 3-stage series Counterflow HX Mermaid diagram (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `PR_EXH`, `BPR_EXH` @ `200 kPa`, dynamic `4.0`/`4.4 mol/t` Turbo pumps, `ΔT +200/+100 K`, diverter + `RAD_N2_RET`), `HX_Controller.ic10`, and `HX_Reset.ic10`.
 - [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle, Medium `...M` & Heavy `...L` filters) for the 7 Filtration Units.
 - [ ] **`Cooler_BusHeater.md`** — Zero-screw-pin Labeller setup and two-script split (`Cold_Tank_Chiller.ic10` on `IC_COLD` + `Storage_Bus_Heaters.ic10` on `IC_STORAGE_TEMP`).
 - [ ] **`IceDemandController.md`** — Pinouts, Labeller setup (`VEND_ICE`, `ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`), `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.

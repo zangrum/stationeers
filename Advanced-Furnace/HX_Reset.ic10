@@ -1,0 +1,79 @@
+# Docs: HeatExhangerSubDiagram.md | Housing: IC_HX_RESET | XFMR_3 (Purple)
+# d0=IC_HX (runs ONLY when IC_HX is Off; idle no-op whenever IC_HX is On)
+# Resets power/setpoints AND clears trapped/misplaced gas from HX1-3 safely.
+# Label PR_EXH and BPR_N2_HOT so this script isolates EXH_HOT & protects N2_HOT.
+# Note: EXH_HOT & N2_HOT tanks are NOT drained (only HX1-3 pipes are cleared).
+alias icHX d0
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_PR HASH("StructurePressureRegulator")
+define HASH_BPR HASH("StructureBackPressureRegulator")
+define HASH_PUMP HASH("StructureTurboVolumePump")
+define HASH_VALVE HASH("StructureDigitalValve")
+
+# r0=tmp r1=eOutP r2=eOutT r3=busP r4=nOutP r5=rawP r6=needCool r7=drainExh r8=n2Run
+main:
+yield
+l r0 icHX On
+bnez r0 main
+
+# 1. Pipe Analyzers -> Always ON
+sbn HASH_PA HASH("PA_EXH_IN") On 1
+sbn HASH_PA HASH("PA_N2_OUT") On 1
+sbn HASH_PA HASH("PA_EXH_OUT") On 1
+sbn HASH_PA HASH("PA_N2_RAW_HX") On 1
+sbn HASH_PA HASH("PA_N2_HOT") On 1
+sbn HASH_PA HASH("PA_MIX_BUS_HX") On 1
+
+# 2. Read all pressures/temps needed for safe clearing
+lbn r1 HASH_PA HASH("PA_EXH_OUT") Pressure Average
+lbn r2 HASH_PA HASH("PA_EXH_OUT") Temperature Average
+lbn r3 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
+lbn r4 HASH_PA HASH("PA_N2_OUT") Pressure Average
+lbn r5 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
+
+# 3. Isolate EXH_HOT & N2_HOT; lock safe default setpoints
+sbn HASH_PR HASH("PR_EXH") On 0
+sbn HASH_PR HASH("PR_EXH") Setting 1500.0
+sbn HASH_BPR HASH("BPR_N2_HOT") On 1
+sbn HASH_BPR HASH("BPR_N2_HOT") Setting 45000.0
+sbn HASH_PR HASH("PR_N2_RAW_FILL") Setting 3500.0
+sbn HASH_PR HASH("PR_N2_RAW") Setting 3500.0
+sbn HASH_PR HASH("PR_REHEAT") On 0
+sbn HASH_PR HASH("PR_REHEAT") Setting 3500.0
+sbn HASH_BPR HASH("BPR_EXH") Setting 200.0
+sbn HASH_VALVE HASH("VALVE_N2_TO_HOT") On 0
+
+# 4. Exhaust side (HX1-3): drain ONLY when > 205 kPa, <= 350 K & MIX_BUS < 1 MPa
+sgt r7 r1 205.0
+sle r0 r2 350.0
+and r7 r7 r0
+slt r0 r3 1000.0
+and r7 r7 r0
+sbn HASH_BPR HASH("BPR_EXH") On r7
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r7
+select r0 r7 20.0 10.0
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting r0
+
+# 5. Hot trapped exhaust (> 205 kPa & > 350 K) -> cool HX1-3 using N2_RAW -> RAD
+sgt r6 r1 205.0
+sgt r0 r2 350.0
+and r6 r6 r0
+sge r0 r5 2000.0
+and r0 r6 r0
+sbn HASH_PR HASH("PR_N2_RAW_FILL") On r0
+sbn HASH_PR HASH("PR_N2_RAW") On r6
+
+# 6. N2 side (HX3-1): route residual (> 5 kPa) or cooling N2 to RAD_N2_RET -> N2_RAW
+sgt r8 r4 5.0
+bnez r6 cool_n2_pump
+move r0 r8
+j apply_n2
+cool_n2_pump:
+sgt r8 r4 100.0
+move r0 1
+apply_n2:
+sbn HASH_VALVE HASH("VALVE_N2_TO_RAW") On r0
+sbn HASH_PUMP HASH("PUMP_N2_OUT") On r8
+select r0 r8 20.0 10.0
+sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting r0
+j main
