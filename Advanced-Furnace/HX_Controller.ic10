@@ -2,11 +2,13 @@
 # Labels: PA_EXH_IN PA_N2_OUT PA_EXH_OUT PA_N2_RAW_HX PA_N2_HOT PA_MIX_BUS_HX PR_EXH
 # PR_N2_RAW PR_REHEAT PR_N2_RAW_FILL VALVE_N2_TO_HOT VALVE_N2_TO_RAW PUMP_N2_OUT PUMP_EXH_OUT
 # r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP
-# r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=flowRate sp=n2PumpLatch
+# r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=hotCap/flowRate sp=n2PumpLatch
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP HASH("StructureTurboVolumePump")
 define N2_MOL_RATE 4.4
+define MAX_HOT_MOL 6040.0
+define HOT_RAW_RATIO 0.10
 move r10 0
 move r11 0
 move sp 0
@@ -23,15 +25,19 @@ lbn r7 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
 lbn r8 HASH_PA HASH("PA_N2_HOT") Pressure Average
 lbn r9 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
 sbn HASH_PR HASH("PR_EXH") On 1
-lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
-sge r13 r13 2000.0
-sbn HASH_PR HASH("PR_N2_RAW_FILL") On r13
-# 2. EXH_HOT emergency force-drain latch (40 MPa ON / 30 MPa OFF)
+lbn r15 HASH_PA HASH("PA_N2_RAW_HX") TotalMoles Average
+mul r15 r15 HOT_RAW_RATIO
+min r15 r15 MAX_HOT_MOL
 sge r13 r1 40000.0
 select r11 r13 1 r11
 sle r13 r1 30000.0
 select r11 r13 0 r11
-# 3. Mode: 0=Idle, 1=Fresh cold draw, 2=Reheat (ΔT +200 ON / +100 OFF)
+lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
+sge r13 r13 2000.0
+slt r14 r7 r15
+or r14 r14 r11
+and r13 r13 r14
+sbn HASH_PR HASH("PR_N2_RAW_FILL") On r13
 sgt r13 r1 10.0
 beqz r13 set_idle
 bnez r11 set_fresh
@@ -58,12 +64,11 @@ seq r13 r10 1
 sbn HASH_PR HASH("PR_N2_RAW") On r13
 seq r13 r10 2
 sbn HASH_PR HASH("PR_REHEAT") On r13
-# 4. Output diverter: VALVE_N2_TO_HOT vs VALVE_N2_TO_RAW (radiator return)
 move r12 0
 move r13 0
 beqz r10 write_div
 beq r10 2 div_hot
-slt r12 r7 6040.0
+slt r12 r7 r15
 sle r13 r8 2000.0
 sub r14 r6 100.0
 sge r14 r4 r14

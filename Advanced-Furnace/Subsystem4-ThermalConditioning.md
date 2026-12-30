@@ -13,7 +13,7 @@
   * **Hot Tank (`N2_HOT` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_HX</u>` ([HX_Controller.ic10](./HX_Controller.ic10)) caps fresh-draw charging once `<u>PA_N2_HOT</u>` reaches **`6,040 mol`** (`8.3 MPa @ 1,000 K`, `12.5 MPa @ 1,500 K`, `19.3 MPa @ 2,325 K`)—storing the best achievable exhaust temperature with zero super-hot burner tank.
 * **Zero-Screw-Pin Closed-Loop Batch Chiller (`<u>IC_COLD</u>` on `XFMR_2` Blue):**
   * `<u>IC_COLD</u>` addresses all 6 Blue chiller devices strictly by exact Labeller name (`lbn` / `sbn` — zero `d0`–`d5` screw pins):
-    1. **Fill (`state_fill`):** When `<u>PA_N2_RAW</u> ≥ 2,000 kPa` and `<u>PA_N2_COLD</u> < 9,920 mol`, opens **`<u>PR_COOLER</u>`** (`4,000 kPa`) until `<u>PA_COOL_LOOP</u>` reaches `3,500 kPa`, then closes `<u>PR_COOLER</u>` (`On = 0`) to isolate the batch.
+    1. **Fill (`state_fill`):** When `<u>PA_N2_RAW</u> ≥ 2,000 kPa` and `<u>PA_N2_COLD</u> < 9,920 mol`, opens **`<u>PR_COOLER</u>`** (`4,000 kPa`) until `<u>PA_COOL_LOOP</u>` reaches **`min(3,500 kPa, PA_N2_RAW − 200 kPa)`**, then closes `<u>PR_COOLER</u>` (`On = 0`) to isolate the batch.
     2. **Chill (`state_chill`):** Runs **`<u>COOLER</u>`** (`Medium Air Conditioner` with **`3x Kit (Medium Radiator)`** on a **`500–1,000 kPa` pure `N2`** closed waste loop) until `<u>PA_COOL_LOOP</u>` drops to **`≤ 291 K` (`18 °C`)**.
     3. **Transfer (`state_transfer`):** Runs **`<u>PUMP_N2_COLD</u>`** (`100 L` Turbo) to move the verified `≤ 291 K` batch into `N2_COLD` until `<u>PA_COOL_LOOP</u> ≤ 50 kPa` or `<u>PA_N2_COLD</u> ≥ 9,920 mol`.
   * **`BPR_N2_COLD` (`45,000 kPa` / `45 MPa`):** Back-Pressure Regulator venting to an exterior Passive Vent as an over-pressure failsafe.

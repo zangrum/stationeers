@@ -5,6 +5,7 @@ define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP_TURBO HASH("StructureTurboVolumePump")
 
 define MAX_COLD_MOL 9920.0
+define COLD_RAW_RATIO 0.10
 define MIN_RAW_KPA 2000.0
 
 alias rLoopTemp r0
@@ -12,6 +13,7 @@ alias rLoopPress r1
 alias rTankMols r2
 alias rState r3
 alias rTmp r4
+alias rCap r5
 
 move rState 0
 
@@ -20,20 +22,31 @@ yield
 lbn rLoopTemp HASH_PA HASH("PA_COOL_LOOP") Temperature Average
 lbn rLoopPress HASH_PA HASH("PA_COOL_LOOP") Pressure Average
 lbn rTankMols HASH_PA HASH("PA_N2_COLD") TotalMoles Average
+lbn rCap HASH_PA HASH("PA_N2_RAW") TotalMoles Average
+bnan rCap cap_zero
+mul rCap rCap COLD_RAW_RATIO
+min rCap rCap MAX_COLD_MOL
+j cap_done
+cap_zero:
+move rCap 0
+cap_done:
 
 beq rState 1 state_chill
 beq rState 2 state_transfer
 
 state_fill:
+sbn HASH_AC HASH("COOLER") Mode 0
 sbn HASH_AC HASH("COOLER") On 0
 sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 0
 bnan rTankMols fill_close
-bge rTankMols MAX_COLD_MOL fill_close
+bge rTankMols rCap fill_close
 lbn rTmp HASH_PA HASH("PA_N2_RAW") Pressure Average
 bnan rTmp fill_close
 blt rTmp MIN_RAW_KPA fill_close
 bnan rLoopPress fill_close
-bge rLoopPress 3500.0 start_chill
+sub rTmp rTmp 200.0
+min rTmp rTmp 3500.0
+bge rLoopPress rTmp start_chill
 sbn HASH_PR HASH("PR_COOLER") On 1
 j main
 
@@ -51,21 +64,25 @@ sbn HASH_PR HASH("PR_COOLER") On 0
 sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 0
 bnan rLoopTemp start_transfer
 ble rLoopTemp 291.0 start_transfer
+sbn HASH_AC HASH("COOLER") Setting 290.0
+sbn HASH_AC HASH("COOLER") Mode 1
 sbn HASH_AC HASH("COOLER") On 1
 j main
 
 start_transfer:
+sbn HASH_AC HASH("COOLER") Mode 0
 sbn HASH_AC HASH("COOLER") On 0
 move rState 2
 j main
 
 state_transfer:
 sbn HASH_PR HASH("PR_COOLER") On 0
+sbn HASH_AC HASH("COOLER") Mode 0
 sbn HASH_AC HASH("COOLER") On 0
 bnan rLoopPress finish_transfer
 ble rLoopPress 50.0 finish_transfer
 bnan rTankMols finish_transfer
-bge rTankMols MAX_COLD_MOL finish_transfer
+bge rTankMols rCap finish_transfer
 sbn HASH_PUMP_TURBO HASH("PUMP_N2_COLD") On 1
 j main
 
