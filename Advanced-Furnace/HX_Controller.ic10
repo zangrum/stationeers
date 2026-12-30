@@ -1,12 +1,12 @@
 # Docs: HeatExhangerSubDiagram.md | Housing: IC_HX | XFMR_3 (Purple)
-# d0=PA_EXH_IN d1=PA_N2_OUT d2=PA_EXH_OUT d3=PR_N2_RAW d4=VALVE_REHEAT d5=PR_N2_RAW_FILL
+# d0=PA_EXH_IN d1=PA_N2_OUT d2=PA_EXH_OUT d3=PR_N2_RAW d4=PR_REHEAT d5=PR_N2_RAW_FILL
 # r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=hT r7=hMol r8=hP r9=busP
 # r10=mode(0/1/2) r11=exhForce r12=toHot r13=tmp r14=tmp2 r15=flowRate
 alias paExhIn d0
 alias paN2Out d1
 alias paExhOut d2
 alias prN2Raw d3
-alias vReheat d4
+alias prReheat d4
 alias prRawFill d5
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PUMP HASH("StructureTurboVolumePump")
@@ -61,7 +61,7 @@ apply_inlets:
 seq r13 r10 1
 s prN2Raw On r13
 seq r13 r10 2
-s vReheat On r13
+s prReheat On r13
 # 4. Output diverter: VALVE_N2_TO_HOT vs VALVE_N2_TO_RAW (radiator return)
 move r12 0
 move r13 0

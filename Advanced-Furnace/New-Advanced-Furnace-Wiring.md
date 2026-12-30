@@ -10,6 +10,7 @@
   * **Yellow:** `XFMR_5` Isolated Network (Refrigerated Vending Machine, Ice Crusher, Base Waste Recovery, Storage Demand Sensors & 2 Logic Memory Flags — Power + Data).
   * **White (`Data-Only`):** Dedicated logic-only connections to devices with separate **Data** and **Power** ports (such as the **Advanced Furnace** and **Ice Crusher**).
 * **Combined Power + Data Rule:** Standard 1-port devices (**Volume Pumps**, **Turbo Volume Pumps**, **Pressure Regulators**, **Digital Valves**, **Pipe Analyzers**, **Pipe Heaters**, **Logic Dials**, **Logic Buttons**, **Logic Memory**, **LED Displays**, **Gas Sensors**, **Refrigerated Vending Machine**, and **Filtration Units**) receive **both power and IC10 data over a single colored cable** from their block's Transformer—no second wire is needed.
+* **Manual Regulators (`BPR_*` / Unscripted `PR_*`):** Passive/always-On regulators (like `BPR_N2_HOT`, `BPR_EXH`, `BPR_N2_COLD`, `BPR_BUS`, `BPR_CHAMBER`, and storage `BPR_*`) still require **power** (wire to their nearest local bus or the **Red** Main Heavy Power Trunk; never join two different solid-colored buses together). No Labeller name is needed for manual regulators.
 * **Labeller Underlines (`<u>...</u>`):** Every component underlined below **must** be named with a **Labeller** using that exact case-sensitive string.
 
 ---
@@ -82,7 +83,7 @@ flowchart LR
 ---
 
 ## Block 2: Thermal Conditioning, Bus Heater & Storage Line Heaters (`XFMR_2` — All Blue)
-*All 12 powered devices (`PA_COOL_LOOP`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PA_N2_COLD</u>`, `<u>PUMP_N2_COLD</u>`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, and `<u>HTR_CO2</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`.*
+*All 14 powered devices (`PA_COOL_LOOP`, `COOLER`, `PA_N2_RAW`, `PA_MIX_BUS`, `HEATER_BUS`, `PR_COOLER`, `<u>PA_N2_COLD</u>`, `<u>PUMP_N2_COLD</u>`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>HTR_CO2</u>`, `<u>PA_RET</u>`, and `<u>PUMP_RET</u>`) are 1-port devices wired on a single **Blue** Power + Data bus behind `XFMR_2`.*
 
 ```mermaid
 flowchart LR
@@ -102,8 +103,10 @@ flowchart LR
     HTR_N2O["<b><u>HTR_N2O</u></b> (Batch sbn)"]
     PA_CO2["<b><u>PA_HTR_CO2</u></b> (Batch lbn)"]
     HTR_CO2["<b><u>HTR_CO2</u></b> (Batch sbn)"]
+    PA_RET["<b><u>PA_RET</u></b> (Batch lbn <= 350 K)"]
+    P_RET["<b><u>PUMP_RET</u></b> Turbo (Batch sbn)"]
 
-    %% 0-13: Single Blue Domain
+    %% 0-15: Single Blue Domain
     XFMR_2 -- "Power + Data [Blue]" --> BUS_2
     BUS_2 -- "[Blue]" --> IC_COOL
     BUS_2 -- "[Blue]" --> PA_LOOP
@@ -118,17 +121,19 @@ flowchart LR
     BUS_2 -- "[Blue]" --> HTR_N2O
     BUS_2 -- "[Blue]" --> PA_CO2
     BUS_2 -- "[Blue]" --> HTR_CO2
+    BUS_2 -- "[Blue]" --> PA_RET
+    BUS_2 -- "[Blue]" --> P_RET
 
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style BUS_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13 stroke:#3498db,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#3498db,stroke-width:3px
 ```
 
 ---
 
 ## Block 3: 3-Stage Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `PR_N2_RAW`, `VALVE_REHEAT`, `PR_N2_RAW_FILL`, `<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_HOT</u>`, turbo pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, `<u>VALVE_N2_TO_HOT</u>`, `<u>VALVE_N2_TO_RAW</u>`, and duplicate analyzer `<u>PA_MIX_BUS_HX</u>`) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
+*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `PR_N2_RAW`, `PR_REHEAT`, `PR_N2_RAW_FILL`, `<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_HOT</u>`, turbo pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, `<u>VALVE_N2_TO_HOT</u>`, `<u>VALVE_N2_TO_RAW</u>`, duplicate analyzer `<u>PA_MIX_BUS_HX</u>`, plus manual always-On **`BPR_N2_HOT` (`45 MPa`)** and **`BPR_EXH` (`200 kPa`)**) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
@@ -140,7 +145,7 @@ flowchart LR
     PA_N2_OUT["<b>PA_N2_OUT</b> (d1)"]
     PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)"]
     PR_RAW["<b>PR_N2_RAW</b> (d3)"]
-    V_REHEAT["<b>VALVE_REHEAT</b> (d4)"]
+    V_REHEAT["<b>PR_REHEAT</b> (d4 @ 3,500 kPa)"]
     PR_FILL["<b>PR_N2_RAW_FILL</b> (d5)"]
     PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)"]
     PA_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)"]
@@ -149,8 +154,10 @@ flowchart LR
     V_HOT["<b><u>VALVE_N2_TO_HOT</u></b> (Batch sbn)"]
     V_RAW["<b><u>VALVE_N2_TO_RAW</u></b> (Batch sbn)"]
     PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lbn)"]
+    BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa | Manual Power)"]
+    BPR_EXH["<b>BPR_EXH</b> (200 kPa | Manual Power)"]
 
-    %% 0-14: Single Purple Domain
+    %% 0-16: Single Purple Domain
     XFMR_3 -- "Power + Data [Purple]" --> BUS_3
     BUS_3 -- "[Purple]" --> IC_HX
     BUS_3 -- "[Purple]" --> PA_EXH_IN
@@ -166,11 +173,13 @@ flowchart LR
     BUS_3 -- "[Purple]" --> V_HOT
     BUS_3 -- "[Purple]" --> V_RAW
     BUS_3 -- "[Purple]" --> PA_BUS_HX
+    BUS_3 -- "[Purple]" --> BPR_HOT
+    BUS_3 -- "[Purple]" --> BPR_EXH
 
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#9b59b6,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#9b59b6,stroke-width:3px
 ```
 
 ---

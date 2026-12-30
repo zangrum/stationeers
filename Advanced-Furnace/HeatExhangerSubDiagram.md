@@ -10,13 +10,13 @@ This **3-stage series Counterflow Heat Exchanger (`HX1 → HX2 → HX3`)** recov
 
 1. **Direct 3-Stage Series Chain (No Inter-Stage Pumps):**
    * **Exhaust (Hot → Cold):** `EXH_HOT` → `PA_EXH_IN` (`d0`) → `HX1` → *(1 pipe)* → `HX2` → *(1 pipe)* → `HX3` → **`BPR_EXH` (`200 kPa`)** → `PA_EXH_OUT` (`d2`) → `<u>PUMP_EXH_OUT</u>` (Turbo `100 L`) → `<u>PA_MIX_BUS_HX</u>` → `MIX_BUS`.
-   * **Nitrogen (Cold → Hot):** `N2_RAW` → `<u>PA_N2_RAW_HX</u>` (`≥ 2,000 kPa`) → **`PR_N2_RAW_FILL` (`d5`, `3,500 kPa`)** → **`N2_HX_BUF`** (`6,000 L` Small Tank) → `PR_N2_RAW` (`d3`, `3,500 kPa`) / `VALVE_REHEAT` (`d4`) → `HX3` → *(1 pipe)* → `HX2` → *(1 pipe)* → `HX1` → **`PA_N2_OUT` (`d1`)** → `<u>PUMP_N2_OUT</u>` (**Turbo `100 L`**).
+   * **Nitrogen (Cold → Hot):** `N2_RAW` → `<u>PA_N2_RAW_HX</u>` (`≥ 2,000 kPa`) → **`PR_N2_RAW_FILL` (`d5`, `3,500 kPa`)** → **`N2_HX_BUF`** (`6,000 L` Small Tank) → `PR_N2_RAW` (`d3`, `3,500 kPa`) / **`PR_REHEAT` (`d4`, `3,500 kPa`)** → `HX3` → *(1 pipe)* → `HX2` → *(1 pipe)* → `HX1` → **`PA_N2_OUT` (`d1`)** → `<u>PUMP_N2_OUT</u>` (**Turbo `100 L`**).
    * Keeping `BPR_EXH` at **`200 kPa`** holds every HX stage above `101.3 kPa` (1 atm) for 100% effectiveness.
 2. **Dynamic Ideal-Gas Flow Control (`4.0` Exhaust / `4.4` `N2` `mol/tick`):**
    * Both exit pumps are **Turbo Volume Pumps (`100 L`)** driven every tick using `clamp(n × 8.314 × T / max(P, 1), 0.1, 100.0)` from `PA_N2_OUT` (`d1`) and `PA_EXH_OUT` (`d2`).
    * `N2_MOL_RATE` defaults to **`4.4 mol/tick`** (`1.1×` vs. `EXH_MOL_RATE = 4.0`) and is tunable at the top of [HX_Controller.ic10](./HX_Controller.ic10).
 3. **`ΔT` Reheat vs. Fresh Cold Draw (Hysteresis `+200 K` / `+100 K`):**
-   * Computes `ΔT = T(EXH_HOT) − T(N2_HOT)` (strictly mutually exclusive — `PR_N2_RAW` and `VALVE_REHEAT` never blend).
+   * Computes `ΔT = T(EXH_HOT) − T(N2_HOT)` (strictly mutually exclusive — `PR_N2_RAW` and `PR_REHEAT` never blend).
    * **Reheat (`rMode = 2`):** Enters when `ΔT ≥ +200 K` (and `N2_HOT > 0.10 mol` / `> 100 kPa`, unless force-drain is active); exits to Fresh Draw when `ΔT ≤ +100 K`. Returns output directly to `N2_HOT`. *(Exhaust exit cools only toward `T(N2_HOT)`, so `PUMP_EXH_OUT` holds shut until switching to Fresh Draw.)*
    * **Fresh Cold Draw (`rMode = 1`):** Pulls ambient `N2` from `N2_HX_BUF` so exhaust plunges to `≤ 350 K` and drains into `MIX_BUS`.
    * **Emergency Force-Drain Override:** If `PA_EXH_IN ≥ 40,000 kPa`, latches **Fresh Cold Draw** until `PA_EXH_IN ≤ 30,000 kPa` so `EXH_HOT` can never back up toward `60 MPa`.
@@ -39,7 +39,7 @@ flowchart LR
     PR_FILL["<b>PR_N2_RAW_FILL</b> (d5 @ 3,500 kPa)<br/>(Fills N2_HX_BUF)"]
     BUF_N2[("<b>N2_HX_BUF</b><br/>(Small 6,000 L | ~16 min buffer)")]
     PR_N2_RAW["<b>PR_N2_RAW</b> (d3 @ 3,500 kPa)<br/>(Fresh Draw / Reheat Isolator)"]
-    VALVE_REHEAT["<b>VALVE_REHEAT</b> (d4)<br/>(Digital Valve — Reheat Loop)"]
+    PR_REHEAT["<b>PR_REHEAT</b> (d4 @ 3,500 kPa)<br/>(Pressure Reg — Reheat Loop)"]
 
     HX1["<b>HX1</b><br/>(Hot Stage)"]
     HX2["<b>HX2</b><br/>(Mid Stage)"]
@@ -84,7 +84,7 @@ flowchart LR
     PR_FILL -- "[Black]" --> BUF_N2
     BUF_N2 -- "[Black]" --> PR_N2_RAW
     PR_N2_RAW -- "Fresh [Black]" --> HX3
-    VALVE_REHEAT -. "Reheat ΔT>=200K [Black/Red]" .-> HX3
+    PR_REHEAT -. "Reheat ΔT>=200K [Black/Red]" .-> HX3
     HX3 -- "1 Pipe [Black/Red]" --> HX2
     HX2 -- "1 Pipe [Black/Red]" --> HX1
     HX1 -- "[Black/Red]" --> PA_N2_OUT
@@ -95,7 +95,7 @@ flowchart LR
     PUMP_N2_OUT -- "[Black/Red]" --> V_TO_RAW
     V_TO_HOT -- "[Black/Red]" --> PA_N2_HOT
     PA_N2_HOT -- "[Black/Red]" --> N2_HOT
-    N2_HOT -. "Reheat Branch [Black/Red]" .-> VALVE_REHEAT
+    N2_HOT -. "Reheat Branch [Black/Red]" .-> PR_REHEAT
     N2_HOT -- "[Black/Red]" --> BPR_HOT
     N2_HOT -- "[Black/Red]" --> OUT_HOT
     BPR_HOT -- "Excess [Black/Red]" --> RAD_RET
@@ -134,7 +134,7 @@ flowchart LR
 | **`d1`** | `PA_N2_OUT` | Pipe Analyzer | Reads `HX1` Cold Out `T`/`P` for dynamic `PUMP_N2_OUT` `L/tick` and diverter check. |
 | **`d2`** | `PA_EXH_OUT` | Pipe Analyzer *(after `BPR_EXH`)* | Reads exact `PUMP_EXH_OUT` intake `T`/`P`; locks discharge to `≤ 350 K` (`77 °C`) and `> 5 kPa`. |
 | **`d3`** | `PR_N2_RAW` | Pressure Regulator (`3,500 kPa`) | Opens (`On = 1`) for Fresh Cold Draw from `N2_HX_BUF`; closes (`On = 0`) in Reheat/Idle. |
-| **`d4`** | `VALVE_REHEAT` | Digital Valve | Opens (`On = 1`) for Reheat when `ΔT ≥ +200 K` (stays On until `≤ +100 K`). |
+| **`d4`** | `PR_REHEAT` | Pressure Regulator (`3,500 kPa`) | Opens (`On = 1`) for Reheat when `ΔT ≥ +200 K` (stays On until `≤ +100 K`); caps `HX3–1` at `3,500 kPa` against up to `45 MPa` `N2_HOT`. |
 | **`d5`** | `PR_N2_RAW_FILL` | Pressure Regulator (`3,500 kPa`) | Tops up `N2_HX_BUF` from `N2_RAW` whenever `<u>PA_N2_RAW_HX</u> ≥ 2,000 kPa`. |
 | **Label `<u>PA_N2_RAW_HX</u>`** | `PA_N2_RAW_HX` | Pipe Analyzer *(upstream of `PR_N2_RAW_FILL`)* | Read via `lbn` to require `≥ 2,000 kPa` `N2_RAW` reserve. |
 | **Label `<u>PA_N2_HOT</u>`** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | Read via `lbn` for `T`, `P`, and `TotalMoles` (`≤ 10.0 mol` cap). |
