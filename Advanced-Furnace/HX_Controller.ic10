@@ -7,7 +7,6 @@ define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP HASH("StructureTurboVolumePump")
 define N2_MOL_RATE 4.4
-define EXH_MOL_RATE 4.0
 move r10 0
 move r11 0
 move sp 0
@@ -91,7 +90,7 @@ move r13 r4
 move r14 r5
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting r13
-# 6. Dynamic L/tick on PUMP_EXH_OUT (hard <= 350 K & MIX_BUS < 1,000 kPa)
+# 6. Full 100 L/tick on PUMP_EXH_OUT (BPR_EXH paces; <= 350 K & MIX_BUS < 1 MPa)
 sgt r13 r3 5.0
 sle r14 r2 350.0
 and r13 r13 r14
@@ -99,11 +98,7 @@ slt r14 r9 1000.0
 and r13 r13 r14
 sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r13
 sbn HASH("StructureBackPressureRegulator") HASH("BPR_EXH") On r13
-move r15 EXH_MOL_RATE
-move r13 r2
-move r14 r3
-jal calc_flow
-sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting r13
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting 100.0
 j main
 calc_flow:
 mul r13 r13 r15

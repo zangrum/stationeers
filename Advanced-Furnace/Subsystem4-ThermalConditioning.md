@@ -8,14 +8,14 @@
 * **Dual `N2_RAW` Reserve Buffer Analyzers (`<u>PA_N2_RAW</u>` on `XFMR_2` Blue + `<u>PA_N2_RAW_HX</u>` on `XFMR_3` Purple):**
   * Both thermal branches read their own isolated Pipe Analyzer on the `[Black]` `N2_RAW` header (`<u>PA_N2_RAW</u>` on `XFMR_2` **Blue** for `<u>IC_COLD</u>`, and `<u>PA_N2_RAW_HX</u>` on `XFMR_3` **Purple** for `<u>IC_HX</u>`).
   * Both scripts hold fresh Nitrogen draws closed until `N2_RAW` builds at least **`2,000 kPa` (`2 MPa`)** so neither thermal tank drains your `N2_RAW` reserve at cold startup.
-* **Tank `TotalMoles` Caps (`16.42 mol` tabled on `<u>PA_N2_COLD</u>` & `6,040 mol` on `<u>PA_N2_HOT</u>`):**
-  * **Cold Tank (`N2_COLD` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_COLD</u>` ([Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10)) targets **`9,920 mol`** total (`~4,501 kPa` at `291 K`)—enough for **4 full `60 MPa` furnace runs** of `18 °C` (`291 K`) Nitrogen. *(Updating `MAX_COLD_PIPE_MOL 16.42` → `~9,920 mol` for whole-network `TotalMoles` is tabled in [Status.md](./Status.md).)*
+* **Tank `TotalMoles` Caps (`9,920 mol` on `<u>PA_N2_COLD</u>` & `6,040 mol` on `<u>PA_N2_HOT</u>`):**
+  * **Cold Tank (`N2_COLD` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_COLD</u>` ([Cold_Tank_Chiller.ic10](./Cold_Tank_Chiller.ic10)) caps charging once `<u>PA_N2_COLD</u>` reaches **`9,920 mol`** total (`~3,973 kPa` at `291 K`)—enough for **4 full `60 MPa` furnace runs** of `18 °C` (`291 K`) Nitrogen.
   * **Hot Tank (`N2_HOT` — `6,000 L` Small Insulated Tank + `4 × 10 L` pipes = `6,040 L`):** `<u>IC_HX</u>` ([HX_Controller.ic10](./HX_Controller.ic10)) caps fresh-draw charging once `<u>PA_N2_HOT</u>` reaches **`6,040 mol`** (`8.3 MPa @ 1,000 K`, `12.5 MPa @ 1,500 K`, `19.3 MPa @ 2,325 K`)—storing the best achievable exhaust temperature with zero super-hot burner tank.
 * **Zero-Screw-Pin Closed-Loop Batch Chiller (`<u>IC_COLD</u>` on `XFMR_2` Blue):**
   * `<u>IC_COLD</u>` addresses all 6 Blue chiller devices strictly by exact Labeller name (`lbn` / `sbn` — zero `d0`–`d5` screw pins):
-    1. **Fill (`state_fill`):** When `<u>PA_N2_RAW</u> ≥ 10,000 kPa` and `<u>PA_N2_COLD</u> < 16.42 mol`, opens **`<u>PR_COOLER</u>`** (`4,000 kPa`) until `<u>PA_COOL_LOOP</u>` reaches `3,500 kPa`, then closes `<u>PR_COOLER</u>` (`On = 0`) to isolate the batch.
+    1. **Fill (`state_fill`):** When `<u>PA_N2_RAW</u> ≥ 2,000 kPa` and `<u>PA_N2_COLD</u> < 9,920 mol`, opens **`<u>PR_COOLER</u>`** (`4,000 kPa`) until `<u>PA_COOL_LOOP</u>` reaches `3,500 kPa`, then closes `<u>PR_COOLER</u>` (`On = 0`) to isolate the batch.
     2. **Chill (`state_chill`):** Runs **`<u>COOLER</u>`** (`Medium Air Conditioner` with **`3x Kit (Medium Radiator)`** on a **`500–1,000 kPa` pure `N2`** closed waste loop) until `<u>PA_COOL_LOOP</u>` drops to **`≤ 291 K` (`18 °C`)**.
-    3. **Transfer (`state_transfer`):** Runs **`<u>PUMP_N2_COLD</u>`** (`100 L` Turbo) to move the verified `≤ 291 K` batch into `N2_COLD` until `<u>PA_COOL_LOOP</u> ≤ 50 kPa` or `<u>PA_N2_COLD</u> ≥ 16.42 mol`.
+    3. **Transfer (`state_transfer`):** Runs **`<u>PUMP_N2_COLD</u>`** (`100 L` Turbo) to move the verified `≤ 291 K` batch into `N2_COLD` until `<u>PA_COOL_LOOP</u> ≤ 50 kPa` or `<u>PA_N2_COLD</u> ≥ 9,920 mol`.
   * **`BPR_N2_COLD` (`45,000 kPa` / `45 MPa`):** Back-Pressure Regulator venting to an exterior Passive Vent as an over-pressure failsafe.
 * **High-Temperature Nitrogen (`N2_HOT` — Best-Effort Exhaust Heat, Zero-Gas-Loss Relief):**
   * Heated via the **3-stage series Counterflow Heat Exchanger** ([HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)) with inline **`N2_HX_BUF`** (`6,000 L`), **`PR_N2_RAW_FILL`** (`d5`, `3,500 kPa`), **`PR_N2_RAW`** (`d3`, `3,500 kPa`), **`PR_REHEAT`** (`d4`, `3,500 kPa`, `ΔT +200 / +100 K`), **Turbo `100 L` `<u>PUMP_N2_OUT</u>`** (`4.4 mol/tick` dynamic), and **`<u>VALVE_N2_TO_HOT</u>` / `<u>VALVE_N2_TO_RAW</u>`** diverter.
@@ -29,14 +29,14 @@
 flowchart LR
     IN_N2(["From Subsystem 3: N2_RAW [Black]"])
 
-    PA_N2_RAW["<b><u>PA_N2_RAW</u></b><br/>(Analyzer | IC_COLD Batch lbn >= 10 MPa)"]
-    PA_N2_RAW_HX["<b><u>PA_N2_RAW_HX</u></b><br/>(Analyzer | IC_HX Batch lbn >= 10 MPa)"]
+    PA_N2_RAW["<b><u>PA_N2_RAW</u></b><br/>(Analyzer | IC_COLD Batch lbn >= 2 MPa)"]
+    PA_N2_RAW_HX["<b><u>PA_N2_RAW_HX</u></b><br/>(Analyzer | IC_HX Batch lbn >= 2 MPa)"]
 
     PR_COOL["<b><u>PR_COOLER</u></b> (4,000 kPa)<br/>(IC_COLD Batch sbn)"]
     COOLER["<b><u>COOLER</u></b><br/>(Medium Air Conditioner | IC_COLD sbn)"]
     PA_LOOP["<b><u>PA_COOL_LOOP</u></b><br/>(Analyzer <= 291 K | IC_COLD lbn)"]
     P_COLD["<b><u>PUMP_N2_COLD</u></b> (100 L)<br/>(Turbo Pump | IC_COLD Batch sbn)"]
-    PA_COLD["<b><u>PA_N2_COLD</u></b><br/>(Analyzer <= 16.42 mol | IC_COLD lbn)"]
+    PA_COLD["<b><u>PA_N2_COLD</u></b><br/>(Analyzer <= 9,920 mol | IC_COLD lbn)"]
     RAD_COOL["<b>RAD_COOLER</b><br/>(500-1,000 kPa N2 + 3x Med Radiators)"]
     N2_COLD["<b>N2_COLD</b><br/>(Small Tank | 9,920 mol @ 18 C)"]
     BPR_COLD["<b>BPR_N2_COLD</b> (45 MPa)<br/>(Back-Pressure Reg -> Vent)"]
