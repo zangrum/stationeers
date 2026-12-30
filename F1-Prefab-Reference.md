@@ -6,6 +6,9 @@ Values in this file were verified directly in-game using **`F1` (Stationpedia)**
 | Common Name | Prefab Name | Prefab Hash | Notes |
 | :--- | :--- | :---: | :--- |
 | **Pipe Analyzer** | `StructurePipeAnalysizer` | `435685051` | Note the in-game spelling (`Analysizer`). |
+| **Pressure Regulator** | `StructurePressureRegulator` | `209854039` | Standard downstream pressure regulator (`PR_*`). |
+| **Back-Pressure Regulator** | `StructureBackPressureRegulator` | `-1149857558` | Upstream pressure regulator (`BPR_*`). |
+| **Turbo Volume Pump** | `StructureTurboVolumePump` | `1310794736` | High-flow `0–100 L/tick` pump (`VP_*`, `F_PUMP`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PUMP_RET`, `PUMP_N2_COLD`). |
 | **Digital Valve** | `StructureDigitalValve` | `-1280984102` | Used for `VALVE_N2_TO_HOT`, `VALVE_N2_TO_RAW`, and manifold valves. |
 | **Important Button** | `StructureEmergencyButton` | `1668452680` | Used for `BTN_CONFIRM` *(distinct from standard Logic Button `StructureLogicButton`, `491845673`)*. |
 | **Refrigerated Vending Machine** | `StructureRefrigeratedVendingMachine` | `-1577831321` | Used for `VEND_ICE`. |

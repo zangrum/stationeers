@@ -75,7 +75,7 @@ Unlike pipes, wire colors in this build **strictly denote transformer isolation 
 | **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_5` and continuous chamber cooling turbo pump `VP_CHAMBER`. |
 | **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Turbo Volume Pumps. |
 | **Blue** *(Solid)* | **Combined Power + Data** | **`XFMR_2` Domain (Zero Screw Pins):** Powers & connects `IC_COLD`, `IC_STORAGE_TEMP`, `COOLER`, `PR_COOLER`, `PUMP_N2_COLD` (Turbo), `HEATER_BUS`, `PA_HTR_N2O`, `HTR_N2O`, `PA_HTR_CO2`, `HTR_CO2`, `PA_COOL_LOOP`, `PA_N2_COLD`, `PA_N2_RAW`, and `PA_MIX_BUS`. |
-| **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PA_N2_RAW_HX`, `PR_N2_RAW_FILL` (`d5`), `PR_N2_RAW` (`d3`), `PR_REHEAT` (`d4` @ `3,500 kPa`), `PUMP_N2_OUT` (Turbo), `PUMP_EXH_OUT` (Turbo), `VALVE_N2_TO_HOT`/`RAW`, `PA_N2_OUT`, `PA_N2_HOT`, `PA_MIX_BUS_HX`, `PA_EXH_IN`/`OUT`, plus manual `BPR_N2_HOT` (`45 MPa`) & `BPR_EXH` (`200 kPa`). |
+| **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `PA_N2_RAW_HX`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, `PR_REHEAT` (`3,500 kPa`), `BPR_EXH` (`200 kPa`), `PUMP_N2_OUT` (Turbo), `PUMP_EXH_OUT` (Turbo), `VALVE_N2_TO_HOT`/`RAW`, `PA_N2_OUT`, `PA_N2_HOT`, `PA_MIX_BUS_HX`, `PA_EXH_IN`/`OUT`, plus manual `PR_EXH` (`1,500 kPa`) & `BPR_N2_HOT` (`45 MPa`). |
 | **Green** *(Solid)* | **Combined Power + Data** | **`XFMR_4` Domain:** Powers & connects `IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`, non-furnace `IC_TELEM`, `F_PUMP` (Turbo), `CHUTE_DIV`, 6x manifold `VALVE_*`, `PR_HOT`/`PR_COLD`, `PA_AF_IN`, 4x `PA_STUB_*` analyzers, 9x `PA_DISP_*` analyzers, `GAS_SENSOR_CHAMBER`, `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT` (`IC_FURN` `d5`), 3x `MEM_*`, and all 27 Medium LED Displays. |
 | **Yellow** *(Solid)* | **Combined Power + Data** | **`XFMR_5` Domain:** Powers & connects `IC_WASTE`, `IC_ICE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`, `VEND_ICE`, `ICE_CRUSHER` (`Power` port), `PA_BASE_WASTE`, `PUMP_BASE_WASTE` (`10 L`), and storage demand `PA_*` analyzers. |
 | **White** *(Dashed)* | **Data-Only Port** | Dedicated logic-only connections for 2-port machines (`Advanced Furnace` on `XFMR_4` and `ICE_CRUSHER` on `XFMR_5`) that have separate `Power` and `Data` ports. |
@@ -144,9 +144,9 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
 ### Pre-Flight Verification (Before Crushing Any Ice)
 * **Regulator Dial Audit:**
   * Verify `PR_CHAMBER` is set to **`100 kPa`** and `BPR_CHAMBER` is set to **`105 kPa`** (`5 kPa` deadband).
-  * Verify `PR_COOLER` (on `XFMR_2` **Blue**) is set to **`4,000 kPa`** and `PR_N2_RAW` (`d3` on `XFMR_3` **Purple**) is set to **`3,500 kPa`**.
+  * Verify `PR_COOLER` (on `XFMR_2` **Blue**) is set to **`4,000 kPa`**, `PR_N2_RAW_FILL`, `PR_N2_RAW`, and `PR_REHEAT` on `XFMR_3` (**Purple**) are set to **`3,500 kPa`**, **`PR_EXH`** is set to **`1,500 kPa`**, and **`BPR_EXH`** is set to **`200 kPa`**.
   * Verify `BPR_N2`, `BPR_O2`, `BPR_H2`, and `BPR_CH4` are set to **`40,000 kPa` (`40 MPa`)**.
-  * Verify `BPR_N2_HOT` is set to **`50,000 kPa` (`50 MPa`)** and `BPR_N2_COLD` is set to **`45,000 kPa` (`45 MPa`)**.
+  * Verify `BPR_N2_HOT` is set to **`45,000 kPa` (`45 MPa`)** *(feeds `RAD_N2_RET` → `PA_RET` → `PUMP_RET` → `N2_RAW`)* and `BPR_N2_COLD` is set to **`45,000 kPa` (`45 MPa`)**.
   * Verify `BPR_CO2` is set to **`5,000 kPa` (`5.0 MPa`)**.
   * Verify `BPR_N2O` and `BPR_POL` are set to **`1,500 kPa` (`1.5 MPa`)**.
   * Verify `BPR_BUS` is set to **`1,500 kPa` (`1.5 MPa`)** and all 6 manifold feed Pressure Regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_HOT`, `PR_COLD` @ **`2,500–5,000 kPa`**; `PR_N2O` @ **`1,200 kPa`**) are mounted at the manifold ahead of **strictly `1-Pipe (10 L)`** metering stubs.
@@ -159,6 +159,28 @@ Every component **<u>underlined</u>** in the diagrams **must** be named with a *
   * Verify `GAS_SENSOR_CHAMBER` inside the furnace chamber reads **`100–105 kPa`** and **`20–40 °C`** (`100% N2`) before igniting the first furnace batch.
 * **Must Start `On` (`XFMR_4` — Green):** Manually verify **all 6 IC housings** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`, `IC_TELEM`), **the 4 manual manifold `PR_*` regulators** (`PR_O2`/`CH4`/`H2` @ `2,500–5,000 kPa`; `PR_N2O` @ `1,200 kPa`), **all 14 Pipe Analyzers** (`PA_STUB_*`, `PA_AF_IN`, 9x `PA_DISP_*`), and **`GAS_SENSOR_CHAMBER`** are powered **On**. (`AF`, `PR_HOT`/`PR_COLD`, `VALVE_*`, `F_PUMP`, `CHUTE_DIV`, and all 27 Medium LED Displays are switched on automatically by script.)
 * **Logic Dial Mode:** Confirm `DIAL_RECIPE` is set to **`Mode = 11`** (supports `0` = `EXPEL`, `1` = `PURGE`, `2`–`11` = Alloys through Stellite) and parked at **`1` (`PURGE`)** on initial power-up (do **not** park on `0` `EXPEL`). Verify `SW_EJECT` (`d5` on `IC_FURN`) starts **Off** so ingots remain in the furnace until ready to eject.
+
+### Permanently `On` Devices (Manual Power Lookup Table)
+None of the `.ic10` scripts turn these devices `On` — switch every item below **`On` manually** and leave it on permanently:
+
+| Domain / Network | Category | Devices That Must Stay Permanently **`On`** | Setpoint / Notes |
+| :--- | :--- | :--- | :--- |
+| **Main Power (`Red` / Chamber)** | Transformers | **`XFMR_1`**, **`XFMR_2`**, **`XFMR_3`**, **`XFMR_4`**, **`XFMR_5`** | Feed all 5 isolated domains. |
+| **Main Power (`Red` / Chamber)** | Chamber Pump & Regulators | **`VP_CHAMBER`** (`Turbo`), **`PR_CHAMBER`**, **`BPR_CHAMBER`** | `20–30 L`, `100 kPa`, `105 kPa`. |
+| **Block 1 (`XFMR_1` — Orange)** | Filtration | *(All 7 Filtration Units + 7 `VP_*` pumps self-switch via `Filtration_7Unit.ic10`)* | Make sure each unit's internal IC10 housing is enabled. |
+| **Block 2 (`XFMR_2` — Blue)** | IC Housings | **`IC_COLD`**, **`IC_STORAGE_TEMP`** | Zero screw pins. |
+| **Block 2 (`XFMR_2` — Blue)** | Pipe Analyzers | **`PA_COOL_LOOP`**, **`PA_N2_RAW`**, **`PA_N2_COLD`**, **`PA_MIX_BUS`**, **`PA_HTR_N2O`**, **`PA_HTR_CO2`**, **`PA_RET`** | All 7 analyzers on Blue. |
+| **Block 2 (`XFMR_2` — Blue)** | Relief Regulators | **`BPR_N2_COLD`**, **`BPR_BUS`**, storage **`BPR_N2`/`O2`/`H2`/`CH4`/`CO2`/`N2O`/`POL`** | `45 MPa`, `1.5 MPa`, `40 / 5 / 1.5 MPa` *(wire to nearest bus / Red)*. |
+| **Block 3 (`XFMR_3` — Purple)** | IC Housing | **`IC_HX`** | Zero screw pins. |
+| **Block 3 (`XFMR_3` — Purple)** | Pipe Analyzers | **`PA_EXH_IN`**, **`PA_N2_OUT`**, **`PA_EXH_OUT`**, **`PA_N2_RAW_HX`**, **`PA_N2_HOT`**, **`PA_MIX_BUS_HX`** | All 6 analyzers on Purple. |
+| **Block 3 (`XFMR_3` — Purple)** | Manual Regulators | **`PR_EXH`**, **`BPR_N2_HOT`** | **`1,500 kPa`** *(isolates `EXH_HOT` from `HX1–3`)*, **`45 MPa`** *(power-only; `BPR_EXH` is script-gated by `IC_HX`)*. |
+| **Block 4 (`XFMR_4` — Green)** | IC Housings | **`IC_UI`**, **`IC_FURN`**, **`IC_AF_LED`**, **`IC_AF_STATUS`**, **`IC_GRD`**, **`IC_TELEM`** | All 6 housings on Green. |
+| **Block 4 (`XFMR_4` — Green)** | Manual Manifold Regs | **`PR_O2`**, **`PR_CH4`**, **`PR_H2`**, **`PR_N2O`** | `2,500–5,000 kPa` (`O2`/`CH4`/`H2`); `1,200 kPa` (`N2O`). *(`PR_HOT`/`PR_COLD` are script-gated.)* |
+| **Block 4 (`XFMR_4` — Green)** | Analyzers & Sensor | **`PA_STUB_O2`/`CH4`/`HOT`/`COLD`**, **`PA_AF_IN`**, **9x `PA_DISP_*`**, **`GAS_SENSOR_CHAMBER`** | All 14 analyzers + 1 gas sensor. |
+| **Block 5 (`XFMR_5` — Yellow)** | IC Housings | **`IC_WASTE`**, **`IC_ICE`** | Both housings on Yellow. |
+| **Block 5 (`XFMR_5` — Yellow)** | Pipe Analyzers | **`PA_STORE_N2`/`O2`/`CH4`/`H2`**, **`PA_MIX_BUS_ICE`**, **`PA_BASE_WASTE`** | All 6 analyzers on Yellow. |
+
+> **Auto-controlled by scripts (do NOT need manual `On`):** `AF` (`IC_FURN`), `PR_HOT`/`PR_COLD` (`IC_FURN`), `VALVE_CH4`/`O2`/`N2_HOT`/`N2_COLD` (`IC_FURN`/`IC_GRD`), `F_PUMP` (`IC_FURN`), `CHUTE_DIV` (`IC_AF_STATUS`), all `27` Medium LED Displays, `PR_COOLER`/`COOLER`/`PUMP_N2_COLD` (`IC_COLD`), `HEATER_BUS`/`HTR_N2O`/`HTR_CO2`/`PUMP_RET` (`IC_STORAGE_TEMP`), `PR_N2_RAW_FILL`/`PR_N2_RAW`/`PR_REHEAT`/`BPR_EXH`/`VALVE_N2_TO_HOT`/`VALVE_N2_TO_RAW`/`PUMP_N2_OUT`/`PUMP_EXH_OUT` (`IC_HX`), `PUMP_BASE_WASTE`/`ICE_CRUSHER` (`IC_WASTE`), and `VEND_ICE` (`IC_ICE`).
 
 ### Common Commissioning Symptoms & Fixes
 * **Symptom: `PR_COOLER` or `PR_N2_RAW` stays closed (`On = 0`) right after cold startup.**

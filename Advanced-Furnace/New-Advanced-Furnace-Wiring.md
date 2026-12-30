@@ -132,21 +132,21 @@ flowchart LR
 
 ---
 
-## Block 3: 3-Stage Counterflow Heat Exchanger Network (`XFMR_3` — All Purple)
-*Every device in Block 3 (`PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `PR_N2_RAW`, `PR_REHEAT`, `PR_N2_RAW_FILL`, `<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_HOT</u>`, turbo pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, `<u>VALVE_N2_TO_HOT</u>`, `<u>VALVE_N2_TO_RAW</u>`, duplicate analyzer `<u>PA_MIX_BUS_HX</u>`, plus manual always-On **`BPR_N2_HOT` (`45 MPa`)** and **`BPR_EXH` (`200 kPa`)**) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
+## Block 3: 3-Stage Counterflow Heat Exchanger Network (`XFMR_3` — All Purple, Zero Screw Pins)
+*Every device in Block 3 (`<u>PA_EXH_IN</u>`, `<u>PA_N2_OUT</u>`, `<u>PA_EXH_OUT</u>`, `<u>PR_N2_RAW</u>`, `<u>PR_REHEAT</u>`, `<u>PR_N2_RAW_FILL</u>`, `<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_HOT</u>`, turbo pump `<u>PUMP_N2_OUT</u>`, turbo pump `<u>PUMP_EXH_OUT</u>`, `<u>VALVE_N2_TO_HOT</u>`, `<u>VALVE_N2_TO_RAW</u>`, duplicate analyzer `<u>PA_MIX_BUS_HX</u>`, script-gated **`<u>BPR_EXH</u>` (`200 kPa`)**, plus manual always-On **`PR_EXH` (`1,500 kPa`)** and **`BPR_N2_HOT` (`45 MPa`)**) is a 1-port device wired on a single **Purple** Power + Data bus behind `XFMR_3`.*
 
 ```mermaid
 flowchart LR
     XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>(Firewall: Red In -> Purple Out)"]
     BUS_3["<b>Block 3 Shared Bus [Purple]</b><br/>(Combined Power + IC10 Data)"]
-    IC_HX["<b>IC Housing: HX_Controller</b><br/>(HX_Controller.ic10)"]
+    IC_HX["<b>IC Housing: HX_Controller</b><br/>(HX_Controller.ic10 | Zero Pins)"]
 
-    PA_EXH_IN["<b>PA_EXH_IN</b> (d0)"]
-    PA_N2_OUT["<b>PA_N2_OUT</b> (d1)"]
-    PA_EXH_OUT["<b>PA_EXH_OUT</b> (d2)"]
-    PR_RAW["<b>PR_N2_RAW</b> (d3)"]
-    V_REHEAT["<b>PR_REHEAT</b> (d4 @ 3,500 kPa)"]
-    PR_FILL["<b>PR_N2_RAW_FILL</b> (d5)"]
+    PA_EXH_IN["<b><u>PA_EXH_IN</u></b> (Batch lbn)"]
+    PA_N2_OUT["<b><u>PA_N2_OUT</u></b> (Batch lbn)"]
+    PA_EXH_OUT["<b><u>PA_EXH_OUT</u></b> (Batch lbn)"]
+    PR_RAW["<b><u>PR_N2_RAW</u></b> (Batch sbn)"]
+    V_REHEAT["<b><u>PR_REHEAT</u></b> (3,500 kPa | sbn)"]
+    PR_FILL["<b><u>PR_N2_RAW_FILL</u></b> (Batch sbn)"]
     PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)"]
     PA_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)"]
     P_N2["<b><u>PUMP_N2_OUT</u></b> Turbo (Batch sbn)"]
@@ -155,9 +155,10 @@ flowchart LR
     V_RAW["<b><u>VALVE_N2_TO_RAW</u></b> (Batch sbn)"]
     PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lbn)"]
     BPR_HOT["<b>BPR_N2_HOT</b> (45 MPa | Manual Power)"]
-    BPR_EXH["<b>BPR_EXH</b> (200 kPa | Manual Power)"]
+    PR_EXH["<b>PR_EXH</b> (1,500 kPa | Manual Power)"]
+    BPR_EXH["<b><u>BPR_EXH</u></b> (200 kPa | Batch sbn)"]
 
-    %% 0-16: Single Purple Domain
+    %% 0-17: Single Purple Domain
     XFMR_3 -- "Power + Data [Purple]" --> BUS_3
     BUS_3 -- "[Purple]" --> IC_HX
     BUS_3 -- "[Purple]" --> PA_EXH_IN
@@ -174,12 +175,13 @@ flowchart LR
     BUS_3 -- "[Purple]" --> V_RAW
     BUS_3 -- "[Purple]" --> PA_BUS_HX
     BUS_3 -- "[Purple]" --> BPR_HOT
+    BUS_3 -- "[Purple]" --> PR_EXH
     BUS_3 -- "[Purple]" --> BPR_EXH
 
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#9b59b6,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17 stroke:#9b59b6,stroke-width:3px
 ```
 
 ---
@@ -307,6 +309,9 @@ Use a **Labeller** with these exact case-sensitive strings before powering on th
   | **Block 2 (`XFMR_2` — Blue)** | `HTR_CO2` | Pipe Heater *(on `[Grey]` `CO2` storage pipe)* | `Cooler_BusHeater.ic10` (`sbn`) |
   | **Block 2 (`XFMR_2` — Blue)** | `PA_RET` | Pipe Analyzer *(after `RAD_N2_RET`)* | `Storage_Bus_Heaters.ic10` (`lbn` `≤ 350 K` & `> 5 kPa`) |
   | **Block 2 (`XFMR_2` — Blue)** | `PUMP_RET` | **Turbo Volume Pump** *(`100 L` max)* | `Storage_Bus_Heaters.ic10` (`sbn` drains to `N2_RAW`) |
+  | **Block 3 (`XFMR_3` — Purple)** | `BPR_EXH` | Back-Pressure Regulator *(`200 kPa`, `-1149857558`)* | `HX_Controller.ic10` (`sbn`, gated `≤ 350 K`) |
+  | **Block 3 (`XFMR_3` — Purple)** | `PA_EXH_IN` / `PA_EXH_OUT` / `PA_N2_OUT` | 3x Pipe Analyzers *(Zero Screw Pins)* | `HX_Controller.ic10` (`lbn`) |
+  | **Block 3 (`XFMR_3` — Purple)** | `PR_N2_RAW` / `PR_REHEAT` / `PR_N2_RAW_FILL` | 3x Pressure Regulators *(`3,500 kPa`)* | `HX_Controller.ic10` (`sbn`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_N2_RAW_HX` | Pipe Analyzer *(upstream of `PR_N2_RAW_FILL`)* | `HX_Controller.ic10` (`lbn` `≥ 2,000 kPa`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PA_N2_HOT` | Pipe Analyzer *(on `N2_HOT` tank line)* | `HX_Controller.ic10` (`lbn` `≤ 10.0 mol`) |
   | **Block 3 (`XFMR_3` — Purple)** | `PUMP_N2_OUT` | **Turbo Volume Pump** *(`100 L` max)* | `HX_Controller.ic10` (`sbn` dynamic `4.4 mol/t`) |

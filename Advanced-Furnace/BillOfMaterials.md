@@ -9,7 +9,7 @@
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–456)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
 - [ ] **13x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_HX_BUF` + `N2_CHAMBER`)*
-- [ ] **23x `Kit (Pressure Regulator)`** *(Place **12x as Back-Pressure Regulator** `BPR_*` incl. `BPR_EXH` @ `200 kPa` + **11x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL`, `PR_N2_RAW`, & `PR_REHEAT` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
+- [ ] **24x `Kit (Pressure Regulator)`** *(Place **12x as Back-Pressure Regulator** `BPR_*` incl. `BPR_EXH` @ `200 kPa` + **12x as Pressure Regulator** `PR_*` incl. `PR_EXH` @ `1,500 kPa`, `PR_N2_RAW_FILL`, `PR_N2_RAW`, & `PR_REHEAT` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
 - [ ] **12x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `<u>F_PUMP</u>` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 1x `<u>PUMP_EXH_OUT</u>` + 1x `<u>PUMP_N2_OUT</u>` [dynamic `4.0`/`4.4 mol/t`] + 1x `<u>PUMP_N2_COLD</u>` @ `100 L`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump: `<u>PUMP_BASE_WASTE</u>` transferring base `Pol` + `N2O` into `MIX_BUS`)*
 - [ ] **8x `Kit (Pipe Valve)`** *(Place all **8x as Digital Valve** `VALVE_*` — `6x` manifold valves + `<u>VALVE_N2_TO_HOT</u>` + `<u>VALVE_N2_TO_RAW</u>`)*
@@ -109,7 +109,7 @@
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
 - [ ] **2x `Kit (Tank Insulated)`** (`EXH_HOT` + `N2_HX_BUF` Small `6,000 L`) — Buffers furnace exhaust and guarantees steady `3,500 kPa` `N2` supply (`~16 min` buffered draw).
 - [ ] **6x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 10.0 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
-- [ ] **4x `Kit (Pressure Regulator)`** — `PR_N2_RAW_FILL` (`d5`, `3,500 kPa`), `PR_N2_RAW` (`d3`, `3,500 kPa`), **`PR_REHEAT`** (`d4`, `3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, keeps chain `> 1 atm`).
+- [ ] **5x `Kit (Pressure Regulator)`** — **`PR_EXH`** (`1,500 kPa`, manual always-On isolating `EXH_HOT` from `HX1–3`), `PR_N2_RAW_FILL` (`3,500 kPa`), `PR_N2_RAW` (`3,500 kPa`), **`PR_REHEAT`** (`3,500 kPa`, `ΔT +200 / +100 K`), and Back-Pressure Regulator **`BPR_EXH`** (`200 kPa`, script-gated `≤ 350 K`).
 - [ ] **2x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_N2_TO_HOT</u>` and `<u>VALVE_N2_TO_RAW</u>`.
 - [ ] **2x `Kit (Turbo Volume Pump)`** (`<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t` + `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t`, `≤ 350 K`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
