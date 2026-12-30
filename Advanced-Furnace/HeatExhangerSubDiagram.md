@@ -35,34 +35,47 @@ Counterflow Heat Exchangers transfer **zero Joules** when gas stops moving, and 
 ```mermaid
 flowchart LR
     IN_EXH(["From Subsystem 1:<br/>F_PUMP Hot Exhaust [Purple]"])
-    EXH_HOT[("<b>EXH_HOT Tank</b><br/>[Purple] Exhaust Buffer")]
-    PA_EXH_IN["<b><u>PA_EXH_IN</u></b> (Batch lbn)<br/>(EXH_HOT T/P)"]
-    PUMP_EXH_IN["<b><u>PUMP_EXH_IN</u></b> (Batch sbn)<br/>(Turbo 100 L | 4.0 mol/t)"]
+    EXH_HOT[("<b>EXH_HOT Tank</b><br/>[Purple] Furnace Exhaust")]
+    PA_EXH_IN["<b><u>PA_EXH_IN</u></b><br/>(EXH_HOT T/P)"]
+    PUMP_LOAD["<b><u>PUMP_BATCH_LOAD</u></b><br/>(Turbo 100 L | Load Batch)"]
+    EXH_BATCH[("<b>EXH_BATCH Tank</b><br/>(Small 6,000 L | Active Batch)")]
+    PA_BATCH["<b><u>PA_EXH_BATCH</u></b><br/>(Batch T/P for ΔT Cascade)"]
+    PUMP_EXH_IN["<b><u>PUMP_EXH_IN</u></b><br/>(Turbo 100 L | 4.4 mol/t)"]
 
     HX1["<b>HX1</b><br/>(Hot Stage)"]
     HX2["<b>HX2</b><br/>(Mid Stage)"]
     HX3["<b>HX3</b><br/>(Cold Stage)"]
 
-    PA_EXH_OUT["<b><u>PA_EXH_OUT</u></b> (Batch lbn)<br/>(Exhaust Exit T/P)"]
-    PUMP_EXH_OUT["<b><u>PUMP_EXH_OUT</u></b> (Batch sbn)<br/>(Turbo 100 L | 4.0 mol/t)"]
-    V_TO_BUS["<b><u>VALVE_EXH_TO_BUS</u></b><br/>(Digital Valve | <=350 K)"]
-    V_TO_LOOP["<b><u>VALVE_EXH_TO_LOOP</u></b><br/>(Digital Valve | >350 K / Reset)"]
-    PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b> (Batch lbn)<br/>(Duplicate #2 on MIX_BUS)"]
+    PA_EXH_OUT["<b><u>PA_EXH_OUT</u></b><br/>(Exhaust Exit T/P)"]
+    PUMP_EXH_OUT["<b><u>PUMP_EXH_OUT</u></b><br/>(Turbo 100 L | 4.4 mol/t)"]
+    V_TO_BATCH["<b><u>VALVE_EXH_TO_BATCH</u></b><br/>(Recirculate Always / Reset)"]
+    V_TO_BUS["<b><u>VALVE_EXH_TO_BUS</u></b><br/>(DRAIN_BUS: <=350 K & BUS<1 MPa)"]
+    PA_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b><br/>(Duplicate #2 on MIX_BUS)"]
     OUT_BUS(["To Subsystem 2:<br/>MIX_BUS (< 1,000 kPa) [Brown]"])
 
     IN_N2(["From Subsystem 3:<br/>Ambient N2_RAW [Black]"])
-    PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b> (Batch lbn)<br/>(>= 2 MPa & 10% N2_HOT cap)"]
-    PR_FILL["<b><u>PR_N2_RAW_FILL</u></b> (3,500 kPa)<br/>(Fills N2_HX_BUF)"]
-    BUF_N2[("<b>N2_HX_BUF</b><br/>(Small 6,000 L Buffer)")]
-    PA_RAW_BUF["<b><u>PA_N2_RAW_BUF</u></b> (Batch lbn)<br/>(N2_HX_BUF T/P)"]
-    PUMP_N2_IN["<b><u>PUMP_N2_IN</u></b> (Batch sbn)<br/>(Turbo 100 L | 4.4 mol/t)"]
+    PA_RAW_HX["<b><u>PA_N2_RAW_HX</u></b><br/>(Reserve >= 2 MPa)"]
+    PR_FILL["<b><u>PR_N2_RAW_FILL</u></b> (3,500 kPa)<br/>(Fills N2_RAW_BUF)"]
+    BUF_N2[("<b>N2_RAW_BUF Tank</b><br/>(Small 6,000 L | Tier 3 Cold)")]
+    PA_RAW_BUF["<b><u>PA_N2_RAW_BUF</u></b><br/>(BUF T/P)"]
 
-    PA_N2_OUT["<b><u>PA_N2_OUT</u></b> (Batch lbn)<br/>(Heated N2 Exit T/P)"]
-    PUMP_N2_OUT["<b><u>PUMP_N2_OUT</u></b> (Batch sbn)<br/>(Turbo 100 L | 4.4 mol/t)"]
-    V_TO_HOT["<b><u>VALVE_N2_TO_HOT</u></b><br/>(Digital Valve)"]
-    V_TO_RAW["<b><u>VALVE_N2_TO_RAW</u></b><br/>(Digital Valve)"]
-    PA_N2_HOT["<b><u>PA_N2_HOT</u></b> (Batch lbn)<br/>(<= min(6,040, 10% N2_RAW))"]
-    N2_HOT[("<b>N2_HOT Tank</b><br/>[Black/Red] Hot N2 Storage")]
+    N2_HOT[("<b>N2_HOT Tank</b><br/>(Small 6,000 L | Tier 1 Hot)")]
+    PA_N2_HOT["<b><u>PA_N2_HOT</u></b><br/>(HOT T/P | MIN MPa)")]
+    N2_WARM[("<b>N2_WARM Tank</b><br/>(Small 6,000 L | Tier 2 Warm)")]
+    PA_N2_WARM["<b><u>PA_N2_WARM</u></b><br/>(WARM T/P | MIN MPa)")]
+
+    V_SRC_HOT["<b><u>V_SRC_HOT</u></b><br/>(Digital Valve)"]
+    V_SRC_WARM["<b><u>V_SRC_WARM</u></b><br/>(Digital Valve)"]
+    V_SRC_BUF["<b><u>V_SRC_BUF</u></b><br/>(Digital Valve)"]
+    PUMP_N2_IN["<b><u>PUMP_N2_IN</u></b><br/>(Turbo 100 L | 4.4 mol/t)"]
+
+    PA_N2_OUT["<b><u>PA_N2_OUT</u></b><br/>(Heated N2 Exit T/P)"]
+    PUMP_N2_OUT["<b><u>PUMP_N2_OUT</u></b><br/>(Turbo 100 L | 4.4 mol/t)"]
+    V_DST_HOT["<b><u>V_DST_HOT</u></b><br/>(Tier 1 / Promote W->H)"]
+    V_DST_WARM["<b><u>V_DST_WARM</u></b><br/>(Tier 2 / Promote B->W)"]
+    V_DST_BUF["<b><u>V_DST_BUF</u></b><br/>(Tier 3 Pre-Heat BUF)"]
+    V_DST_RAD["<b><u>V_DST_RAD</u></b><br/>(Tier 4 Final Chill)"]
+
     BPR_HOT["<b><u>BPR_N2_HOT</u></b> (45 MPa)"]
     RAD_RET["<b>RAD_N2_RET</b><br/>(1-2x Med Rad in Vacuum)"]
     PA_RET["<b><u>PA_RET</u></b><br/>(XFMR_2 Blue | <= 350 K)"]
@@ -70,44 +83,63 @@ flowchart LR
     OUT_RAW(["Return to N2_RAW [Black]<br/>(Isolated, Zero Gas Lost)"])
     OUT_HOT(["To Subsystem 5:<br/>Tank Hot N2 [Black/Red]"])
 
-    %% 0-6: Exhaust Series Chain (Hot -> Cold)
+    %% 0-12: Exhaust Batch Load & Continuous Recirculation (Hot -> Cold)
     IN_EXH -- "[Purple]" --> EXH_HOT
     EXH_HOT -- "[Purple]" --> PA_EXH_IN
-    PA_EXH_IN -- "[Purple]" --> PUMP_EXH_IN
+    PA_EXH_IN -- "[Purple]" --> PUMP_LOAD
+    PUMP_LOAD -- "LOAD [Purple]" --> EXH_BATCH
+    EXH_BATCH -- "[Purple]" --> PA_BATCH
+    PA_BATCH -- "[Purple]" --> PUMP_EXH_IN
     PUMP_EXH_IN -- "1 Pipe [Purple]" --> HX1
     HX1 -- "1 Pipe [Purple]" --> HX2
     HX2 -- "1 Pipe [Purple]" --> HX3
     HX3 -- "1 Pipe [Purple]" --> PA_EXH_OUT
-
-    %% 7-12: Exhaust Diverter (MIX_BUS vs Continuous Recirculate to EXH_HOT)
     PA_EXH_OUT -- "[Purple]" --> PUMP_EXH_OUT
+    PUMP_EXH_OUT -. "Keep Moving [Purple]" .-> V_TO_BATCH
+    V_TO_BATCH -. "Recirculate [Purple]" .-> EXH_BATCH
+
+    %% 13-15: Cooled Exhaust Drain -> MIX_BUS
     PUMP_EXH_OUT -- "<= 350 K [Brown]" --> V_TO_BUS
     V_TO_BUS -- "[Brown]" --> PA_BUS_HX
     PA_BUS_HX -- "[Brown]" --> OUT_BUS
-    PUMP_EXH_OUT -. ">350 K / Reset [Purple]" .-> V_TO_LOOP
-    V_TO_LOOP -. "Keep Moving [Purple]" .-> EXH_HOT
 
-    %% 13-21: N2 Supply & Series Chain (Cold -> Hot)
+    %% 16-20: N2_RAW -> N2_RAW_BUF (Tier 3 Source)
     IN_N2 -- "[Black]" --> PA_RAW_HX
     PA_RAW_HX -- "[Black]" --> PR_FILL
     PR_FILL -- "[Black]" --> BUF_N2
     BUF_N2 -- "[Black]" --> PA_RAW_BUF
-    PA_RAW_BUF -- "[Black]" --> PUMP_N2_IN
-    PUMP_N2_IN -- "1 Pipe [Black]" --> HX3
-    HX3 -- "1 Pipe [Black/Red]" --> HX2
-    HX2 -- "1 Pipe [Black/Red]" --> HX1
-    HX1 -- "1 Pipe [Black/Red]" --> PA_N2_OUT
+    PA_RAW_BUF -- "[Black]" --> V_SRC_BUF
 
-    %% 22-33: N2 Output Diverter, N2_HOT & Vacuum Radiator Return
-    PA_N2_OUT -- "[Black/Red]" --> PUMP_N2_OUT
-    PUMP_N2_OUT -- "[Black/Red]" --> V_TO_HOT
-    PUMP_N2_OUT -- "[Black/Red]" --> V_TO_RAW
-    V_TO_HOT -- "[Black/Red]" --> PA_N2_HOT
-    PA_N2_HOT -- "[Black/Red]" --> N2_HOT
-    N2_HOT -- "[Black/Red]" --> BPR_HOT
-    N2_HOT -- "[Black/Red]" --> OUT_HOT
-    BPR_HOT -- "Excess [Black/Red]" --> RAD_RET
-    V_TO_RAW -- "Cool/Full [Black/Red]" --> RAD_RET
+    %% 21-24: Tier 1 (HOT) & Tier 2 (WARM) Source Headers
+    N2_HOT -- "[Black/Red]" --> PA_N2_HOT
+    PA_N2_HOT -- "[Black/Red]" --> V_SRC_HOT
+    N2_WARM -- "[Black/Amber]" --> PA_N2_WARM
+    PA_N2_WARM -- "[Black/Amber]" --> V_SRC_WARM
+
+    %% 25-32: Shared N2 Source Header -> HX3-HX1 -> PUMP_N2_OUT
+    V_SRC_HOT -- "Tier 1 [Black/Red]" --> PUMP_N2_IN
+    V_SRC_WARM -- "Tier 2 / W->H [Black/Amber]" --> PUMP_N2_IN
+    V_SRC_BUF -- "Tier 3-4 / B->W [Black]" --> PUMP_N2_IN
+    PUMP_N2_IN -- "1 Pipe" --> HX3
+    HX3 -- "1 Pipe" --> HX2
+    HX2 -- "1 Pipe" --> HX1
+    HX1 -- "1 Pipe" --> PA_N2_OUT
+    PA_N2_OUT --> PUMP_N2_OUT
+
+    %% 33-39: Shared N2 Dest Header (Tiers 1-4 + Promotions)
+    PUMP_N2_OUT -- "Tier 1 / W->H" --> V_DST_HOT
+    PUMP_N2_OUT -- "Tier 2 / B->W" --> V_DST_WARM
+    PUMP_N2_OUT -- "Tier 3" --> V_DST_BUF
+    PUMP_N2_OUT -. "Tier 4" .-> V_DST_RAD
+    V_DST_HOT --> N2_HOT
+    V_DST_WARM --> N2_WARM
+    V_DST_BUF --> BUF_N2
+
+    %% 40-46: N2_HOT Relief, Subsystem 5 Feed & Vacuum Radiator Return
+    N2_HOT --> BPR_HOT
+    N2_HOT --> OUT_HOT
+    BPR_HOT -- "Excess" --> RAD_RET
+    V_DST_RAD -. "Chill Waste Heat" .-> RAD_RET
     RAD_RET -- "[Black]" --> PA_RET
     PA_RET -- "[Black]" --> PUMP_RET
     PUMP_RET -- "<= 350 K [Black]" --> OUT_RAW
@@ -115,6 +147,7 @@ flowchart LR
     %% Node Styling
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style EXH_HOT fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
+    style EXH_BATCH fill:#3d2250,stroke:#c39bd3,stroke-width:3px,color:#fff
     style IN_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
     style BUF_N2 fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
     style OUT_RAW fill:#1c1c1c,stroke:#7f8c8d,stroke-width:3px,color:#fff
@@ -122,14 +155,16 @@ flowchart LR
     style HX2 fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
     style HX3 fill:#1b2838,stroke:#3498db,stroke-width:3px,color:#fff
     style N2_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
+    style N2_WARM fill:#3d2a12,stroke:#f39c12,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
 
     %% Pipe Colors
-    linkStyle 0,1,2,3,4,5,6,7,11,12 stroke:#9b59b6,stroke-width:3px
-    linkStyle 8,9,10 stroke:#a0522d,stroke-width:3px
-    linkStyle 13,14,15,16,17,18,31,32,33 stroke:#7f8c8d,stroke-width:3px
-    linkStyle 19,20,21,22,23,24,25,26,27,28,29,30 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#9b59b6,stroke-width:3px
+    linkStyle 13,14,15 stroke:#a0522d,stroke-width:3px
+    linkStyle 16,17,18,19,20,27,35,39,44,45,46 stroke:#7f8c8d,stroke-width:3px
+    linkStyle 21,22,25,28,29,30,31,32,33,36,37,40,41,42,43 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 23,24,26,34,38 stroke:#f39c12,stroke-width:3px,stroke-dasharray:6 4
 ```
 
 ---
