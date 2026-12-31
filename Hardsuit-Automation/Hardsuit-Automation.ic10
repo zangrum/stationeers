@@ -1,0 +1,91 @@
+# Hardsuit Mining & CO2 Filtration Controller
+# db: Hardsuit
+# d3: Glasses Slot (Sensor Lenses)
+# d4: Left Hand
+# d5: Right Hand
+
+alias Suit db
+alias Glasses d3
+alias LeftHand d4
+alias RightHand d5
+
+alias lHash r0
+alias rHash r1
+alias isMining r2
+alias temp r3
+alias co2 r4
+alias filterState r5
+
+# Mining tool prefab hashes
+define DRILL HASH("ItemMiningDrill")
+define DRILL_HEAVY HASH("ItemMiningDrillHeavy")
+define DRILL_MK2 HASH("ItemMKIIMiningDrill")
+define DRILL_PNEU HASH("ItemMiningDrillPneumatic")
+
+# CO2 thresholds (0.01 = 1% CO2)
+define CO2_HIGH 0.01
+define CO2_LOW 0.002
+
+move filterState 0
+
+loop:
+yield
+
+# --- 1. Check Hands for Mining Tools ---
+move lHash 0
+move rHash 0
+
+bdns LeftHand check_right
+l lHash LeftHand PrefabHash
+
+check_right:
+bdns RightHand eval_tools
+l rHash RightHand PrefabHash
+
+eval_tools:
+move isMining 0
+
+# Check Left Hand
+seq temp lHash DRILL
+or isMining isMining temp
+seq temp lHash DRILL_HEAVY
+or isMining isMining temp
+seq temp lHash DRILL_MK2
+or isMining isMining temp
+seq temp lHash DRILL_PNEU
+or isMining isMining temp
+seq temp lHash PICKAXE
+or isMining isMining temp
+
+# Check Right Hand
+seq temp rHash DRILL
+or isMining isMining temp
+seq temp rHash DRILL_HEAVY
+or isMining isMining temp
+seq temp rHash DRILL_MK2
+or isMining isMining temp
+seq temp rHash DRILL_PNEU
+or isMining isMining temp
+
+
+# Toggle Sensor Lenses if equipped
+bdns Glasses check_co2
+s Glasses On isMining
+
+# --- 2. CO2-Based Filtration (with Hysteresis) ---
+check_co2:
+l co2 Suit RatioCarbonDioxide
+bgt co2 CO2_HIGH filter_on
+blt co2 CO2_LOW filter_off
+j apply_filter
+
+filter_on:
+move filterState 1
+j apply_filter
+
+filter_off:
+move filterState 0
+
+apply_filter:
+s Suit Filtration filterState
+j loop
