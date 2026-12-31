@@ -77,7 +77,7 @@ s furnace Activate 1
 j apply_outputs
 need_cool:
 lbn rOpenCold HASH_PA HASH("PA_STUB_COLD") Pressure Average
-sge rOpenCold rOpenCold 2000.0
+sge rOpenCold rOpenCold 100.0
 j apply_outputs
 trim_overpress:
 move rOutSet 25
