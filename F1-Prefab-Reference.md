@@ -10,10 +10,12 @@ Values in this file were verified directly in-game using **`F1` (Stationpedia)**
 | **Back-Pressure Regulator** | `StructureBackPressureRegulator` | `-1149857558` | Upstream pressure regulator (`BPR_*`). |
 | **Turbo Volume Pump** | `StructureTurboVolumePump` | `1310794736` | High-flow `0–100 L/tick` pump (`VP_*`, `F_PUMP`, `PUMP_N2_OUT`, `PUMP_EXH_OUT`, `PUMP_RET`, `PUMP_N2_COLD`). |
 | **Digital Valve** | `StructureDigitalValve` | `-1280984102` | Used for `VALVE_N2_TO_HOT`, `VALVE_N2_TO_RAW`, and manifold valves. |
-| **Important Button** | `StructureEmergencyButton` | `1668452680` | Used for `BTN_CONFIRM` *(distinct from standard Logic Button `StructureLogicButton`, `491845673`)*. |
+| **Logic Button** | `StructureLogicButton` | `491845673` | Used for `BTN_CONFIRM` (replaced `StructureEmergencyButton` after rebuild). |
+| **Important Button** | `StructureEmergencyButton` | `1668452680` | Heavy emergency button variant *(not currently used; `BTN_CONFIRM` now uses standard `StructureLogicButton`)*. |
 | **Refrigerated Vending Machine** | `StructureRefrigeratedVendingMachine` | `-1577831321` | Used for `VEND_ICE`. |
 | **Medium LED Display (Side / Mid / Back)** | `StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, `StructureConsoleLED1x2Back` | — | Target all 3 variants via `sbn` so any mounting orientation works. |
 | **In-Line Tank Gas 1x3 (Insulated)** | `StructureInsulatedInLineTankGas1x3` | `-2106658858` | `360 L` passive insulated gas volume buffer (optional inside `COOLER_LOOP`). |
+| **Passive Liquid Drain** | `StructurePassiveLiquidDrain` | — | Passive unwired liquid outlet (replaces `Condensation Valve` + liquid drain). Built from **`Kit (Liquid Drain)`** (`ItemLiquidDrain`, `5 Iron + 2 Copper`). |
 
 ## Items (Ices & Filters)
 | Common Name | Prefab Name | Prefab Hash | Notes |

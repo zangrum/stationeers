@@ -5,17 +5,18 @@
 * **Furnace Status & Color Script:** [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED` — `LED_PREP` Color, `LED_TEMP` & `LED_PRESS` Values/Colors)
 * **Contents & Chute Diverter Script:** [AF_Contents_Display.ic10](./AF_Contents_Display.ic10) (`IC_AF_STATUS` — `CHUTE_DIV` Flip-Flop Control, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE`)
 * **Safety Watchdog Script:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`IC_GRD` / `AF_Manifold_Guard.ic10` — Input Manifold Auto-Ignition Lockout)
-* **Gas & Room Telemetry Script *(non-furnace, shares `XFMR_4` Green)*:** [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10) (`IC_TELEM` — Twin `TotalMoles` `Mode = 13` Gas Displays & Furnace Room Gauges)
+* **Isolated Storage & Room Telemetry *(moved to `XFMR_6` Pink)*:** [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) (`IC_TELEM` / [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10))
+* **Control Room Layout & Signs:** [ControlRoom.md](./ControlRoom.md)
 * **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green** domain + **White** Data-Only port for `AF`) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
 * **Build Diagram:** [Subsystem 5: Furnace Injection Manifold & Telemetry](./Subsystem5-InjectionManifold.md)
 
 ---
 
 ## Overview & Modular Script Architecture
-The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`, `IC_AF_STATUS`, plus non-furnace `IC_TELEM`) target all three Medium LED Display variants (`StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, and `StructureConsoleLED1x2Back`) by exact Labeller name (`sbn`), so any mounting orientation works seamlessly. Furnace control is split across **5 single-purpose chips** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`), while tank/room telemetry (`IC_TELEM`) remains separate on the same **Green** bus:
+The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`, `IC_AF_STATUS`) target all three Medium LED Display variants (`StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, and `StructureConsoleLED1x2Back`) by exact Labeller name (`sbn`), so any mounting orientation works seamlessly. Furnace control is split across **5 single-purpose chips** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`) on **Green**. Non-furnace tank/room telemetry (`IC_TELEM`) lives separately on **`XFMR_6` (Pink)** — see [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md).
 
 1. **`AF_UI_Controller.ic10` (`IC_UI` — Operator Controls & Alloy Selection):**
-   * Reads **`DIAL_RECIPE`** (`d0`, **`Mode = 11`** for `0`–`11`: `0` = **`EXPEL`**, `1` = **`PURGE`**, `2`–`11` = Alloys including **Astroloy** `10` and **Stellite** `11`; safe boot default = **`1` `PURGE`**) and **`<u>BTN_CONFIRM</u>`** (**Important Button** `StructureEmergencyButton` `1668452680`, read via `lbn`). No `AF` pin required.
+   * Reads **`DIAL_RECIPE`** (`d0`, **`Mode = 11`** for `0`–`11`: `0` = **`EXPEL`**, `1` = **`PURGE`**, `2`–`11` = Alloys including **Astroloy** `10` and **Stellite** `11`; safe boot default = **`1` `PURGE`**) and **`<u>BTN_CONFIRM</u>`** (**Logic Button** `StructureLogicButton` `491845673`, read via `lbn`). No `AF` pin required.
    * Shows the unconfirmed dial selection in real time on **`<u>LED_PREVIEW</u>`** (`Mode = 10` string mode) in **Green (`Color = 2`)** when matching the active recipe or **Yellow (`Color = 5`)** while unconfirmed.
    * When **`<u>BTN_CONFIRM</u>`** is pressed, commits the confirmed recipe ID to **`<u>MEM_SEL_RECIPE</u>`**, writes target Kelvin temperature to **`<u>MEM_TGT_TEMP</u>`**, writes target kPa pressure to **`<u>MEM_TGT_PRESS</u>`**, and writes **`<u>LED_PREP</u>`**'s `On`, `Mode = 10`, and `Setting` packed ASCII `STR(...)` value (max `6` chars; leaving `Color` exclusively to `IC_AF_LED`).
 2. **`AF_Furnace_Controller.ic10` (`IC_FURN` — Closed-Loop Temperature/Pressure Controller):**
@@ -23,16 +24,13 @@ The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`
 3. **`AF_Status_Displays.ic10` (`IC_AF_LED` — Furnace Status Values & Color Monitor):**
    * Reads **`AF`** (`d0`), **`<u>MEM_TGT_TEMP</u>`**, **`<u>MEM_TGT_PRESS</u>`**, and **`<u>MEM_SEL_RECIPE</u>`**.
    * Writes **`<u>LED_PREP</u>` `Color` only**: **Red (`Color = 4`)** in `EXPEL` (`0`), **White (`Color = 6`)** in `PURGE` (`1`), **Green (`Color = 2`)** when neither gauge is Red (**`≤ ± 21.25 K`** and **`≤ ± 212.5 kPa`**), or **Yellow (`Color = 5`)** while conditioning.
-   * Writes **`<u>LED_TEMP</u>`** (`Mode = 0` `K`) and **`<u>LED_PRESS</u>`** (`Mode = 0` `kPa`): **White (`Color = 6`)** in `EXPEL`/`PURGE`, **Green (`Color = 2`)** within `50%` of `±` from target (**`≤ ± 12.5 K`** / **`≤ ± 125 kPa`**), **Yellow (`Color = 5`)** between `50%` and `85%` (**`12.5–21.25 K`** / **`125–212.5 kPa`**), and **Red (`Color = 4`)** within `15%` of edge or outside (**`> ± 21.25 K`** / **`> ± 212.5 kPa`**).
+   * Writes **`<u>LED_TEMP</u>`** (`Mode = 3` `K`) and **`<u>LED_PRESS</u>`** (`Mode = 14` `Pa`, `kPa × 1000.0`): **White (`Color = 6`)** in `EXPEL`/`PURGE`, **Green (`Color = 2`)** within `50%` of `±` from target (**`≤ ± 12.5 K`** / **`≤ ± 125 kPa`**), **Yellow (`Color = 5`)** between `50%` and `85%` (**`12.5–21.25 K`** / **`125–212.5 kPa`**), and **Red (`Color = 4`)** within `15%` of edge or outside (**`> ± 21.25 K`** / **`> ± 212.5 kPa`**).
 4. **`AF_Contents_Display.ic10` (`IC_AF_STATUS` — Contents, Ready State & Chute Diverter):**
    * Reads **`AF`** (`d0`: `RecipeHash`, `Reagents`), **`<u>MEM_SEL_RECIPE</u>`**, and **`CHUTE_DIV`** (`d1`, Chute Digital Flip Flop Splitter, guarded by `bdns`).
    * Sets `SettingOutput = 0` (disables auto-flip) and diverts incoming ore to the output chute (`Mode = 1`) whenever `EXPEL` (`0`) is active (`Mode = 0` straight to `AF` otherwise), with a `6`-tick (`~3 s`) `Occupied` hold timer.
    * Drives **`<u>LED_FURN_STATE</u>`** (`Mode = 10`: `EXPEL`/`READY`/`MELT`/`EMPTY`), **`<u>LED_REAGENTS</u>`** (`Mode = 0`: live total `Reagents` in `AF`), and **`<u>LED_CHUTE</u>`** (`Mode = 10`: `DIVERT`/`ORE`/`CLEAR`).
 5. **`AF_Manifold_Guard.ic10` (`IC_GRD` — Input Manifold Safety Lockout):**
    * Monitors `PA_AF_IN` (`d0`) and slams `VALVE_O2` (`d1`), `VALVE_CH4` (`d2`), `VALVE_H2` (`d3`), and `VALVE_N2O` (`d4`) shut if fuel (`CH4`/`H2`) and oxidizer (`O2`/`N2O`) coexist inside `AF_IN` above `300 K`.
-6. **`Gas_Telemetry_Displays.ic10` (`IC_TELEM` — Non-Furnace Tank & Room Telemetry):**
-   * Broadcasts `TotalMoles` (`Mode = 13` `mol` unit display) from 9 dedicated Green-network Pipe Analyzers (`<u>PA_DISP_*</u>`) to 9 pairs of identically labelled Medium LED Displays (`<u>LED_GAS_*</u>` — 1 set outside by the tank bank, 1 set inside the furnace control room) so stored gas inventory is visible regardless of Small vs. Large tank size.
-   * Reads `GAS_SENSOR_CHAMBER` (`d0`) inside the welded furnace room and drives **`<u>LED_ROOM_PRESS</u>`** (`Mode = 14` `Pa`, Green inside `95–110 kPa`) and **`<u>LED_ROOM_TEMP</u>`** (`Mode = 4` `°C`, Green `≤ 40 °C`).
 
 ---
 
@@ -48,7 +46,7 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
 | Pin / Label | Diagram Tag | Device Type | Role |
   | :--- | :--- | :--- | :--- |
   | **`d0`** | `DIAL_RECIPE` | Logic Dial (`Kit (Logic I/O)`, **`Mode = 11`**) | Selects alloy preview `0`–`11` (`0` = Expel, `1` = Purge, `2`–`11` = Alloys). |
-  | **Label `<u>BTN_CONFIRM</u>`** | `BTN_CONFIRM` | **Important Button** (`StructureEmergencyButton`, `1668452680`) | Read via `lbn`; confirms `DIAL_RECIPE`, updating `<u>LED_PREP</u>` hash and writing targets to Logic Memory. |
+  | **Label `<u>BTN_CONFIRM</u>`** | `BTN_CONFIRM` | **Logic Button** (`StructureLogicButton`, `491845673`) | Read via `lbn`; confirms `DIAL_RECIPE`, updating `<u>LED_PREP</u>` hash and writing targets to Logic Memory. |
   | **Label `<u>MEM_TGT_TEMP</u>`** | `MEM_TGT_TEMP` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed target Kelvin temperature (`0` for Expel/Purge). |
   | **Label `<u>MEM_TGT_PRESS</u>`** | `MEM_TGT_PRESS` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed target kPa pressure (`0` for Expel/Purge). |
   | **Label `<u>MEM_SEL_RECIPE</u>`** | `MEM_SEL_RECIPE` | Logic Memory (`Kit (Logic Memory)`) | Stores confirmed recipe ID (`0`–`11`; boots to `1` = `PURGE`). |
@@ -79,8 +77,8 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
   | **Label `<u>MEM_TGT_PRESS</u>`** | `MEM_TGT_PRESS` | Logic Memory | Read via `lbn` for target kPa pressure. |
   | **Label `<u>MEM_SEL_RECIPE</u>`** | `MEM_SEL_RECIPE` | Logic Memory | Read via `lbn` (`0` = Expel -> **Red** `LED_PREP`, White gauges; `1` = Purge -> White on all 3). |
   | **Label `<u>LED_PREP</u>`** | `LED_PREP` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Writes **`Color` only**: Red (`4`) in Expel, White (`6`) in Purge, Green (`2`) inside `±21.25 K` & `±212.5 kPa`, Yellow (`5`) conditioning. |
-  | **Label `<u>LED_TEMP</u>`** | `LED_TEMP` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 0`) | Live Kelvin gauge (`±25 K`): White (`6`) Purge, Green (`2`) `≤ ±12.5 K`, Yellow (`5`) `12.5–21.25 K`, Red (`4`) `> ±21.25 K`. |
-  | **Label `<u>LED_PRESS</u>`** | `LED_PRESS` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 0`) | Live kPa gauge (`±250 kPa`): White (`6`) Purge, Green (`2`) `≤ ±125 kPa`, Yellow (`5`) `125–212.5 kPa`, Red (`4`) `> ±212.5 kPa`. |
+  | **Label `<u>LED_TEMP</u>`** | `LED_TEMP` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 3` `K`) | Live Kelvin gauge (`±25 K`): White (`6`) Purge, Green (`2`) `≤ ±12.5 K`, Yellow (`5`) `12.5–21.25 K`, Red (`4`) `> ±21.25 K`. |
+  | **Label `<u>LED_PRESS</u>`** | `LED_PRESS` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 14` `Pa`) | Live pressure gauge (`kPa × 1000.0`, `±250 kPa`): White (`6`) Purge, Green (`2`) `≤ ±125 kPa`, Yellow (`5`) `125–212.5 kPa`, Red (`4`) `> ±212.5 kPa`. |
 
 ### 4. `IC_AF_STATUS` (`AF_Contents_Display.ic10`) Pinout
 | Pin / Label | Diagram Tag | Device Type | Role |
@@ -92,24 +90,13 @@ The complete `F1`-verified recipe table (exact `F1` windows, midpoint targets, o
   | **Label `<u>LED_REAGENTS</u>`** | `LED_REAGENTS` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 0`) | Live total `Reagents` inside `AF` (**White** `0`, **Yellow** melting, **Green** `READY`). |
   | **Label `<u>LED_CHUTE</u>`** | `LED_CHUTE` | **Medium LED Display** (`2x Kit (Console)`, `Mode = 10`) | Shows `DIVERT` (**Red**), `ORE` (**Yellow**, `3 s` hold), or `CLEAR` (**Green**). |
 
-### 5. `IC_TELEM` (`Gas_Telemetry_Displays.ic10`) Pinout *(Non-Furnace Storage & Room Telemetry)*
-| Pin / Label | Diagram Tag | Device Type | Role |
-  | :--- | :--- | :--- | :--- |
-  | **`d0`** | `GAS_SENSOR_CHAMBER` | Gas Sensor *(inside welded furnace chamber)* | Reads live furnace room `Pressure` (`100–105 kPa`) and `Temperature` (`≤ 313.15 K`). |
-  | **Labels `<u>PA_DISP_*</u>` (9x)** | `PA_DISP_N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` | 9x Pipe Analyzers *(on `XFMR_4` Green)* | Dedicated Green-network analyzers reading `TotalMoles` on each of the 9 tank headers. |
-  | **Labels `<u>LED_GAS_*</u>` (18x)** | `LED_GAS_N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` | 18x Medium LED Displays *(2x per gas, `Mode = 13` `mol`)* | Twin displays per gas (1 set at tank bank + 1 set in control room) updated simultaneously via `sbn`. |
-  | **Label `<u>LED_ROOM_PRESS</u>`** | `LED_ROOM_PRESS` | Medium LED Display (`Mode = 14` `Pa`) | Control room gauge showing welded furnace chamber pressure (**Green** `95–110 kPa`, **Yellow** `80–95` / `110–120 kPa`, **Red** outside). |
-  | **Label `<u>LED_ROOM_TEMP</u>`** | `LED_ROOM_TEMP` | Medium LED Display (`Mode = 4` `°C`) | Control room gauge showing welded furnace chamber temperature (**Green** `≤ 40 °C`, **Yellow** `40–60 °C`, **Red** `> 60 °C`). |
-
----
-
 ### Must Start `On` Checklist (`XFMR_4` — Green Domain)
 None of the `XFMR_4` scripts power on these devices automatically — verify they are switched **`On`** before smelting:
-* **IC Housings (5x):** `IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_GRD`, `IC_TELEM`.
-* **Manifold Pressure Regulators (6x):** `PR_O2`, `PR_CH4`, `PR_H2`, `PR_HOT`, `PR_COLD` (`2,500–5,000 kPa`), `PR_N2O` (`1,200 kPa`) — required to pre-charge the `10 L` stubs `≥ 2,000 kPa`.
-* **Pipe Analyzers (14x):** `PA_STUB_O2`, `PA_STUB_CH4`, `PA_STUB_HOT`, `PA_STUB_COLD`, `PA_AF_IN`, and all 9 `PA_DISP_*`.
-* **Chamber Sensor (1x):** `GAS_SENSOR_CHAMBER`.
-* **Controlled automatically by scripts (do not need manual `On`):** `AF` (now forced `On = 1` by `IC_FURN`), `PR_HOT`/`PR_COLD`, `VALVE_CH4`/`O2`/`N2_HOT`/`N2_COLD`, `F_PUMP`, `CHUTE_DIV`, and all 27 Medium LED Displays.
+* **IC Housings (5x):** `IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`.
+* **Manifold Pressure Regulators (4x manual):** `PR_O2`, `PR_CH4`, `PR_H2` (`2,500–5,000 kPa`), `PR_N2O` (`1,200 kPa`) — required to pre-charge the `10 L` stubs `≥ 2,000 kPa`. *(`PR_HOT` and `PR_COLD` are gated automatically by `IC_FURN`.)*
+* **Pipe Analyzers (7x):** `PA_STUB_O2`, `PA_STUB_CH4`, `PA_STUB_HOT`, `PA_STUB_COLD`, `PA_AF_IN`, and the **2x Green copies** of `PA_DISP_HOT` / `PA_DISP_COLD`.
+* **Controlled automatically by scripts (do not need manual `On`):** `AF` (forced `On = 1` by `IC_FURN`), `PR_HOT`/`PR_COLD`, `VALVE_CH4`/`O2`/`N2_HOT`/`N2_COLD`, `F_PUMP`, `CHUTE_DIV`, and all **7** Green furnace Medium LED Displays.
+* **Non-furnace telemetry (`XFMR_6` — Pink):** See [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) for `IC_TELEM`, `GAS_SENSOR_CHAMBER`, the 9 Pink `PA_DISP_*` analyzers, and all 38 storage/room LEDs.
 * **Cold-start ore note:** Because `cold_spark` triggers `s furnace Activate 1` while `< 573.15 K` (and `≥ 50 kPa`), drop ores **after** ignition clears cold start (or when `LED_PREP` turns **Green**).
 
 ---
@@ -164,37 +151,22 @@ stateDiagram-v2
 
 ---
 
-## Segregated `XFMR_4` (Green) Architecture & Line Budget
+## Segregated `XFMR_4` (Green) Architecture
 
-### Can `Gas_Telemetry_Displays.ic10` Also Handle Furnace LED Colors?
-**No** — adding both the 9 twin `Pressure` (`Mode = 14` `Pa`) displays **and** furnace LED color monitoring (`LED_PREP`, `LED_TEMP`, `LED_PRESS` + `MEM_TGT_*` + `AF` + 3 color bands) exceeds the `115`-line target (`119`-line in-game cap) and mixes unrelated storage telemetry with furnace control:
-
-| Configuration | Estimated Lines | Fits `≤ 115`? | Notes |
-| :--- | :---: | :---: | :--- |
-| Current `Gas_Telemetry_Displays.ic10` *(9 `mol` + 2 room)* | `86` | Yes | Verified working in-game (unchanged). |
-| + 9 `Pa` displays *(uncompacted, 3 lines each)* | `~114` | Barely | Zero headroom left for furnace color bands. |
-| + 9 `Pa` displays *(compacted stack loop)* | `~80–90` | Yes | Fits `mol` + `Pa` + room gauges on **1 chip**, *no furnace logic*. |
-| + 9 `Pa` displays + Furnace LED colors *(compacted)* | `~115–125+` | **No / Risky** | Exceeds target cap and couples storage telemetry to furnace control. |
-
-**Implemented Split:** Added **`IC_AF_LED` (`AF_Status_Displays.ic10`)** and **`IC_AF_STATUS` (`AF_Contents_Display.ic10`)** so every furnace controller stays single-purpose and cleanly under the `115`-line cap.
+All 5 furnace controllers remain single-purpose on **Green (`XFMR_4`)** and cleanly separated from non-furnace storage/room telemetry (`IC_TELEM`, moved to **Pink `XFMR_6`** — see [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md)).
 
 ### Active Role Split (`XFMR_4` — Green Network)
 
 #### Furnace Control Scripts (5 Chips)
 | Housing / Script | Single Responsibility | Pins / Labels |
 | :--- | :--- | :--- |
-| **`IC_UI`** (`AF_UI_Controller.ic10`) | Alloy selection (`0`=`EXPEL`, `1`=`PURGE`, `2`–`11`=Alloys), preview text, confirm button (`StructureEmergencyButton`), and Memory writer | `d0 = DIAL_RECIPE` (`Mode = 11`); `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Setting` + `Color`), `LED_PREP` (`Setting` hash only) |
+| **`IC_UI`** (`AF_UI_Controller.ic10`) | Alloy selection (`0`=`EXPEL`, `1`=`PURGE`, `2`–`11`=Alloys), preview text, confirm button (`StructureLogicButton`), and Memory writer | `d0 = DIAL_RECIPE` (`Mode = 11`); `BTN_CONFIRM`, `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREVIEW` (`Setting` + `Color`), `LED_PREP` (`Setting` hash only) |
 | **`IC_FURN`** (`AF_Furnace_Controller.ic10`) | Closed-loop temp/pressure regulation, `On = 1`, `PA_STUB_HOT` temp check, `PR_HOT`/`PR_COLD` gating, `cold_spark`, `EXPEL`/`PURGE`, and `SW_EJECT` lever | `d0 = AF`, `d1 = VALVE_CH4`, `d2 = VALVE_O2`, `d3 = VALVE_N2_HOT`, `d4 = VALVE_N2_COLD`, `d5 = SW_EJECT`; `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `PA_STUB_*`, `PA_DISP_HOT`/`COLD`, `PR_HOT`/`COLD`, `F_PUMP` |
 | **`IC_AF_LED`** (`AF_Status_Displays.ic10`) | All furnace status values & colors (`LED_PREP` color + `LED_TEMP` & `LED_PRESS` value/color) | `d0 = AF`; `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE`, `LED_PREP` (`Color` only), `LED_TEMP` (`Setting` + `Color`), `LED_PRESS` (`Setting` + `Color`) |
-| **`IC_AF_STATUS`** (`AF_Contents_Display.ic10`) *(New)* | Contents/ready state, `CHUTE_DIV` flip-flop diverter (`EXPEL` bypass), and chute ore detect (`3 s` hold) | `d0 = AF`, `d1 = CHUTE_DIV`; `MEM_SEL_RECIPE`, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE` |
-| **`IC_GRD`** (`AF_Manifold_Guard.ic10`) *(Existing)* | Input manifold auto-ignition safety lockout (slams fuel & oxidizer valves shut if fuel + oxidizer coexist `> 300 K`) | `d0 = PA_AF_IN`, `d1 = VALVE_O2`, `d2 = VALVE_CH4`, `d3 = VALVE_H2`, `d4 = VALVE_N2O`, `d5 = AF` *(configured & verified on standby)* |
+| **`IC_AF_STATUS`** (`AF_Contents_Display.ic10`) | Contents/ready state, `CHUTE_DIV` flip-flop diverter (`EXPEL` bypass), and chute ore detect (`3 s` hold) | `d0 = AF`, `d1 = CHUTE_DIV`; `MEM_SEL_RECIPE`, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE` |
+| **`IC_GRD`** (`AF_Manifold_Guard.ic10`) | Input manifold auto-ignition safety lockout (slams fuel & oxidizer valves shut if fuel + oxidizer coexist `> 300 K`) | `d0 = PA_AF_IN`, `d1 = VALVE_O2`, `d2 = VALVE_CH4`, `d3 = VALVE_H2`, `d4 = VALVE_N2O`, `d5 = AF` *(configured & verified on standby)* |
 
 > **No write conflict on `LED_PREP`:** `IC_UI` writes `LED_PREP` `On`, `Mode = 10`, and `Setting` (alloy string hash), while `IC_AF_LED` writes **only** `LED_PREP` `Color` (`Red` in `EXPEL`, `White` in `PURGE`, `Green` within `± 21.25 K` & `± 212.5 kPa`, `Yellow` while conditioning).
-
-#### Non-Furnace Telemetry on the Shared `XFMR_4` (Green) Network
-| Housing / Script | Single Responsibility | Notes |
-| :--- | :--- | :--- |
-| **`IC_TELEM`** (`Gas_Telemetry_Displays.ic10`) | Pure tank inventory & welded chamber room gauges (**not** part of furnace control) | Either keep `IC_TELEM` untouched and add `IC_TELEM_PRESS` (`Gas_Pressure_Displays.ic10`) for the 9 twin `Pa` displays, **or** refactor into a stack loop to run both `mol` (`Mode = 13`) and `Pa` (`Mode = 14`) on 1 chip. |
 
 ### `IC_GRD` (`AF_Manifold_Guard.ic10`) Pinout *(Furnace Safety Interlock)*
 | Pin | Diagram Tag | Device Type | Role |

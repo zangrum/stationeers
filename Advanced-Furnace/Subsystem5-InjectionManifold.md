@@ -1,8 +1,9 @@
 # Subsystem 5: Furnace Injection Manifold (`AF_IN`) & Control Telemetry Wall
 
 * **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for all regulators, valves, analyzers, dial, confirm button, eject lever, chute diverter, memory chips, and all 27 Medium LED Displays)
-* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, & non-furnace `Gas_Telemetry_Displays.ic10`) and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
+* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for furnace controls, 7 furnace LEDs, & `PA_DISP_HOT`/`COLD`; **`XFMR_6` Pink** for `IC_TELEM`, storage LEDs, & room gauges)
+* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Contents_Display.ic10`), [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) (`IC_TELEM` on `XFMR_6` Pink), and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
+* **Control Room Rebuild & Sign Guide:** [ControlRoom.md](./ControlRoom.md)
 
 ## Overview & Hardware Purpose
 * **Uniform `1-Pipe (10 L)` Metering Stubs (`PR_*` Mounted Directly at Manifold):**
@@ -11,12 +12,12 @@
   * Four batch-named Pipe Analyzers (**`<u>PA_STUB_O2</u>`**, **`<u>PA_STUB_CH4</u>`**, **`<u>PA_STUB_HOT</u>`**, **`<u>PA_STUB_COLD</u>`**, wired to `XFMR_4` **Green**) measure the `10 L` metering stubs directly so `AF_Furnace_Controller.ic10` verifies each stub is charged **`≥ 2,000 kPa`** before opening its valve.
 * **Manifold Safety & Liquid Drain (`PA_AF_IN` + `COND_VALVE`):**
   * **`PA_AF_IN` (`d0` on `AF_Manifold_Guard.ic10`):** Monitors `[Orange]` `AF_IN` and slams `VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, and `VALVE_N2O` shut if fuel and oxidizer coexist above `300 K`.
-  * **`COND_VALVE`:** Condensation Valve at the lowest point of `AF_IN` piped to a liquid drain.
+  * **`COND_VALVE`:** Passive Liquid Drain (`StructurePassiveLiquidDrain`) at the lowest point of `AF_IN`.
 * **Split Operator Control, Memory Interface & 24-Screen Medium LED Telemetry Wall (`48x Kit (Console)` Total):**
-  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 11`) & `<u>BTN_CONFIRM</u>` (Important Button `StructureEmergencyButton`):** Turn `DIAL_RECIPE` (`0` = Expel [gas + ore], `1` = Purge [gas only], `2`–`11` = Alloys including separate `10` Astroloy & `11` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
+  * **`DIAL_RECIPE` (`d0` on `IC_UI`, `Mode = 11`) & `<u>BTN_CONFIRM</u>` (Logic Button `StructureLogicButton`):** Turn `DIAL_RECIPE` (`0` = Expel [gas + ore], `1` = Purge [gas only], `2`–`11` = Alloys including separate `10` Astroloy & `11` Stellite) to preview on `<u>LED_PREVIEW</u>`, then press `<u>BTN_CONFIRM</u>` to lock the string onto `<u>LED_PREP</u>` and commit target temperature/pressure/recipe ID to Logic Memory.
   * **`SW_EJECT` (`d5` on `IC_FURN`, Lever / `Kit (Logic Switch)`):** Flip **On** to open the furnace mould (`Open = 1`) and dump finished ingots into the output chute **without** purging hot pressurized gas; flip **Off** before loading the next batch.
   * **`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` (`3x Kit (Logic Memory)`):** Clean data interface linking `IC_UI` (`AF_UI_Controller.ic10`) to `IC_FURN` (`AF_Furnace_Controller.ic10`) and `IC_AF_LED` (`AF_Status_Displays.ic10`).
-  * **`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD` & `IC_TELEM` (`6x Kit (IC Housing)`):** 5 dedicated furnace controllers (`IC_UI` selection/memory, `IC_FURN` closed-loop `± 25 K` / `± 250 kPa` regulation + `PR_HOT`/`PR_COLD` gating, `IC_AF_LED` status values & colors, `IC_AF_STATUS` contents/ready state + `CHUTE_DIV` flip-flop diverter, `IC_GRD` manifold auto-ignition safety) plus separate non-furnace `IC_TELEM` (twin `TotalMoles` gas & room telemetry) sharing `XFMR_4` (**Green**).
+  * **`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD` (`XFMR_4` Green) + `IC_TELEM` (`XFMR_6` Pink):** 5 dedicated furnace controllers (`IC_UI` selection/memory, `IC_FURN` closed-loop `± 25 K` / `± 250 kPa` regulation + `PR_HOT`/`PR_COLD` gating via Green copies of `PA_DISP_HOT`/`COLD`, `IC_AF_LED` status values & colors, `IC_AF_STATUS` contents/ready state + `CHUTE_DIV` flip-flop diverter, `IC_GRD` manifold auto-ignition safety) on **Green**, while non-furnace `IC_TELEM` (`18x LED_GAS_*`, `18x LED_PRESS_*`, `LED_ROOM_PRESS`/`TEMP`, `GAS_SENSOR_CHAMBER`, and `9x PA_DISP_*`) sits isolated on **`XFMR_6` Pink**.
   * **`CHUTE_DIV` (`d1` on `IC_AF_STATUS`, Chute Digital Flip Flop Splitter):** Inline right before `AF`'s inlet; straight path feeds `AF`, side branch routes unloaded ore to the output chute during `EXPEL` (`0`), and slot `0` `Occupied` feeds **`<u>LED_CHUTE</u>`** (`3 s` hold).
   * **`<u>LED_FURN_STATE</u>`, `<u>LED_REAGENTS</u>` & `<u>LED_CHUTE</u>` (`3x Medium LED Display` — `2x Kit (Console)` each):** Driven by `IC_AF_STATUS` showing `EXPEL`/`READY`/`MELT`/`EMPTY` (`Mode = 10`), live total `Reagents` (`Mode = 0`), and `DIVERT`/`ORE`/`CLEAR` (`Mode = 10`).
   * **`<u>LED_PREVIEW</u>` & `<u>LED_PREP</u>` (`2x Medium LED Display` — `2x Kit (Console)` each, `Mode = 10` String):** `IC_UI` sets preview text/color and `LED_PREP` string hash; `IC_AF_LED` sets `LED_PREP` color (**Red** Expel, **White** Purge, **Green** ready within `± 21.25 K` & `± 212.5 kPa`, **Yellow** conditioning).
@@ -60,11 +61,11 @@ flowchart LR
 
     AF_IN["<b>AF_IN</b><br/>([Orange] Insulated Pipe)"]
     PA_AF_IN["<b>PA_AF_IN</b><br/>(Pipe Analyzer | Grd d0)"]
-    COND_VALVE["<b>COND_VALVE</b><br/>(Condensation Valve -> Liquid Drain)"]
+    COND_VALVE["<b>COND_VALVE</b><br/>(Passive Liquid Drain)"]
     OUT_AF(["To Subsystem 1:<br/>Injected Charge [Orange]"])
 
     DIAL["<b>DIAL_RECIPE</b><br/>(Logic Dial Mode=11 | UI d0)"]
-    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Important Button | UI Batch lbn)"]
+    BTN["<b><u>BTN_CONFIRM</u></b><br/>(Logic Button | UI Batch lbn)"]
     EJECT["<b>SW_EJECT</b><br/>(Lever | Furn d5 -> Open)"]
     IC_UI["<b>IC_UI</b><br/>(IC Housing: AF_UI_Controller.ic10)"]
     MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b> (3x Logic Memory)"]
@@ -72,11 +73,11 @@ flowchart LR
     IC_AF_LED["<b>IC_AF_LED</b><br/>(IC Housing: AF_Status_Displays.ic10)"]
     IC_AF_STATUS["<b>IC_AF_STATUS</b><br/>(AF_Contents_Display.ic10)"]
     CHUTE["<b>CHUTE_DIV</b><br/>(Flip-Flop | Status d1)"]
-    IC_TELEM["<b>IC_TELEM</b><br/>(Gas_Telemetry_Displays.ic10 | Non-Furnace)"]
+    IC_TELEM["<b>IC_TELEM</b> [XFMR_6 Pink]<br/>(Gas_Telemetry_Displays.ic10)"]
     IC_GRD["<b>IC_GRD</b><br/>(IC Housing: AF_Manifold_Guard.ic10)"]
     LED_UI["<b><u>LED_PREVIEW</u> / <u>LED_PREP</u></b><br/>(2x Medium LED | Mode=10 String)"]
     LED_GAUGE["<b><u>LED_TEMP</u> / <u>LED_PRESS</u></b><br/>(2x Medium LED | Mode=0 Numeric)"]
-    LED_TWIN["<b>18x Twin <u>LED_GAS_*</u> + 2x <u>LED_ROOM_*</u></b><br/>(Mode=13 mol | Tank Farm & Control Room)"]
+    LED_TWIN["<b>18x <u>LED_GAS_*</u> + 18x <u>LED_PRESS_*</u><br/>+ 2x <u>LED_ROOM_*</u></b> [XFMR_6 Pink]"]
 
     %% Links 0-5: Tank Trunks -> Manifold Regulators
     IN_O2 -- "[White]" --> PR_O2
@@ -124,7 +125,7 @@ flowchart LR
     MEMS -. "Read Targets [Green Data]" .-> IC_AF_LED
     IC_AF_LED -. "Prep Color Only [Green Data]" .-> LED_UI
     IC_AF_LED -. "Live K / kPa + Color [Green Data]" .-> LED_GAUGE
-    IC_TELEM -. "9x TotalMoles + Room Gauges [Green Data]" .-> LED_TWIN
+    IC_TELEM -. "Storage & Room Gauges [Pink Data]" .-> LED_TWIN
     PA_AF_IN -. "Manifold Safety [Green Data]" .-> IC_GRD
     EJECT -. "Eject Ingots (Keep Gas) [Green Data]" .-> IC_FURN
     MEMS -. "EXPEL Divert Flag [Green Data]" .-> IC_AF_STATUS
@@ -148,11 +149,11 @@ flowchart LR
     style IC_AF_LED fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style IC_AF_STATUS fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style CHUTE fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
-    style IC_TELEM fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style IC_TELEM fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
     style IC_GRD fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style LED_UI fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style LED_GAUGE fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
-    style LED_TWIN fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
+    style LED_TWIN fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
 
     %% Pipe & Data Link Colors
     linkStyle 0,6,12,18 stroke:#ecf0f1,stroke-width:3px
@@ -162,5 +163,6 @@ flowchart LR
     linkStyle 4,10,16,22 stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 5,11,17,23 stroke:#3498db,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 24,25,26 stroke:#e67e22,stroke-width:3px
-    linkStyle 27,28,29,30,31,32,33,34,35,36,37,38,39 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 27,28,29,30,31,32,33,34,36,37,38,39 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 35 stroke:#ff69b4,stroke-width:2px,stroke-dasharray:5 5
 ```

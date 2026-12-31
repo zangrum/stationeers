@@ -38,7 +38,7 @@ flowchart TD
     PA_MIX_BUS["<b>PA_MIX_BUS</b><br/>(Pipe Analyzer #1 | XFMR_2 d3)"]
     PA_MIX_BUS_HX["<b><u>PA_MIX_BUS_HX</u></b><br/>(Pipe Analyzer #2 | XFMR_3 Batch lb)"]
     PA_MIX_BUS_ICE["<b>PA_MIX_BUS_ICE</b><br/>(Pipe Analyzer #3 | XFMR_5 d5)"]
-    COND_BUS["<b>COND_BUS</b><br/>(Condensation Valve -> Liquid Drain)"]
+    COND_BUS["<b>COND_BUS</b><br/>(Passive Liquid Drain)"]
     BPR_BUS["<b>BPR_BUS</b><br/>(Back-Pressure Reg @ 1,500 kPa -> Vent)"]
     WASTE_BUS["<b>WASTE_BUS</b><br/>([Yellow] Unfiltered Return Loop)"]
 

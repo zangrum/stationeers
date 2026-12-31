@@ -53,7 +53,7 @@ yield
 l r0 dialRecipe Setting
 max r0 r0 0
 min r0 r0 11
-lbn r2 HASH("StructureEmergencyButton") HASH("BTN_CONFIRM") Setting Maximum
+lbn r2 HASH("StructureLogicButton") HASH("BTN_CONFIRM") Setting Maximum
 add r14 r0 24
 get r12 db r14
 move r11 HASH("LED_PREVIEW")

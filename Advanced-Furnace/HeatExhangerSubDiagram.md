@@ -26,7 +26,10 @@ Each pass pulls one fixed charge from **`EXH_BATCH`** and one matched **`N2_BATC
 ```mermaid
 flowchart LR
     IN_EXH(["From Subsystem 1:<br/>F_PUMP Hot Exhaust [Purple]"])
-    EXH_HOT[("<b>EXH_HOT Tank</b><br/>[Purple] Furnace Exhaust")]
+    EXH_HOT[("<b>EXH_HOT Tank</b><br/>Large 50,000 L | Blast-Isolated")]
+    BPR_EXH_HOT["<b>BPR_EXH_HOT</b><br/>45 MPa -> Safety APC"]
+    VENT_EXH(["Exterior Passive Vent"])
+    DRAIN_EXH(["<b>Passive Liquid Drain</b><br/>StructurePassiveLiquidDrain"])
     PA_EXH_IN["<b><u>PA_EXH_IN</u></b><br/>EXH_HOT P"]
     P_EXH_LOAD["<b><u>PUMP_EXH_LOAD</u></b><br/>Turbo 100 L"]
     EXH_BATCH[("<b>EXH_BATCH</b><br/>360 L 1x3 Insulated")]
@@ -150,6 +153,11 @@ flowchart LR
     PA_RET --> P_RET
     P_RET --> OUT_RAW
 
+    %% 58-60: EXH_HOT Over-Pressure & Passive Liquefaction Protection
+    EXH_HOT --> BPR_EXH_HOT
+    BPR_EXH_HOT --> VENT_EXH
+    EXH_HOT -.-> DRAIN_EXH
+
     %% Node Styling
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style EXH_HOT fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
@@ -168,8 +176,8 @@ flowchart LR
     style OUT_HOT fill:#2b1616,stroke:#e74c3c,stroke-width:3px,stroke-dasharray:6 4,color:#fff
     style OUT_BUS fill:#332216,stroke:#a0522d,stroke-width:3px,color:#fff
 
-    %% Pipe Colors (0-57)
-    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16 stroke:#9b59b6,stroke-width:3px
+    %% Pipe Colors (0-60)
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,58,59,60 stroke:#9b59b6,stroke-width:3px
     linkStyle 14,17,18 stroke:#a0522d,stroke-width:3px
     linkStyle 19,20,21,22,23,28,32,33,34,42,52,55,56,57 stroke:#7f8c8d,stroke-width:3px
     linkStyle 24,25,29,43,45,47,49,53 stroke:#f39c12,stroke-width:3px,stroke-dasharray:6 4
@@ -188,6 +196,7 @@ flowchart LR
 | **Pipe Analyzers (11x)** | `PA_EXH_IN`, `PA_EXH_BATCH`, `PA_EXH_OUT`, `PA_EXH_RES`, `PA_N2_RAW_HX`, `PA_N2_BUF`, `PA_N2_BATCH`, `PA_N2_OUT`, `PA_N2_RES`, `PA_N2_WARM`, `PA_N2_HOT` |
 | **Turbo Volume Pumps (10x)** | `PUMP_EXH_LOAD`, `PUMP_EXH_IN`, `PUMP_EXH_OUT`, `PUMP_EXH_ROUTE`, `PUMP_N2_LOAD`, `PUMP_N2_IN`, `PUMP_N2_OUT`, `PUMP_N2_ROUTE`, `PUMP_WARM_TO_RAD`, `PUMP_HOT_TO_WARM` |
 | **Digital Valves (8x)** | `V_SRC_BUF`, `V_SRC_WARM`, `V_SRC_HOT`, `V_EXH_TO_BUS`, `V_EXH_TO_BATCH`, `V_DST_RAD`, `V_DST_WARM`, `V_DST_HOT` |
-| **Regulators (2x)** | `PR_N2_RAW_FILL` (`3,500 kPa`), `BPR_N2_HOT` (`45,000 kPa` relief) |
+| **Regulators (3x)** | `PR_N2_RAW_FILL` (`3,500 kPa`), `BPR_N2_HOT` (`45,000 kPa` relief), `BPR_EXH_HOT` (`45,000 kPa` → exterior Passive Vent; wire to dedicated safety APC) |
+| **Passive Safety** | `Passive Liquid Drain` (`StructurePassiveLiquidDrain` at bottom of `EXH_HOT`; zero power, no wires) |
 | **Blue Return (`XFMR_2`)** | `PA_RET`, `PUMP_RET` (driven by `IC_STORAGE_TEMP` / [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10)) |
-| **Tanks** | `EXH_HOT`, `N2_HOT`, `N2_WARM`, `N2_BUFF` (Small `6,000 L`) + `EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES` (`360 L` `StructureInsulatedInLineTankGas1x3`) + `MIX_BUS` inline tank |
+| **Tanks** | `EXH_HOT` (**Large `50,000 L`**, blast-isolated), `N2_HOT`, `N2_WARM`, `N2_BUFF` (Small `6,000 L`) + `EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES` (`360 L` `StructureInsulatedInLineTankGas1x3`) + `MIX_BUS` inline tank |

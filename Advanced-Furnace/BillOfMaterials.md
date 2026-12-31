@@ -10,13 +10,13 @@
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
 - [ ] **5x `Kit (In-Line Tank Gas 1x3 (Insulated))`** *(`StructureInsulatedInLineTankGas1x3`, `-2106658858`, `360 L` — 1x inside `COOLER_LOOP` + 4x HX: `EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES`)*
 - [ ] **14x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_BUFF` + `N2_WARM` + `N2_CHAMBER`)*
-- [ ] **21x `Kit (Pressure Regulator)`** *(Place **11x as Back-Pressure Regulator** `BPR_*` + **10x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL` @ `3,500 kPa`, `MIX_BUS` guard `PR`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
+- [ ] **22x `Kit (Pressure Regulator)`** *(Place **12x as Back-Pressure Regulator** `BPR_*` incl. **`BPR_EXH_HOT` @ `45 MPa`** + **10x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL` @ `3,500 kPa`, `MIX_BUS` guard `PR`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
 - [ ] **20x `Kit (Turbo Volume Pump)`** *(7x `VP_*` + `<u>F_PUMP</u>` + `VP_CHAMBER` + `<u>PUMP_N2_COLD</u>` + **10x HX pumps**: `EXH`/`N2` `LOAD`/`IN`/`OUT`/`ROUTE`, `WARM_TO_RAD`, `HOT_TO_WARM`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump: `<u>PUMP_BASE_WASTE</u>` transferring base `Pol` + `N2O` into `MIX_BUS`)*
 - [ ] **14x `Kit (Pipe Valve)`** *(Place all **14x as Digital Valve** `VALVE_*` — `6x` manifold valves + `8x` HX valves: `V_SRC_BUF`/`WARM`/`HOT`, `V_EXH_TO_BUS`/`BATCH`, `V_DST_RAD`/`WARM`/`HOT`)*
-- [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
+- [ ] **3x `Kit (Liquid Drain)`** *(`ItemLiquidDrain` → `StructurePassiveLiquidDrain`, unwired/passive: `MIX_BUS`, `AF_IN`, & `EXH_HOT` — `5 Iron, 2 Copper` each)*
 - [ ] **5–6x `Kit (Medium Radiator)`** *(**3x `RAD_COOLER`** on `<u>COOLER</u>` waste loop + **1x `RAD_CHAMBER`** on Luna chamber loop + **1–2x `RAD_N2_RET`** on zero-gas-loss `N2_HOT`/`VALVE_N2_TO_RAW` return to `N2_RAW`)*
-- [ ] **12x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents + `BPR_N2_COLD` + optional `55 MPa` burst vent)*
+- [ ] **13x `Kit (Passive Vent)`** *(2x inside N2 chamber + 1x `BPR_BUS` + 7x storage `BPR_*` + `BPR_N2_COLD` + **`BPR_EXH_HOT`** + optional `55 MPa` burst vent)*
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** *(3-stage series chain: `HX1 → HX2 → HX3`)*
 - [ ] **3x `Kit (Pipe Heater)`** *(`<u>HEATER_BUS</u>`, `<u>HTR_N2O</u>`, and `<u>HTR_CO2</u>`)*
 
@@ -30,13 +30,13 @@
   - [ ] 2x Nitrous Oxide (`N2O`) | [ ] 2x Carbon Dioxide (`CO2`) | [ ] 2x Pollutants (`X`)
 - [ ] **21x `Integrated Circuit (IC10)`** *(14x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
 - [ ] **14x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX_FLOW</u>`, `<u>IC_HX_LOAD</u>`, `<u>IC_HX_ROUTE</u>`, `<u>IC_HX_RESET</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
-- [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **37x `Kit (Pipe Analyzer)`** *(28x core process/stub/reserve analyzers incl. 11x HX + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers)*
+- [ ] **6x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_6` — `XFMR_6` **Pink** isolates storage & room telemetry)*
+- [ ] **39x `Kit (Pipe Analyzer)`** *(28x core/HX analyzers + **9x `<u>PA_DISP_*</u>`** on `XFMR_6` Pink + **2x duplicate `PA_DISP_HOT`/`COLD`** kept on `XFMR_4` Green for `IC_FURN`)*
 - [ ] **54x `Kit (Console)`** *(Place all **54x as 27x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_FURN_STATE</u>`, `<u>LED_REAGENTS</u>`, `<u>LED_CHUTE</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` in `Mode = 13` `mol`])*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
 - [ ] **7x `Kit (Logic Memory)`** *(3x `XFMR_4` Green + 2x `XFMR_5` Yellow + 2x `XFMR_3` Purple: `<u>MEM_HX_STATE</u>`, `<u>MEM_HX_PROC</u>`)*
-- [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, **`Mode = 11`** + **1x Logic Button** — or **`Kit (Logic Switch)`** for **Important Button** `<u>BTN_CONFIRM</u>` `StructureEmergencyButton`)*
-- [ ] **1x `Kit (Logic Switch)`** *(Place as **Lever** `SW_EJECT` on `IC_FURN` `d5` — ejects ingots without purging gas; add a 2nd kit if using Important Button for `<u>BTN_CONFIRM</u>`)*
+- [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, **`Mode = 11`** + **1x Logic Button** `<u>BTN_CONFIRM</u>`, `StructureLogicButton` `491845673`)*
+- [ ] **1x `Kit (Logic Switch)`** *(Place as **Lever** `SW_EJECT` on `IC_FURN` `d5` — ejects ingots without purging gas)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** `GAS_SENSOR_CHAMBER` inside N2 chamber for `100–105 kPa` & `°C` verification)*
 
 ### Autolathe
@@ -86,17 +86,17 @@
 - [ ] **11x `Kit (Pressure Regulator)`** *(Placed as Back-Pressure Regulator)* — 1x `BPR_CHAMBER` (`105 kPa` chamber thermal relief) + 1x `BPR_BUS` (`1,500 kPa` emergency relief on `MIX_BUS`) + 7x storage tank overflow relief regulators (`BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` @ `40 MPa`; `BPR_CO2` @ `5.0 MPa`; `BPR_N2O`, `BPR_POL` @ `1.5 MPa`) + 2x thermal tank expansion relief regulators (`BPR_N2_HOT` @ `50 MPa`, `BPR_N2_COLD` @ `45 MPa`).
 - [ ] **8x `Kit (Pressure Regulator)`** *(Placed as Standard Pressure Regulator)* — 1x `PR_CHAMBER` (`100 kPa` chamber fill from `N2_CHAMBER`) + 1x `<u>PR_COOLER</u>` (`4,000 kPa`, controlled via `sbn` on `XFMR_2` to fill & isolate `COOLER_LOOP` batches) + 6x manifold feed regulators (`PR_O2`, `PR_CH4`, `PR_H2`, `PR_N2O`, `PR_HOT`, `PR_COLD`) mounted directly at the Furnace Injection Manifold (`2,500–5,000 kPa` for `O2`/`CH4`/`H2`/`HOT`/`COLD`; `1,200 kPa` for `N2O`), each separated from its `VALVE_*` by **strictly `1-Pipe (10 L)`**.
 - [ ] **6x `Kit (Pipe Valve)`** *(Placed as Digital Valve)* — 6x manifold valves (`VALVE_O2`, `VALVE_CH4`, `VALVE_H2`, `VALVE_N2O`, `VALVE_N2_HOT`, `VALVE_N2_COLD`) controlling gas injection into `AF_IN`.
-- [ ] **2x `Kit (Condensation Valve)`** — 1x `COND_BUS` at the lowest point of `MIX_BUS` + 1x `COND_VALVE` at the lowest point of `AF_IN` piped to liquid drains as failsafes against transient droplet formation.
+- [ ] **2x `Kit (Liquid Drain)`** — 1x `COND_BUS` at the lowest point of `MIX_BUS` + 1x `COND_VALVE` at the lowest point of `AF_IN` (`StructurePassiveLiquidDrain`, zero power/wires) as failsafes against transient droplet formation.
 - [ ] **12x `Kit (Passive Vent)`** — 2x inside the N2 chamber (`P_VENT_IN` + `P_VENT_OUT`) + 1x exterior vent on `BPR_BUS` + 7x exterior vents on the outlets of the 7 storage overflow Back-Pressure Regulators + 2x exterior vents on `BPR_N2_HOT` and `BPR_N2_COLD`.
 
 ## 5. Sensors, Analyzers, Consoles, Memory & Automation (Main System)
-- [ ] **26x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), **9x `<u>PA_DISP_*</u>` Green-network tank inventory analyzers** (`N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`), 1x `<u>PA_MIX_BUS</u>`, 1x `<u>PA_COOL_LOOP</u>`, 1x `<u>PA_N2_COLD</u>` (`9,920 mol` cap on `XFMR_2`), 1x `<u>PA_N2_RAW</u>` (enforcing `≥ 2,000 kPa` reserve on `XFMR_2`), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
+- [ ] **28x `Kit (Pipe Analyzer)`** — 1x `PA_AF_IN`, **4x `10 L` metering stub analyzers** (`<u>PA_STUB_O2</u>`, `<u>PA_STUB_CH4</u>`, `<u>PA_STUB_HOT</u>`, `<u>PA_STUB_COLD</u>` on `XFMR_4`), **2x Green copies of `PA_DISP_HOT`/`COLD`** (for `IC_FURN`), **9x `<u>PA_DISP_*</u>` on `XFMR_6` Pink** (`N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`), 1x `<u>PA_MIX_BUS</u>`, 1x `<u>PA_COOL_LOOP</u>`, 1x `<u>PA_N2_COLD</u>` (`9,920 mol` cap on `XFMR_2`), 1x `<u>PA_N2_RAW</u>` (enforcing `≥ 2,000 kPa` reserve on `XFMR_2`), 2x dedicated storage heater analyzers (`<u>PA_HTR_N2O</u>` & `<u>PA_HTR_CO2</u>` on `XFMR_2`), plus **6x on `XFMR_5`** (`PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2`, duplicate `PA_MIX_BUS_ICE`, and `<u>PA_BASE_WASTE</u>` upstream of `<u>PUMP_BASE_WASTE</u>`).
 - [ ] **1x `Kit (Sensor)`** *(Placed as Gas Sensor)* — `GAS_SENSOR_CHAMBER` installed inside the N2 chamber (wired to `<u>IC_TELEM</u>` `d0` on `XFMR_4` **Green**) to verify `100–105 kPa` (`Mode = 14` `Pa`) and `20–40 °C` (`Mode = 4` `°C`).
-- [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, **`Mode = 11`** for `0`–`11`: `0` = Expel, `1` = Purge, `2`–`11` = Alloys including Astroloy `10` & Stellite `11`) + **1x button** (currently placed as **Important Button** `<u>BTN_CONFIRM</u>`, `StructureEmergencyButton` `1668452680`).
-- [ ] **1x `Kit (Logic Switch)`** — Place as **Lever** (`SW_EJECT`, wired to `IC_FURN` `d5` on `XFMR_4` **Green**) to dump finished ingots without purging hot furnace gas. *(Use a 2nd kit if building `<u>BTN_CONFIRM</u>` as an Important Button.)*
+- [ ] **2x `Kit (Logic I/O)`** — Place **1x as Logic Dial** (`DIAL_RECIPE`, **`Mode = 11`** for `0`–`11`: `0` = Expel, `1` = Purge, `2`–`11` = Alloys including Astroloy `10` & Stellite `11`) + **1x Logic Button** (`<u>BTN_CONFIRM</u>`, `StructureLogicButton` `491845673`).
+- [ ] **1x `Kit (Logic Switch)`** — Place as **Lever** (`SW_EJECT`, wired to `IC_FURN` `d5` on `XFMR_4` **Green**) to dump finished ingots without purging hot furnace gas.
 - [ ] **5x `Kit (Logic Memory)`** — 3x on `XFMR_4` **Green** (`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`) + 2x on `XFMR_5` **Yellow** (`<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`).
 - [ ] **54x `Kit (Console)`** — Place all **54x as 27x Medium LED Display** (`2x` consoles each -> `StructureConsoleLED1x2Side` / `StructureConsoleLED1x2` / `StructureConsoleLED1x2Back`): `<u>LED_PREVIEW</u>` (`Mode = 10`), `<u>LED_PREP</u>` (`Mode = 10` + Ready Color), `<u>LED_TEMP</u>` (`Mode = 4` + Tolerance Color), `<u>LED_PRESS</u>` (`Mode = 2` + Tolerance Color), `<u>LED_FURN_STATE</u>` (`Mode = 10`), `<u>LED_REAGENTS</u>` (`Mode = 0`), `<u>LED_CHUTE</u>` (`Mode = 10`), `<u>LED_ROOM_PRESS</u>` (`Mode = 14` `Pa`), `<u>LED_ROOM_TEMP</u>` (`Mode = 4` `°C`), plus **18x twin `<u>LED_GAS_*</u>` (`Mode = 13` `mol`)** (`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` — 1 set at tank bank + 1 set in control room).
-- [ ] **4x `Kit (Transformer)`** *(Placed as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, and `XFMR_5` to create hard data firewalls between IC10 networks.
+- [ ] **5x `Kit (Transformer)`** *(Place as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, `XFMR_5`, and **`XFMR_6` (Pink telemetry)** to create hard data firewalls between IC10 networks.
 - [ ] **10x `Kit (IC Housing)`** — `<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_GRD</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_WASTE</u>`, and `<u>IC_ICE</u>`.
 - [ ] **17x `Integrated Circuit (IC10)`** — 10x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
 - [ ] **39x `Cable Coil (Heavy)`** — 390 heavy cable segments (`3×` routing buffer) for main system power, chamber wiring, control room wall, and tank-farm twin LED bus.
@@ -108,9 +108,10 @@
 *Components dedicated to the 3-stage series Counterflow HX loop shown in `HeatExhangerSubDiagram.md`.*
 
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
-- [ ] **3x `Kit (Tank Insulated)`** (`EXH_HOT`, `N2_BUFF`, `N2_WARM` Small `6,000 L`) + **4x `Kit (In-Line Tank Gas 1x3 (Insulated))`** (`EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES`, `360 L` each).
+- [ ] **3x `Kit (Tank Insulated)`** (**`EXH_HOT` Large `50,000 L`**, `N2_BUFF`, `N2_WARM` Small `6,000 L`) + **4x `Kit (In-Line Tank Gas 1x3 (Insulated))`** (`EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES`, `360 L` each).
 - [ ] **11x `Kit (Pipe Analyzer)`** (`PA_EXH_IN`/`BATCH`/`OUT`/`RES`, `PA_N2_RAW_HX`/`BUF`/`BATCH`/`OUT`/`RES`/`WARM`/`HOT`).
-- [ ] **2x `Kit (Pressure Regulator)`** — `<u>PR_N2_RAW_FILL</u>` (`3,500 kPa`) + `MIX_BUS` hardware guard `PR` (with inline tank).
+- [ ] **3x `Kit (Pressure Regulator)`** — `<u>PR_N2_RAW_FILL</u>` (`3,500 kPa`) + `MIX_BUS` hardware guard `PR` (with inline tank) + **`BPR_EXH_HOT` (`45 MPa` → exterior Passive Vent on dedicated safety APC)**.
+- [ ] **1x `Kit (Liquid Drain)`** (`ItemLiquidDrain` → `StructurePassiveLiquidDrain` on bottom of `EXH_HOT`, zero power/wires).
 - [ ] **8x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `V_SRC_BUF`/`WARM`/`HOT`, `V_EXH_TO_BUS`/`BATCH`, `V_DST_RAD`/`WARM`/`HOT`.
 - [ ] **10x `Kit (Turbo Volume Pump)`** (`EXH`/`N2` `LOAD`/`IN`/`OUT`/`ROUTE`, `PUMP_WARM_TO_RAD`, `PUMP_HOT_TO_WARM`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
