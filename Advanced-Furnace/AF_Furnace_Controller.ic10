@@ -67,6 +67,7 @@ j cold_spark
 need_press_hot:
 lbn rOpenHot HASH_PA NAME_STUB_HOT Pressure Average
 sge rOpenHot rOpenHot 2000.0
+beqz rOpenHot fire_combust
 j apply_outputs
 # Cold start: spark CH4+O2 below 573.15 K auto-ignition
 cold_spark:
