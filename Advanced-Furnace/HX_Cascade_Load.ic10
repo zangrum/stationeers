@@ -1,0 +1,115 @@
+# HeatExhangerSubDiagram.md | IC_HX_LOAD | XFMR_3 (Purple) | Zero Screw Pins
+# States: 0=IDLE 1=LOAD_EXH 2=LOAD_N2 3=PROC 4=ROUTE_WAIT (MEM_HX_STATE/PROC)
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_PUMP HASH("StructureTurboVolumePump")
+define HASH_VALVE HASH("StructureDigitalValve")
+define HASH_MEM HASH("StructureLogicMemory")
+move r0 0
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 0
+sbn HASH_MEM HASH("MEM_HX_PROC") Setting 0
+main:
+yield
+sbn HASH_PUMP HASH("PUMP_EXH_LOAD") Setting 100.0
+sbn HASH_PUMP HASH("PUMP_N2_LOAD") Setting 100.0
+beq r0 1 st_load_exh
+beq r0 2 st_load_n2
+beq r0 3 st_proc
+beq r0 4 st_route_wait
+st_idle:
+jal load_off
+sbn HASH_MEM HASH("MEM_HX_PROC") Setting 0
+lbn r6 HASH_PA HASH("PA_N2_BUF") TotalMoles Average
+blt r6 4900.0 main
+lbn r6 HASH_PA HASH("PA_EXH_RES") Pressure Average
+lbn r7 HASH_PA HASH("PA_N2_RES") Pressure Average
+sgt r8 r6 5.0
+sgt r9 r7 5.0
+or r8 r8 r9
+bnez r8 to_route
+lbn r6 HASH_PA HASH("PA_EXH_IN") Pressure Average
+lbn r7 HASH_PA HASH("PA_EXH_BATCH") Pressure Average
+sgt r8 r6 50.0
+sgt r9 r7 50.0
+or r8 r8 r9
+beqz r8 main
+bgtz r9 pick_n2_src
+move r0 1
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 1
+j main
+st_load_exh:
+lbn r6 HASH_PA HASH("PA_EXH_IN") Pressure Average
+lbn r7 HASH_PA HASH("PA_EXH_BATCH") Pressure Average
+bge r7 3500.0 pick_n2_src
+ble r6 50.0 pick_n2_src
+sbn HASH_PUMP HASH("PUMP_EXH_LOAD") On 1
+j main
+pick_n2_src:
+sbn HASH_PUMP HASH("PUMP_EXH_LOAD") On 0
+lbn r6 HASH_PA HASH("PA_EXH_BATCH") Temperature Average
+lbn r7 HASH_PA HASH("PA_N2_HOT") Pressure Average
+lbn r8 HASH_PA HASH("PA_N2_HOT") Temperature Average
+lbn r9 HASH_PA HASH("PA_N2_WARM") Pressure Average
+lbn r10 HASH_PA HASH("PA_N2_WARM") Temperature Average
+move r1 0
+sgt r7 r7 50.0
+sgt r8 r6 r8
+and r7 r7 r8
+sgt r9 r9 50.0
+sgt r10 r6 r10
+and r9 r9 r10
+select r1 r9 1 r1
+select r1 r7 2 r1
+move r0 2
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 2
+j main
+st_load_n2:
+lbn r6 HASH_PA HASH("PA_N2_BATCH") Pressure Average
+bge r6 3500.0 start_proc
+seq r8 r1 0
+seq r9 r1 1
+seq r10 r1 2
+sbn HASH_VALVE HASH("V_SRC_BUF") On r8
+sbn HASH_VALVE HASH("V_SRC_WARM") On r9
+sbn HASH_VALVE HASH("V_SRC_HOT") On r10
+sbn HASH_PUMP HASH("PUMP_N2_LOAD") On 1
+lbn r7 HASH_PA HASH("PA_N2_BUF") Pressure Average
+beqz r1 chk_src_p
+lbn r7 HASH_PA HASH("PA_N2_WARM") Pressure Average
+beq r1 1 chk_src_p
+lbn r7 HASH_PA HASH("PA_N2_HOT") Pressure Average
+chk_src_p:
+ble r7 50.0 start_proc
+j main
+start_proc:
+jal load_off
+sbn HASH_MEM HASH("MEM_HX_PROC") Setting 1
+move r0 3
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 3
+j main
+st_proc:
+lbn r6 HASH_PA HASH("PA_N2_BATCH") Pressure Average
+lbn r7 HASH_PA HASH("PA_N2_OUT") Pressure Average
+lbn r8 HASH_PA HASH("PA_EXH_BATCH") Pressure Average
+lbn r9 HASH_PA HASH("PA_EXH_OUT") Pressure Average
+bgt r6 5.0 main
+bgt r7 5.0 main
+bgt r8 5.0 main
+bgt r9 5.0 main
+to_route:
+jal load_off
+sbn HASH_MEM HASH("MEM_HX_PROC") Setting 0
+move r0 4
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 4
+j main
+st_route_wait:
+lbn r6 HASH_MEM HASH("MEM_HX_STATE") Setting Average
+bnez r6 main
+move r0 0
+j main
+load_off:
+sbn HASH_PUMP HASH("PUMP_EXH_LOAD") On 0
+sbn HASH_PUMP HASH("PUMP_N2_LOAD") On 0
+sbn HASH_VALVE HASH("V_SRC_BUF") On 0
+sbn HASH_VALVE HASH("V_SRC_WARM") On 0
+sbn HASH_VALVE HASH("V_SRC_HOT") On 0
+j ra

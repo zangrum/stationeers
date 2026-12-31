@@ -1,0 +1,113 @@
+# HeatExhangerSubDiagram.md | IC_HX_ROUTE | XFMR_3 (Purple) | Zero Screw Pins
+# Runs on MEM_HX_STATE=4; routes Results, runs overflow, writes STATE=0.
+# r0=phase(0/1/2) r2=eDst(0BUS/1BAT) r3=nDst(0RAD/1W/2H) r4=ovfW r5=ovfH
+define HASH_PA HASH("StructurePipeAnalysizer")
+define HASH_PUMP HASH("StructureTurboVolumePump")
+define HASH_VALVE HASH("StructureDigitalValve")
+define HASH_MEM HASH("StructureLogicMemory")
+define MIN_WARM_MOL 4900.0
+define MIN_HOT_MOL 2500.0
+define MAX_WARM_MOL 18900.0
+define MAX_HOT_MOL 12000.0
+move r0 0
+main:
+yield
+lbn r6 HASH_MEM HASH("MEM_HX_STATE") Setting Average
+bne r6 4 rt_idle
+sbn HASH_PUMP HASH("PUMP_EXH_ROUTE") Setting 100.0
+sbn HASH_PUMP HASH("PUMP_N2_ROUTE") Setting 100.0
+sbn HASH_PUMP HASH("PUMP_WARM_TO_RAD") Setting 100.0
+sbn HASH_PUMP HASH("PUMP_HOT_TO_WARM") Setting 100.0
+beq r0 1 ph_ovf
+beq r0 2 ph_drain
+pick_routes:
+lbn r6 HASH_PA HASH("PA_EXH_RES") Temperature Average
+slt r2 r6 350.0
+xor r2 r2 1
+move r4 0
+move r5 0
+lbn r6 HASH_PA HASH("PA_N2_RES") Temperature Average
+lbn r7 HASH_PA HASH("PA_N2_WARM") TotalMoles Average
+lbn r8 HASH_PA HASH("PA_N2_WARM") Temperature Average
+lbn r9 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
+lbn r10 HASH_PA HASH("PA_N2_HOT") Temperature Average
+move r3 0
+blt r6 350.0 to_ovf
+move r3 1
+blt r7 MIN_WARM_MOL to_ovf
+move r3 0
+blt r6 r8 to_ovf
+move r3 2
+blt r9 MIN_HOT_MOL to_ovf
+bgt r10 2325.0 ovf_hot
+bge r6 r10 ovf_hot
+bge r6 r8 ovf_warm
+move r3 0
+j to_ovf
+ovf_hot:
+move r3 2
+sgt r4 r7 MAX_WARM_MOL
+mul r4 r4 8
+sgt r5 r9 MAX_HOT_MOL
+mul r5 r5 8
+j to_ovf
+ovf_warm:
+move r3 1
+sgt r4 r7 MAX_WARM_MOL
+mul r4 r4 8
+to_ovf:
+move r0 1
+j main
+ph_ovf:
+jal route_off
+blez r4 ovf_chk_h
+sub r4 r4 1
+sbn HASH_PUMP HASH("PUMP_WARM_TO_RAD") On 1
+j main
+ovf_chk_h:
+blez r5 ovf_done
+sub r5 r5 1
+sbn HASH_PUMP HASH("PUMP_HOT_TO_WARM") On 1
+j main
+ovf_done:
+move r0 2
+j main
+ph_drain:
+lbn r6 HASH_PA HASH("PA_EXH_RES") Pressure Average
+lbn r7 HASH_PA HASH("PA_N2_RES") Pressure Average
+sgt r8 r6 5.0
+sgt r9 r7 5.0
+or r10 r8 r9
+beqz r10 rt_done
+seq r10 r2 0
+sbn HASH_VALVE HASH("V_EXH_TO_BUS") On r10
+sbn HASH_VALVE HASH("V_EXH_TO_BATCH") On r2
+sbn HASH_PUMP HASH("PUMP_EXH_ROUTE") On r8
+seq r10 r3 0
+sbn HASH_VALVE HASH("V_DST_RAD") On r10
+seq r10 r3 1
+sbn HASH_VALVE HASH("V_DST_WARM") On r10
+seq r10 r3 2
+sbn HASH_VALVE HASH("V_DST_HOT") On r10
+sbn HASH_PUMP HASH("PUMP_N2_ROUTE") On r9
+j main
+rt_done:
+jal route_off
+move r0 0
+sbn HASH_MEM HASH("MEM_HX_STATE") Setting 0
+j main
+rt_idle:
+move r0 0
+jal route_off
+j main
+route_off:
+sbn HASH_PUMP HASH("PUMP_EXH_ROUTE") On 0
+sbn HASH_PUMP HASH("PUMP_N2_ROUTE") On 0
+sbn HASH_PUMP HASH("PUMP_WARM_TO_RAD") On 0
+sbn HASH_PUMP HASH("PUMP_HOT_TO_WARM") On 0
+sbn HASH_VALVE HASH("V_EXH_TO_BUS") On 0
+sbn HASH_VALVE HASH("V_EXH_TO_BATCH") On 0
+sbn HASH_VALVE HASH("V_DST_RAD") On 0
+sbn HASH_VALVE HASH("V_DST_WARM") On 0
+sbn HASH_VALVE HASH("V_DST_HOT") On 0
+j ra

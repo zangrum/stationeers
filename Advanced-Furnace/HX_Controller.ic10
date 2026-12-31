@@ -1,106 +1,79 @@
-# HeatExhangerSubDiagram.md | IC_HX | XFMR_3 (Purple) | Zero Screw Pins
-# Continuous-flow 3-stage HX: EXH=4.0 mol/t, N2=4.4 mol/t (gas never stops)
-# r0=eInT r1=eInP r2=eOutT r3=eOutP r4=nOutT r5=nOutP r6=bufT r7=bufP
-# r8=hT r9=hMol r10=hP r11=busP r12=exhForce r13=t1 r14=t2 r15=hotCap/rate sp=run
+# HeatExhangerSubDiagram.md | IC_HX_FLOW | XFMR_3 (Purple) | Zero Screw Pins
+# Drives all 4 HX Turbo pumps at 4.4 mol/t while MEM_HX_PROC == 1.
+# Also keeps N2_BUFF topped up via PR_N2_RAW_FILL (even when paused).
+# r0=proc r1=eBT r2=eBP r3=eOT r4=eOP r5=nBT r6=nBP r7=nOT r8=nOP r9=eRP r10=nRP
+# r13=t1 r14=t2 r15=rate
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_PR HASH("StructurePressureRegulator")
 define HASH_PUMP HASH("StructureTurboVolumePump")
-define HASH_VALVE HASH("StructureDigitalValve")
-define EXH_MOL_RATE 4.0
-define N2_MOL_RATE 4.4
-define MAX_HOT_MOL 6040.0
-define HOT_RAW_RATIO 0.10
-define MAX_HX_KPA 10000.0
-define MIN_FEED_KPA 50.0
-move r12 0
+define HASH_MEM HASH("StructureLogicMemory")
+define MOL_RATE 4.4
+define MAX_BUF_MOL 18900.0
+define MAX_RES_KPA 40000.0
+define MIN_RAW_KPA 2000.0
+define EMPTY_KPA 5.0
 main:
 yield
-lbn r0 HASH_PA HASH("PA_EXH_IN") Temperature Average
-lbn r1 HASH_PA HASH("PA_EXH_IN") Pressure Average
-lbn r2 HASH_PA HASH("PA_EXH_OUT") Temperature Average
-lbn r3 HASH_PA HASH("PA_EXH_OUT") Pressure Average
-lbn r4 HASH_PA HASH("PA_N2_OUT") Temperature Average
-lbn r5 HASH_PA HASH("PA_N2_OUT") Pressure Average
-lbn r6 HASH_PA HASH("PA_N2_RAW_BUF") Temperature Average
-lbn r7 HASH_PA HASH("PA_N2_RAW_BUF") Pressure Average
-lbn r8 HASH_PA HASH("PA_N2_HOT") Temperature Average
-lbn r9 HASH_PA HASH("PA_N2_HOT") TotalMoles Average
-lbn r10 HASH_PA HASH("PA_N2_HOT") Pressure Average
-lbn r11 HASH_PA HASH("PA_MIX_BUS_HX") Pressure Average
-# 1. N2_HOT relative cap (10% N2_RAW up to 6,040 mol) & EXH_HOT 40/30 MPa latch
-lbn r15 HASH_PA HASH("PA_N2_RAW_HX") TotalMoles Average
-mul r15 r15 HOT_RAW_RATIO
-min r15 r15 MAX_HOT_MOL
-sge r13 r1 40000.0
-select r12 r13 1 r12
-sle r13 r1 30000.0
-select r12 r13 0 r12
-# 2. Fill N2_HX_BUF when N2_RAW >= 2 MPa & (N2_HOT < cap OR exhForce OR eOutT > 350 K)
+# 1. Keep N2_BUFF topped up from N2_RAW (>= 2 MPa & < MAX_BUF_MOL)
 lbn r13 HASH_PA HASH("PA_N2_RAW_HX") Pressure Average
-sge r13 r13 2000.0
-slt r14 r9 r15
-or r14 r14 r12
-sgt sp r2 350.0
-or r14 r14 sp
+lbn r14 HASH_PA HASH("PA_N2_BUF") TotalMoles Average
+sge r13 r13 MIN_RAW_KPA
+slt r14 r14 MAX_BUF_MOL
 and r13 r13 r14
 sbn HASH_PR HASH("PR_N2_RAW_FILL") On r13
-# 3. Continuous-flow enable (both feeds > 50 kPa)
-sgt r13 r1 MIN_FEED_KPA
-sgt r14 r7 MIN_FEED_KPA
-and sp r13 r14
-# 4. Exhaust output diverter: MIX_BUS (<=350 K & <1 MPa) vs loop back to EXH_HOT
-sgt r14 r3 MIN_FEED_KPA
-sle r13 r2 350.0
-slt r11 r11 1000.0
-and r13 r13 r11
-and r13 r13 r14
-seq r11 r13 0
-and r11 r11 r14
-sbn HASH_VALVE HASH("VALVE_EXH_TO_BUS") On r13
-sbn HASH_VALVE HASH("VALVE_EXH_TO_LOOP") On r11
 
-# 5. N2 output diverter: N2_HOT (under cap & hot/low) vs RAD_N2_RET -> N2_RAW
-sgt r14 r5 MIN_FEED_KPA
-slt r13 r9 r15
-sle r15 r10 2000.0
-sub r11 r8 100.0
-sge r11 r4 r11
-or r15 r15 r11
-and r13 r13 r15
-and r13 r13 r14
-seq r11 r13 0
-and r11 r11 r14
-sbn HASH_VALVE HASH("VALVE_N2_TO_HOT") On r13
-sbn HASH_VALVE HASH("VALVE_N2_TO_RAW") On r11
+# 2. Check MEM_HX_PROC; if 0, hold all 4 HX pumps strictly Off
+lbn r0 HASH_MEM HASH("MEM_HX_PROC") Setting Average
+bgtz r0 run_hx
+sbn HASH_PUMP HASH("PUMP_EXH_IN") On 0
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") On 0
+sbn HASH_PUMP HASH("PUMP_N2_IN") On 0
+sbn HASH_PUMP HASH("PUMP_N2_OUT") On 0
+j main
 
-# 6. Dynamic Turbo pumps (4.0 mol/t EXH, 4.4 mol/t N2) - never stop to "soak"
-slt r13 r3 MAX_HX_KPA
-and r13 r13 sp
+# 3. Run all 4 HX pumps at dynamic 4.4 mol/t (Batch -> HX1-3 -> Result)
+run_hx:
+lbn r1 HASH_PA HASH("PA_EXH_BATCH") Temperature Average
+lbn r2 HASH_PA HASH("PA_EXH_BATCH") Pressure Average
+lbn r3 HASH_PA HASH("PA_EXH_OUT") Temperature Average
+lbn r4 HASH_PA HASH("PA_EXH_OUT") Pressure Average
+lbn r5 HASH_PA HASH("PA_N2_BATCH") Temperature Average
+lbn r6 HASH_PA HASH("PA_N2_BATCH") Pressure Average
+lbn r7 HASH_PA HASH("PA_N2_OUT") Temperature Average
+lbn r8 HASH_PA HASH("PA_N2_OUT") Pressure Average
+lbn r9 HASH_PA HASH("PA_EXH_RES") Pressure Average
+lbn r10 HASH_PA HASH("PA_N2_RES") Pressure Average
+move r15 MOL_RATE
+slt r14 r9 MAX_RES_KPA
+sgt r13 r2 EMPTY_KPA
+and r13 r13 r14
 sbn HASH_PUMP HASH("PUMP_EXH_IN") On r13
-sgt r13 r3 MIN_FEED_KPA
-sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r13
-slt r13 r5 MAX_HX_KPA
-and r13 r13 sp
-sbn HASH_PUMP HASH("PUMP_N2_IN") On r13
-sgt r13 r5 MIN_FEED_KPA
-sbn HASH_PUMP HASH("PUMP_N2_OUT") On r13
-
-move r15 EXH_MOL_RATE
-move r13 r0
-move r14 r1
+move r13 r1
+move r14 r2
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_EXH_IN") Setting r13
-move r13 r2
-move r14 r3
+slt r14 r9 MAX_RES_KPA
+sgt r13 r4 EMPTY_KPA
+and r13 r13 r14
+sbn HASH_PUMP HASH("PUMP_EXH_OUT") On r13
+move r13 r3
+move r14 r4
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_EXH_OUT") Setting r13
-move r15 N2_MOL_RATE
-move r13 r6
-move r14 r7
+slt r14 r10 MAX_RES_KPA
+sgt r13 r6 EMPTY_KPA
+and r13 r13 r14
+sbn HASH_PUMP HASH("PUMP_N2_IN") On r13
+move r13 r5
+move r14 r6
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_N2_IN") Setting r13
-move r13 r4
-move r14 r5
+slt r14 r10 MAX_RES_KPA
+sgt r13 r8 EMPTY_KPA
+and r13 r13 r14
+sbn HASH_PUMP HASH("PUMP_N2_OUT") On r13
+move r13 r7
+move r14 r8
 jal calc_flow
 sbn HASH_PUMP HASH("PUMP_N2_OUT") Setting r13
 j main

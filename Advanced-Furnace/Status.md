@@ -28,13 +28,12 @@
 * Moved to **Verified Working In-Game** above.
 * **Open follow-up (Luna vacuum):** Monitor `COOLER`'s closed waste loop (`WastePIPE` observed at `580 kPa, -64 °C` and dropping while idle with `3x Medium Radiators` `RAD_COOLER`) so `N2` doesn't approach liquefaction/freezing (`~63–77 K`) during long idle stretches.
 
-### 4. Ready to Rebuild & Test — Continuous-Flow `IC_HX` (`HX_Controller.ic10` on `XFMR_3` — Purple, Zero Screw Pins)
-* **Current status:** **Redesigned for continuous flow (`4.0 mol/tick` EXH, `4.4 mol/tick` `N2` — gas never stops moving!)** — full build diagram in [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md).
-* **Rebuild checklist:**
-  1. **Remove 5 old devices:** `PR_EXH`, `BPR_EXH`, `PR_N2_RAW`, `PR_REHEAT`, and `BPR_EXH_EMPTY_TO_WASTE`.
-  2. **Install 4 new devices** (keeping ≥ 1 insulated pipe between every pump and HX port): **`PUMP_EXH_IN`** & **`PUMP_N2_IN`** (Turbo `100 L`), plus **`VALVE_EXH_TO_BUS`** & **`VALVE_EXH_TO_LOOP`** (Digital Valves after `PUMP_EXH_OUT`, routing `> 350 K` or `BUS`-full exhaust straight back to `EXH_HOT`).
-  3. **Keep all 7 analyzers & remaining HX hardware:** `PA_EXH_IN`, `PA_EXH_OUT`, `PA_N2_RAW_HX`, `PA_N2_RAW_BUF`, `PA_N2_OUT`, `PA_N2_HOT`, `PA_MIX_BUS_HX`, `PR_N2_RAW_FILL` (`3,500 kPa`), `BPR_N2_HOT` (`45 MPa`), `PUMP_EXH_OUT`, `PUMP_N2_OUT`, `VALVE_N2_TO_HOT`, `VALVE_N2_TO_RAW`, `RAD_N2_RET` → `PA_RET` → `PUMP_RET` (Blue), `IC_HX` (zero screw pins), and `IC_HX_RESET` (`d0 = IC_HX`).
-  4. **Re-flash `IC_HX` & `IC_HX_RESET` and verify:** (a) both streams move continuously at matched `4.0`/`4.4 mol/tick`; (b) `VALVE_EXH_TO_LOOP` recirculates `> 350 K` exhaust until it drops `≤ 350 K` and flips smoothly to `VALVE_EXH_TO_BUS`; (c) `N2_HOT` stays capped at `min(6,040 mol, 10% × N2_RAW)` with overflow returning via `RAD_N2_RET` → `N2_RAW`; (d) flipping `IC_HX` `Off` triggers `IC_HX_RESET` to drain `HX1–3` back into `EXH_HOT` via `VALVE_EXH_TO_LOOP` + `PUMP_EXH_OUT` (`20 L/tick`).
+### 4. Ready to Build & Test — 3-Tier Bucket-Brigade HX (`XFMR_3` — Purple)
+* **Current status:** **Implemented from [HeatExchangeRedesign.notes](./HeatExchangeRedesign.notes)** — full build diagram & Labeller checklist in [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md).
+* **4 IC Housings:** `IC_HX_FLOW` ([HX_Controller.ic10](./HX_Controller.ic10)), `IC_HX_LOAD` ([HX_Cascade_Load.ic10](./HX_Cascade_Load.ic10)), `IC_HX_ROUTE` ([HX_Cascade_Route.ic10](./HX_Cascade_Route.ic10)) — all zero screw pins — plus `IC_HX_RESET` ([HX_Reset.ic10](./HX_Reset.ic10), `d0 = IC_HX_FLOW`).
+* **Coordinated via 2 Logic Memory chips:** `MEM_HX_STATE` (`0=IDLE 1=LOAD_EXH 2=LOAD_N2 3=PROC 4=ROUTE`) and `MEM_HX_PROC` (`0`/`1`).
+* **Targets:** `N2_BUFF` `4,900–18,900 mol`; `N2_WARM` `4,900–18,900 mol` (`2×` Waspaloy); `N2_HOT` `2,500–12,000 mol` (`1.27×` Waspaloy, `38.7 MPa @ 2,325 K`). Hardware `MIX_BUS` inline tank + `PR` protects `MIX_BUS`.
+* **Verify on first run:** (a) `PR_N2_RAW_FILL` fills `N2_BUFF` to `≥ 4,900 mol` even while `IC_HX_LOAD` idles; (b) `Batch → HX1–3 → Result` runs cleanly at `4.4 mol/t` and empties both `Batch` and `HX` to `≤ 5 kPa`; (c) post-pass routing populates `WARM` → `HOT` cleanly from empty, triggers `8`-tick overflow pulses above `MAX`, and drains `≤ 350 K` exhaust to `MIX_BUS`; (d) turning `IC_HX_FLOW` `Off` lets `IC_HX_RESET` stop all pumps/valves and zero `MEM_HX_STATE`/`MEM_HX_PROC`.
 
 ### 5. ~~Basic Advanced Furnace Smelting (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`)~~ — Verified Working In-Game
 * Moved to **Verified Working In-Game** above. *(Note: Keep `PR_O2`, `PR_CH4`, `PR_H2`, and `PR_N2O` manually **On**; `PR_HOT` and `PR_COLD` are now gated automatically by `IC_FURN`.)*

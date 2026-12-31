@@ -18,7 +18,7 @@
     3. **Transfer (`state_transfer`):** Runs **`<u>PUMP_N2_COLD</u>`** (`100 L` Turbo) to move the verified `≤ 291 K` batch into `N2_COLD` until `<u>PA_COOL_LOOP</u> ≤ 50 kPa` or `<u>PA_N2_COLD</u> ≥ min(9,920 mol, 10% × N2_RAW)`.
   * **`BPR_N2_COLD` (`45,000 kPa` / `45 MPa`):** Back-Pressure Regulator venting to an exterior Passive Vent as an over-pressure failsafe.
 * **High-Temperature Nitrogen (`N2_HOT` — Best-Effort Exhaust Heat, Zero-Gas-Loss Relief):**
-  * Heated via the **3-stage continuous-flow Counterflow Heat Exchanger** ([HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)) with inline **`N2_HX_BUF`** (`6,000 L`, **`<u>PA_N2_RAW_BUF</u>`**, **`<u>PR_N2_RAW_FILL</u>`** @ `3,500 kPa`), **4 Turbo `100 L` pumps** (`<u>PUMP_EXH_IN</u>`/`OUT` @ `4.0 mol/tick`, `<u>PUMP_N2_IN</u>`/`OUT` @ `4.4 mol/tick` — zero regulators in active HX loops, no `REHEAT`), and **both output diverters** (`<u>VALVE_EXH_TO_BUS</u>`/`LOOP` + `<u>VALVE_N2_TO_HOT</u>`/`RAW`) so gas never stops moving.
+  * Heated via the **3-tier bucket-brigade Counterflow Heat Exchanger** ([HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) / [HeatExchangeRedesign.notes](./HeatExchangeRedesign.notes)) using `EXH_BATCH`, `N2_BATCH`, `EXH_RES`, `N2_RES` (`360 L` `1x3` insulated tanks), `N2_HOT` (`2,500–12,000 mol`), `N2_WARM` (`4,900–18,900 mol`), `N2_BUFF` (`4,900–18,900 mol`), 4x HX Turbo pumps at `4.4 mol/tick`, and post-pass routing across `IC_HX_FLOW`, `IC_HX_LOAD`, `IC_HX_ROUTE`, and `IC_HX_RESET`.
   * **`BPR_N2_HOT` (`45,000 kPa` / `45 MPa`)** and `<u>VALVE_N2_TO_RAW</u>` both return through a **Luna vacuum radiator line (`RAD_N2_RET`, `≤ 350 K`)** back into **`N2_RAW`** so zero gas is lost.
 
 ---

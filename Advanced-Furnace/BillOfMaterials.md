@@ -8,12 +8,12 @@
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–100) | [ ] Stack 3 (101–150) | [ ] Stack 4 (151–200) | [ ] Stack 5 (201–250)
   - [ ] Stack 6 (251–300) | [ ] Stack 7 (301–350) | [ ] Stack 8 (351–400) | [ ] Stack 9 (401–456)
 - [ ] **15x `Kit (Pipe)`** *(Plain uninsulated pipe for exterior `RAD_COOLER` & `RAD_CHAMBER` vacuum radiator headers)*
-- [ ] **1x `Kit (In-Line Tank Gas 1x3 (Insulated))`** *(`StructureInsulatedInLineTankGas1x3`, `-2106658858`, `360 L` inside `COOLER_LOOP` for larger chiller batches)*
-- [ ] **13x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_HX_BUF` + `N2_CHAMBER`)*
-- [ ] **20x `Kit (Pressure Regulator)`** *(Place **11x as Back-Pressure Regulator** `BPR_*` + **9x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL` @ `3,500 kPa`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs — continuous-flow HX uses Turbo pumps instead of regulators)*
-- [ ] **14x `Kit (Turbo Volume Pump)`** *(7x `VP_*` filter outputs @ `100 L` + 1x `<u>F_PUMP</u>` @ `100 L` + 1x `VP_CHAMBER` @ `20–30 L` + 4x HX continuous-flow pumps `<u>PUMP_EXH_IN</u>`, `<u>PUMP_EXH_OUT</u>`, `<u>PUMP_N2_IN</u>`, `<u>PUMP_N2_OUT</u>` [dynamic `4.0`/`4.4 mol/t`] + 1x `<u>PUMP_N2_COLD</u>` @ `100 L`)*
+- [ ] **5x `Kit (In-Line Tank Gas 1x3 (Insulated))`** *(`StructureInsulatedInLineTankGas1x3`, `-2106658858`, `360 L` — 1x inside `COOLER_LOOP` + 4x HX: `EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES`)*
+- [ ] **14x `Kit (Tank Insulated)`** *(Small or Large — all 9 main tanks + `MIX_BUS_BUF` + `EXH_HOT` + `N2_BUFF` + `N2_WARM` + `N2_CHAMBER`)*
+- [ ] **21x `Kit (Pressure Regulator)`** *(Place **11x as Back-Pressure Regulator** `BPR_*` + **10x as Pressure Regulator** `PR_*` incl. `PR_N2_RAW_FILL` @ `3,500 kPa`, `MIX_BUS` guard `PR`, `<u>PR_COOLER</u>` @ `4,000 kPa`, and 6 manifold `PR_*` at `1-Pipe (10 L)` stubs)*
+- [ ] **20x `Kit (Turbo Volume Pump)`** *(7x `VP_*` + `<u>F_PUMP</u>` + `VP_CHAMBER` + `<u>PUMP_N2_COLD</u>` + **10x HX pumps**: `EXH`/`N2` `LOAD`/`IN`/`OUT`/`ROUTE`, `WARM_TO_RAD`, `HOT_TO_WARM`)*
 - [ ] **1x `Kit (Volume Pump)`** *(Regular `10 L` max pump: `<u>PUMP_BASE_WASTE</u>` transferring base `Pol` + `N2O` into `MIX_BUS`)*
-- [ ] **10x `Kit (Pipe Valve)`** *(Place all **10x as Digital Valve** `VALVE_*` — `6x` manifold valves + `<u>VALVE_EXH_TO_BUS</u>` + `<u>VALVE_EXH_TO_LOOP</u>` + `<u>VALVE_N2_TO_HOT</u>` + `<u>VALVE_N2_TO_RAW</u>`)*
+- [ ] **14x `Kit (Pipe Valve)`** *(Place all **14x as Digital Valve** `VALVE_*` — `6x` manifold valves + `8x` HX valves: `V_SRC_BUF`/`WARM`/`HOT`, `V_EXH_TO_BUS`/`BATCH`, `V_DST_RAD`/`WARM`/`HOT`)*
 - [ ] **2x `Kit (Condensation Valve)`** *(1x `COND_BUS` on `MIX_BUS` + 1x `COND_VALVE` on `AF_IN` liquid drains)*
 - [ ] **5–6x `Kit (Medium Radiator)`** *(**3x `RAD_COOLER`** on `<u>COOLER</u>` waste loop + **1x `RAD_CHAMBER`** on Luna chamber loop + **1–2x `RAD_N2_RET`** on zero-gas-loss `N2_HOT`/`VALVE_N2_TO_RAW` return to `N2_RAW`)*
 - [ ] **12x `Kit (Passive Vent)`** *(2x inside N2 chamber `P_VENT_IN`/`P_VENT_OUT` + 1x `BPR_BUS` relief + 7x storage `BPR_*` vents + `BPR_N2_COLD` + optional `55 MPa` burst vent)*
@@ -28,13 +28,13 @@
 - [ ] **14x `Gas Filter`** *(Medium `...M` or Heavy `...L` — 2x each: `N2`, `O2`, `Hydrogen`, `Methane`, `N2O`, `CO2`, `Pollutants`)*
   - [ ] 2x Nitrogen (`N2`) | [ ] 2x Oxygen (`O2`) | [ ] 2x Hydrogen (`H2`) | [ ] 2x Methane (`CH4`)
   - [ ] 2x Nitrous Oxide (`N2O`) | [ ] 2x Carbon Dioxide (`CO2`) | [ ] 2x Pollutants (`X`)
-- [ ] **19x `Integrated Circuit (IC10)`** *(12x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
-- [ ] **12x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX</u>`, `<u>IC_HX_RESET</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
+- [ ] **21x `Integrated Circuit (IC10)`** *(14x in `Kit (IC Housing)` + 7x slotted directly inside the 7 Filtration Units)*
+- [ ] **14x `Kit (IC Housing)`** *(`<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_HX_FLOW</u>`, `<u>IC_HX_LOAD</u>`, `<u>IC_HX_ROUTE</u>`, `<u>IC_HX_RESET</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_GRD</u>`, `<u>IC_WASTE</u>`, `<u>IC_ICE</u>`)*
 - [ ] **5x `Kit (Transformer)`** *(Place as **Small Transformer** `XFMR_1`–`XFMR_5` to isolate IC10 data networks)*
-- [ ] **33x `Kit (Pipe Analyzer)`** *(24x core process/stub/reserve analyzers incl. `PA_N2_RAW_BUF` + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers: `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL`)*
+- [ ] **37x `Kit (Pipe Analyzer)`** *(28x core process/stub/reserve analyzers incl. 11x HX + **9x `<u>PA_DISP_*</u>`** Green-network tank inventory analyzers)*
 - [ ] **54x `Kit (Console)`** *(Place all **54x as 27x Medium LED Display** [`2x` consoles each]: `<u>LED_PREVIEW</u>`, `<u>LED_PREP</u>`, `<u>LED_TEMP</u>`, `<u>LED_PRESS</u>`, `<u>LED_FURN_STATE</u>`, `<u>LED_REAGENTS</u>`, `<u>LED_CHUTE</u>`, `<u>LED_ROOM_PRESS</u>` [`Mode = 14` `Pa`], `<u>LED_ROOM_TEMP</u>` [`Mode = 4` `°C`], plus **18x twin `<u>LED_GAS_*</u>`** [`2x` each for `N2`, `HOT`, `COLD`, `O2`, `H2`, `CH4`, `N2O`, `CO2`, `POL` in `Mode = 13` `mol`])*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–40) | [ ] Stack 5 (41–48)
-- [ ] **5x `Kit (Logic Memory)`** *(3x on `XFMR_4` Green: `<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>` + 2x on `XFMR_5` Yellow: `<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`)*
+- [ ] **7x `Kit (Logic Memory)`** *(3x `XFMR_4` Green + 2x `XFMR_5` Yellow + 2x `XFMR_3` Purple: `<u>MEM_HX_STATE</u>`, `<u>MEM_HX_PROC</u>`)*
 - [ ] **2x `Kit (Logic I/O)`** *(Place **1x as Logic Dial** `DIAL_RECIPE`, **`Mode = 11`** + **1x Logic Button** — or **`Kit (Logic Switch)`** for **Important Button** `<u>BTN_CONFIRM</u>` `StructureEmergencyButton`)*
 - [ ] **1x `Kit (Logic Switch)`** *(Place as **Lever** `SW_EJECT` on `IC_FURN` `d5` — ejects ingots without purging gas; add a 2nd kit if using Important Button for `<u>BTN_CONFIRM</u>`)*
 - [ ] **1x `Kit (Sensor)`** *(Place as **Gas Sensor** `GAS_SENSOR_CHAMBER` inside N2 chamber for `100–105 kPa` & `°C` verification)*
@@ -108,23 +108,23 @@
 *Components dedicated to the 3-stage series Counterflow HX loop shown in `HeatExhangerSubDiagram.md`.*
 
 - [ ] **3x `Kit (Counterflow Heat Exchanger)`** (`HX1 → HX2 → HX3`) — Connected pipe-to-pipe in series (1 insulated pipe between stages, zero inter-stage pumps).
-- [ ] **2x `Kit (Tank Insulated)`** (`EXH_HOT` + `N2_HX_BUF` Small `6,000 L`) — Buffers furnace exhaust and guarantees steady `3,500 kPa` `N2` supply (`~16 min` buffered draw).
-- [ ] **7x `Kit (Pipe Analyzer)`** (`<u>PA_N2_RAW_HX</u>`, `<u>PA_N2_RAW_BUF</u>`, `PA_EXH_IN`, `PA_N2_OUT`, `PA_EXH_OUT`, `<u>PA_N2_HOT</u>`, `<u>PA_MIX_BUS_HX</u>`) — Enforces `≥ 2,000 kPa` `N2_RAW` reserve, feeds dynamic `L/tick` calc on both Turbo pumps, monitors `N2_HOT` (`≤ 6,040 mol` cap), and checks `MIX_BUS < 1,000 kPa`.
-- [ ] **1x `Kit (Pressure Regulator)`** — `<u>PR_N2_RAW_FILL</u>` (`3,500 kPa`, passive fill for `N2_HX_BUF`; zero regulators inside active HX loops).
-- [ ] **4x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `<u>VALVE_EXH_TO_BUS</u>`, `<u>VALVE_EXH_TO_LOOP</u>`, `<u>VALVE_N2_TO_HOT</u>`, and `<u>VALVE_N2_TO_RAW</u>`.
-- [ ] **4x `Kit (Turbo Volume Pump)`** (`<u>PUMP_EXH_IN</u>` & `<u>PUMP_EXH_OUT</u>` dynamic `4.0 mol/t` + `<u>PUMP_N2_IN</u>` & `<u>PUMP_N2_OUT</u>` dynamic `4.4 mol/t`).
+- [ ] **3x `Kit (Tank Insulated)`** (`EXH_HOT`, `N2_BUFF`, `N2_WARM` Small `6,000 L`) + **4x `Kit (In-Line Tank Gas 1x3 (Insulated))`** (`EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES`, `360 L` each).
+- [ ] **11x `Kit (Pipe Analyzer)`** (`PA_EXH_IN`/`BATCH`/`OUT`/`RES`, `PA_N2_RAW_HX`/`BUF`/`BATCH`/`OUT`/`RES`/`WARM`/`HOT`).
+- [ ] **2x `Kit (Pressure Regulator)`** — `<u>PR_N2_RAW_FILL</u>` (`3,500 kPa`) + `MIX_BUS` hardware guard `PR` (with inline tank).
+- [ ] **8x `Kit (Pipe Valve)`** *(Digital Valve `StructureDigitalValve`)* — `V_SRC_BUF`/`WARM`/`HOT`, `V_EXH_TO_BUS`/`BATCH`, `V_DST_RAD`/`WARM`/`HOT`.
+- [ ] **10x `Kit (Turbo Volume Pump)`** (`EXH`/`N2` `LOAD`/`IN`/`OUT`/`ROUTE`, `PUMP_WARM_TO_RAD`, `PUMP_HOT_TO_WARM`).
 - [ ] **1–2x `Kit (Medium Radiator)`** (`RAD_N2_RET`) — Plain-pipe vacuum radiator cooling `BPR_N2_HOT` (`45 MPa`) and `VALVE_N2_TO_RAW` return to `N2_RAW` (`≤ 350 K`).
 - [ ] **54x `Kit (Pipe Insulated)`** — Isolates high-temp exhaust (`EXH_HOT`), reheat loop, and `N2_HOT` output (`3×` routing buffer).
   - [ ] Stack 1 (1–50) | [ ] Stack 2 (51–54)
 - [ ] **1x `Kit (Transformer)`** *(Placed as Small Transformer `XFMR_3`)* — Isolates the HX Controller data network from neighboring IC10 blocks.
-- [ ] **2x `Kit (IC Housing)`** (`<u>IC_HX</u>`, `<u>IC_HX_RESET</u>` with `d0 = IC_HX`) + **2x `Integrated Circuit (IC10)`** — `HX_Controller.ic10` drives continuous-flow `4.0`/`4.4 mol/t` Turbo pumps, both output diverters, and `PR_N2_RAW_FILL`; `HX_Reset.ic10` resets defaults and drains `HX1–3` via `VALVE_EXH_TO_LOOP` + `PUMP_EXH_OUT` while `IC_HX` is `Off`.
+- [ ] **4x `Kit (IC Housing)`** (`IC_HX_FLOW`, `IC_HX_LOAD`, `IC_HX_ROUTE`, `IC_HX_RESET` with `d0 = IC_HX_FLOW`) + **4x `Integrated Circuit (IC10)`** + **2x `Kit (Logic Memory)`** (`MEM_HX_STATE`, `MEM_HX_PROC`).
 - [ ] **6x `Cable Coil (Heavy)`** — 60 heavy cable segments (`3×` routing buffer) for HX pumps, valves, regulators, and analyzers.
   - [ ] Coils 1–6 (1–60 cables)
 
 ---
 
-## 7. Complete Repository File Checklist (All 16 Markdown Files + 13 `.ic10` Scripts)
-*Use this checklist to verify your repository directory contains all 16 current, up-to-date Markdown files (plus all 13 `.ic10` script files).*
+## 7. Complete Repository File Checklist (All 16 Markdown Files + 15 `.ic10` Scripts)
+*Use this checklist to verify your repository directory contains all 16 current, up-to-date Markdown files (plus all 15 `.ic10` script files).*
 
 - [ ] **`README.md`** — Master repository index, pipe/wire color legend, 64-item Labeller reference, and commissioning troubleshooting guide.
 - [ ] **`New-Advanced-Furnace.md`** — Master Overview & Navigation Hub linking the cross-subsystem diagram to all 5 modular subsystem build pages.

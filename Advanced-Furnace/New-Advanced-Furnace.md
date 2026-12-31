@@ -17,7 +17,7 @@ This master page covers the **cross-subsystem piping topology** and links direct
   * [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`)
   * [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`)
   * [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
-  * [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10` & `HX_Reset.ic10`)
+  * [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10`, `HX_Cascade_Load.ic10`, `HX_Cascade_Route.ic10`, & `HX_Reset.ic10`)
   * [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
   * [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Manifold_Guard.ic10`, & non-furnace `Gas_Telemetry_Displays.ic10`)
 

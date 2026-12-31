@@ -20,7 +20,7 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, automated ic
 
 ---
 
-## Repository Documentation Index (16 Markdown Files + 13 `.ic10` Scripts)
+## Repository Documentation Index (16 Markdown Files + 15 `.ic10` Scripts)
 
 ### 1. Pre-Build Planning & Fabrication
 * **[PreparingForAdvanceFurnace.md](./PreparingForAdvanceFurnace.md)** — Complete raw ore mining stacks, ingot smelting list, `3×` insulated pipe (`456`), plain radiator pipe (`15`), and heavy cable (`450`) distance breakdowns, and printer-by-printer crafting queues.
@@ -33,7 +33,7 @@ A complete, modular **Advanced Furnace** smelting, thermal battery, automated ic
 * **[Subsystem3-PureGasStorage.md](./Subsystem3-PureGasStorage.md)** — Build diagram & setup for Pure Gas Storage, Dedicated Heater Analyzers & Dual `N2_RAW` Reserve Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`, `PA_N2_RAW_HX`).
 * **[Subsystem4-ThermalConditioning.md](./Subsystem4-ThermalConditioning.md)** — Build diagram & setup for Nitrogen Thermal Conditioning (`IC_COLD`, `PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD` @ `9,920 mol`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `PA_N2_HOT` @ `6,040 mol`, `N2_HOT`, `BPR_N2_HOT`).
 * **[Subsystem5-InjectionManifold.md](./Subsystem5-InjectionManifold.md)** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface, `CHUTE_DIV` diverter & 27-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, `CHUTE_DIV`, 3x `MEM_*`, 9x `PA_DISP_*`, 27x Medium LED Displays).
-* **[HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)** — 3-stage continuous-flow Counterflow HX (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `PA_N2_RAW_BUF`, 4x Turbo `4.0`/`4.4 mol/t` pumps, `VALVE_EXH_TO_BUS`/`LOOP` + `VALVE_N2_TO_HOT`/`RAW` + `RAD_N2_RET`), `HX_Controller.ic10`, and `HX_Reset.ic10` (`IC_HX_RESET`).
+* **[HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md)** — 3-tier bucket-brigade Counterflow HX (`Batch → HX1–3 → Result`, `N2_HOT`/`N2_WARM`/`N2_BUFF`, `IC_HX_FLOW`, `IC_HX_LOAD`, `IC_HX_ROUTE`, `IC_HX_RESET`, `RAD_N2_RET`).
 * **[F1-Prefab-Reference.md](../F1-Prefab-Reference.md)** — Central lookup table for all `F1`-verified prefab names, hashes, and LED display modes.
 
 ### 3. Wiring & IC10 Automation Scripts
