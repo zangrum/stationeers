@@ -9,8 +9,8 @@ Complete standalone build sheet for rebuilding the **furnace control room**: eve
 
 > [!CAUTION]
 > **Two Separate Wire Colors Enter This Room — Never Join Them!**
-> * **Green (`XFMR_4`):** `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, the **3x `MEM_*`** chips, the **5x Furnace IC Housings** (if mounted here), and the **7 Furnace LEDs** (`LED_PREVIEW`, `LED_PREP`, `LED_TEMP`, `LED_PRESS`, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE`).
-> * **Pink (`XFMR_6`):** `IC_TELEM` (if mounted here), the **18 Control-Room Gas LEDs** (`9x LED_GAS_*` + `9x LED_PRESS_*`), and the **2 Room Atmosphere LEDs** (`LED_ROOM_PRESS`, `LED_ROOM_TEMP`).
+> * **Green (`XFMR_4`):** `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, the **3x `MEM_*`** chips, the **5x Furnace IC Housings** (if mounted here), and the **9 Furnace LEDs** (`LED_PREVIEW`, `LED_PREP`, `LED_TGT_TEMP`, `LED_TGT_PRESS`, `LED_TEMP`, `LED_PRESS`, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE`).
+> * **Pink (`XFMR_6`):** `IC_TELEM` & `IC_TELEM_2` (if mounted here), the **18 Control-Room Gas LEDs** (`9x LED_GAS_*` + `9x LED_PRESS_*`), the **12 Extra Tank/Bus LEDs** (`LED_PRESS_EXH`, `LED_PRESS_BUS`, `LED_PRESS_WARM`, `LED_GAS_WARM`, `LED_PRESS_BUFF`, `LED_GAS_BUFF`, `LED_TEMP_EXH`, `LED_TEMP_BUS`, `LED_TEMP_HOT`, `LED_TEMP_COLD`, `LED_TEMP_WARM`, `LED_TEMP_BUFF`), and the **2 Room Atmosphere LEDs** (`LED_ROOM_PRESS`, `LED_ROOM_TEMP`).
 
 ---
 
@@ -18,12 +18,12 @@ Complete standalone build sheet for rebuilding the **furnace control room**: eve
 
 | Item / Kit | Control Room Qty | Notes |
 | :--- | :---: | :--- |
-| **`Medium LED Display`** *(2x `Kit (Console)` each)* | **`27`** *(`54x Kit`)* | **7** on **Green** (`XFMR_4`) + **20** on **Pink** (`XFMR_6`). *(Another **18** duplicate LEDs live outside at the tank farm: `9x LED_GAS_*` + `9x LED_PRESS_*`.)* |
+| **`Medium LED Display`** *(2x `Kit (Console)` each)* | **`41`** *(`82x Kit`)* | **9** on **Green** (`XFMR_4`) + **32** on **Pink** (`XFMR_6`). *(Another **18** duplicate LEDs live outside at the tank farm: `9x LED_GAS_*` + `9x LED_PRESS_*`.)* |
 | **`Kit (Logic I/O)`** | **`2`** | `1x` **Logic Dial** (`DIAL_RECIPE`, **`Mode = 11`**) + `1x` **Logic Button** (`BTN_CONFIRM`, `StructureLogicButton` `491845673`). |
 | **`Kit (Logic Switch)`** | **`1`** | `1x` **Lever** (`SW_EJECT`, wired to `IC_FURN` `d5`). |
 | **`Kit (Logic Memory)`** | **`3`** | `MEM_TGT_TEMP`, `MEM_TGT_PRESS`, `MEM_SEL_RECIPE` (**Green** `XFMR_4`). |
-| **`Kit (Sign)`** *(Wall Signs)* | **`35`** *(or `38`)* | **27** LED signs (1 per control-room LED) + **4** Dial Choice signs + **4** Required Ore signs *(+3 optional signs for the dial/button/lever)*. |
-| **`Kit (IC Housing)`** *(if mounted in room)* | **`6`** | **5** Green (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`) + **1** Pink (`IC_TELEM`). |
+| **`Kit (Sign)`** *(Wall Signs)* | **`49`** *(or `52`)* | **41** LED signs (1 per control-room LED) + **4** Dial Choice signs + **4** Required Ore signs *(+3 optional signs for the dial/button/lever)*. |
+| **`Kit (IC Housing)`** *(if mounted in room)* | **`7`** | **5** Green (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`) + **2** Pink (`IC_TELEM`, `IC_TELEM_2`). |
 | **Cable Coils** | **Green + Pink** | Keep separate runs; label devices immediately upon placing. |
 
 ---
@@ -95,6 +95,8 @@ flowchart TB
 | 2 | `LED_PREP` | `ACTIVE RECIPE` | `10` (Text) | `IC_UI` (text) + `IC_AF_LED` (color) | **Red** `EXPEL`; **White** `PURGE`; **Green** ready (`≤ ±21.25 K` & `≤ ±212.5 kPa`); **Yellow** conditioning |
 | 3 | `LED_TEMP` | `FURNACE TEMP` | `3` (`K`) | `IC_AF_LED` | **White** Expel/Purge; **Green** `≤ ±12.5 K`; **Yellow** `12.5–21.25 K`; **Red** `> ±21.25 K` |
 | 4 | `LED_PRESS` | `FURNACE PRESS` | `14` (`Pa`, `×1000`) | `IC_AF_LED` | **White** Expel/Purge; **Green** `≤ ±125 kPa`; **Yellow** `125–212.5 kPa`; **Red** `> ±212.5 kPa` |
+| 4a | `LED_TGT_TEMP` | `TARGET TEMP` | `3` (`K`) | `IC_UI` | Active confirmed target temperature (`0 K` on `EXPEL`/`PURGE`) |
+| 4b | `LED_TGT_PRESS` | `TARGET PRESS` | `14` (`Pa`, `×1000`) | `IC_UI` | Active confirmed target pressure (`0 Pa` on `EXPEL`/`PURGE`) |
 | 5 | `LED_FURN_STATE` | `FURNACE STATE` | `10` (Text) | `IC_AF_STATUS` | **Red** `EXPEL`; **Green** `READY`; **Yellow** `MELT`; **White** `EMPTY` |
 | 6 | `LED_REAGENTS` | `ORE REAGENTS` | `0` (Count) | `IC_AF_STATUS` | **White** `0`; **Yellow** melting; **Green** `READY` |
 | 7 | `LED_CHUTE` | `ORE CHUTE` | `10` (Text) | `IC_AF_STATUS` | **Red** `DIVERT`; **Yellow** `ORE` (`3 s` hold); **Green** `CLEAR` |
@@ -113,14 +115,33 @@ Place each gas as a **vertical column** (or paired horizontal cells): **`LED_GAS
 | Gas | # | Exact Label (`mol`, `Mode = 13`) | Moles Sign Text | # | Exact Label (`Pa`, `Mode = 14`, `×1000`) | Pressure Sign Text |
 | :--- | :-: | :--- | :--- | :-: | :--- | :--- |
 | **Ambient `N2`** | 10 | `LED_GAS_N2` | `N2 MOL` | 19 | `LED_PRESS_N2` | `N2 PRESS` |
-| **Hot `N2`** | 11 | `LED_GAS_HOT` | `N2 HOT MOL` | 20 | `LED_PRESS_HOT` | `N2 HOT PRESS` |
-| **Cold `N2`** | 12 | `LED_GAS_COLD` | `N2 COLD MOL` | 21 | `LED_PRESS_COLD` | `N2 COLD PRESS` |
+| **Hot `N2`** | 11 | `LED_GAS_HOT` | `N2 HOT MOL` | 20 | `LED_PRESS_HOT` *(on `IC_TELEM_2`)* | `N2 HOT PRESS` |
+| **Cold `N2`** | 12 | `LED_GAS_COLD` | `N2 COLD MOL` | 21 | `LED_PRESS_COLD` *(on `IC_TELEM_2`)* | `N2 COLD PRESS` |
 | **Oxygen (`O2`)** | 13 | `LED_GAS_O2` | `O2 MOL` | 22 | `LED_PRESS_O2` | `O2 PRESS` |
 | **Hydrogen (`H2`)** | 14 | `LED_GAS_H2` | `H2 MOL` | 23 | `LED_PRESS_H2` | `H2 PRESS` |
 | **Methane (`CH4`)** | 15 | `LED_GAS_CH4` | `CH4 MOL` | 24 | `LED_PRESS_CH4` | `CH4 PRESS` |
 | **Nitrous Oxide (`N2O`)** | 16 | `LED_GAS_N2O` | `N2O MOL` | 25 | `LED_PRESS_N2O` | `N2O PRESS` |
 | **Carbon Dioxide (`CO2`)** | 17 | `LED_GAS_CO2` | `CO2 MOL` | 26 | `LED_PRESS_CO2` | `CO2 PRESS` |
 | **Pollutant (`POL`)** | 18 | `LED_GAS_POL` | `POL MOL` | 27 | `LED_PRESS_POL` | `POL PRESS` |
+
+### D. Extra Tank & Bus LEDs (`XFMR_6` — Pink, `IC_TELEM_2`, 12 LEDs + 12 Signs)
+
+| Exact Labeller Name | Sign Text | Mode | Source (`Pink` Analyzer) |
+| :--- | :--- | :---: | :--- |
+| `LED_PRESS_EXH` | `EXH HOT PRESS` | `14` (`Pa`, `×1000`) | `PA_DISP_EXH` (`08-Exhaust-Waste`) |
+| `LED_TEMP_EXH` | `EXH HOT TEMP` | `3` (`K`) | `PA_DISP_EXH` (`08-Exhaust-Waste`) |
+| `LED_PRESS_BUS` | `MIX BUS PRESS` | `14` (`Pa`, `×1000`) | `PA_DISP_BUS` (`03-Filtration-Spine`) |
+| `LED_TEMP_BUS` | `MIX BUS TEMP` | `3` (`K`) | `PA_DISP_BUS` (`03-Filtration-Spine`) |
+| `LED_TEMP_HOT` | `N2 HOT TEMP` | `3` (`K`) | `PA_DISP_HOT` (`12-Heat-Exchanger`) |
+| `LED_TEMP_COLD` | `N2 COLD TEMP` | `3` (`K`) | `PA_DISP_COLD` (`06-Cold-Chiller`) |
+| `LED_GAS_WARM` | `N2 WARM MOL` | `13` (`mol`) | `PA_DISP_WARM` (`12-Heat-Exchanger`) |
+| `LED_PRESS_WARM` | `N2 WARM PRESS` | `14` (`Pa`, `×1000`) | `PA_DISP_WARM` (`12-Heat-Exchanger`) |
+| `LED_TEMP_WARM` | `N2 WARM TEMP` | `3` (`K`) | `PA_DISP_WARM` (`12-Heat-Exchanger`) |
+| `LED_GAS_BUFF` | `N2 BUFF MOL` | `13` (`mol`) | `PA_DISP_BUFF` (`12-Heat-Exchanger`) |
+| `LED_PRESS_BUFF` | `N2 BUFF PRESS` | `14` (`Pa`, `×1000`) | `PA_DISP_BUFF` (`12-Heat-Exchanger`) |
+| `LED_TEMP_BUFF` | `N2 BUFF TEMP` | `3` (`K`) | `PA_DISP_BUFF` (`12-Heat-Exchanger`) |
+
+*(Note: `LED_PRESS_HOT` and `LED_PRESS_COLD` are also driven by `IC_TELEM_2` and listed with their signs in table **C** above.)*
 
 ---
 

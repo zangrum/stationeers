@@ -1,6 +1,6 @@
-# Docs: AF_Recipe_Controller.md | XFMR_4 (Green) | d0=DIAL_RECIPE
-# r0=dial r1=act r2=btn r3=pBtn r4=tT r5=tP r11=lName r12=lVal r13=lCol r14=tmp
-# IC_AF_LED owns LED_PREP Color; this chip owns LED_PREVIEW + LED_PREP text
+# Docs: AF_Recipe_Controller.md | HOUSING=IC_UI | XFMR_4 (Green)|d0=DIAL_RECIPE
+# r0=dial r1=act r2=btn r3=pBtn r4=tT r5=tP r10=mode r11=lName r12=lVal r13=lCol r14=tmp
+# IC_AF_LED owns LED_PREP Color; this chip owns LED_PREVIEW, LED_PREP text & LED_TGT_*
 alias dialRecipe d0
 define MEM HASH("StructureLogicMemory")
 define LS HASH("StructureConsoleLED1x2Side")
@@ -8,6 +8,8 @@ define LM HASH("StructureConsoleLED1x2")
 define LB HASH("StructureConsoleLED1x2Back")
 move r1 1
 move r3 0
+move r4 0
+move r5 0
 move sp 0
 push 0
 push 0
@@ -56,8 +58,9 @@ min r0 r0 11
 lbn r2 HASH("StructureLogicButton") HASH("BTN_CONFIRM") Setting Maximum
 add r14 r0 24
 get r12 db r14
+move r10 10
 move r11 HASH("LED_PREVIEW")
-jal write_str
+jal write_led
 seq r14 r0 r1
 select r13 r14 2 5
 sbn LS r11 Color r13
@@ -76,17 +79,26 @@ btn_done:
 move r3 r2
 add r14 r1 24
 get r12 db r14
+move r10 10
 move r11 HASH("LED_PREP")
-jal write_str
+jal write_led
+move r10 3
+move r11 HASH("LED_TGT_TEMP")
+move r12 r4
+jal write_led
+move r10 14
+move r11 HASH("LED_TGT_PRESS")
+mul r12 r5 1000.0
+jal write_led
 j main
-write_str:
+write_led:
 sbn LS r11 On 1
-sbn LS r11 Mode 10
+sbn LS r11 Mode r10
 sbn LS r11 Setting r12
 sbn LM r11 On 1
-sbn LM r11 Mode 10
+sbn LM r11 Mode r10
 sbn LM r11 Setting r12
 sbn LB r11 On 1
-sbn LB r11 Mode 10
+sbn LB r11 Mode r10
 sbn LB r11 Setting r12
 j ra

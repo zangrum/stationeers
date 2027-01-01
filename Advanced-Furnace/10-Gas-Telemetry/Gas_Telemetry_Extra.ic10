@@ -1,0 +1,100 @@
+# Docs: Gas_Telemetry_Displays.md | Housing: IC_TELEM_2 | XFMR_6 (Pink) | 0 pins
+# Drives EXH/BUS/HOT/COLD/WARM/BUFF P & K, plus WARM/BUFF mol
+define HASH_PA HASH("StructurePipeAnalysizer")
+define LS HASH("StructureConsoleLED1x2Side")
+define LM HASH("StructureConsoleLED1x2")
+define LB HASH("StructureConsoleLED1x2Back")
+
+alias rVal r0
+alias rName r1
+alias rMode r2
+
+main:
+yield
+
+# 1. Exhaust Tank Pressure (EXH_HOT -> LED_PRESS_EXH, Mode 14 Pa)
+move rMode 14
+lbn rVal HASH_PA HASH("PA_DISP_EXH") Pressure Average
+move rName HASH("LED_PRESS_EXH")
+jal set_led
+
+# 2. MIX_BUS Pressure (MIX_BUS -> LED_PRESS_BUS, Mode 14 Pa)
+lbn rVal HASH_PA HASH("PA_DISP_BUS") Pressure Average
+move rName HASH("LED_PRESS_BUS")
+jal set_led
+
+# 2b. N2_HOT & N2_COLD Pressures (Mode 14 Pa)
+lbn rVal HASH_PA HASH("PA_DISP_HOT") Pressure Average
+move rName HASH("LED_PRESS_HOT")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_COLD") Pressure Average
+move rName HASH("LED_PRESS_COLD")
+jal set_led
+
+# 3. N2_WARM Pressure (Mode 14 Pa) & Moles (Mode 13 mol)
+lbn rVal HASH_PA HASH("PA_DISP_WARM") Pressure Average
+move rName HASH("LED_PRESS_WARM")
+jal set_led
+
+# 4. N2_BUFF Pressure (Mode 14 Pa) & Moles (Mode 13 mol)
+lbn rVal HASH_PA HASH("PA_DISP_BUFF") Pressure Average
+move rName HASH("LED_PRESS_BUFF")
+jal set_led
+
+move rMode 13
+lbn rVal HASH_PA HASH("PA_DISP_WARM") TotalMoles Average
+move rName HASH("LED_GAS_WARM")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_BUFF") TotalMoles Average
+move rName HASH("LED_GAS_BUFF")
+jal set_led
+
+# 5. Temperatures (Mode 3 K): EXH, BUS, HOT, COLD, WARM, BUFF
+move rMode 3
+lbn rVal HASH_PA HASH("PA_DISP_EXH") Temperature Average
+move rName HASH("LED_TEMP_EXH")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_BUS") Temperature Average
+move rName HASH("LED_TEMP_BUS")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_HOT") Temperature Average
+move rName HASH("LED_TEMP_HOT")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_COLD") Temperature Average
+move rName HASH("LED_TEMP_COLD")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_WARM") Temperature Average
+move rName HASH("LED_TEMP_WARM")
+jal set_led
+
+lbn rVal HASH_PA HASH("PA_DISP_BUFF") Temperature Average
+move rName HASH("LED_TEMP_BUFF")
+jal set_led
+
+j main
+
+set_led:
+bnan rVal zero_val
+j scale_val
+zero_val:
+move rVal 0
+scale_val:
+bne rMode 14 write_led
+mul rVal rVal 1000.0
+write_led:
+sbn LS rName On 1
+sbn LS rName Mode rMode
+sbn LS rName Setting rVal
+sbn LM rName On 1
+sbn LM rName Mode rMode
+sbn LM rName Setting rVal
+sbn LB rName On 1
+sbn LB rName Mode rMode
+sbn LB rName Setting rVal
+j ra

@@ -228,6 +228,7 @@ flowchart LR
 | **`CHUTE_DIV`** | Chute Digital Flip Flop Splitter | `AF_Contents_Display.ic10` (`d1`) |
 | **`MEM_TGT_TEMP` / `MEM_TGT_PRESS` / `MEM_SEL_RECIPE`** | 3x Logic Memory | `IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS` |
 | **`LED_PREVIEW` / `LED_PREP`** | 2x Medium LED (`Mode = 10`) | `IC_UI` + `IC_AF_LED` (`LED_PREP` `Color`) |
+| **`LED_TGT_TEMP` / `LED_TGT_PRESS`** | 2x Medium LED (`Mode = 3` `K` / `Mode = 14` `Pa`) | `IC_UI` (active confirmed targets) |
 | **`LED_TEMP` / `LED_PRESS`** | 2x Medium LED (`Mode = 3` `K` / `Mode = 14` `Pa`) | `IC_AF_LED` |
 | **`LED_FURN_STATE` / `LED_REAGENTS` / `LED_CHUTE`** | 3x Medium LED (`Mode = 10` / `0` / `10`) | `IC_AF_STATUS` |
 | **`PA_STUB_O2` / `CH4` / `HOT` / `COLD`** | 4x Pipe Analyzers (`10 L` stubs) | `IC_FURN` (`lbn`) |
