@@ -7,6 +7,7 @@ alias chuteDiv d1
 define LS HASH("StructureConsoleLED1x2Side")
 define LM HASH("StructureConsoleLED1x2")
 define LB HASH("StructureConsoleLED1x2Back")
+define LG HASH("StructureConsoleLED1x3")
 define COL_GREEN 2
 define COL_RED 4
 define COL_YELLOW 5
@@ -106,4 +107,8 @@ sbn LB rName On 1
 sbn LB rName Mode rMode
 sbn LB rName Setting rVal
 sbn LB rName Color rCol
+sbn LG rName On 1
+sbn LG rName Mode rMode
+sbn LG rName Setting rVal
+sbn LG rName Color rCol
 j ra
