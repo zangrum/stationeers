@@ -79,7 +79,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    XFMR_6["<b>Transformer 6 (XFMR_6)</b><br/>Red In -> Pink Out"]
+    XFMR_6["<b>Transformer 6 (XFMR_6)</b><br/>Yellow In -> Pink Out"]
     BUS_6["<b>Block 6 Shared Bus [Pink]</b><br/>Combined Power + IC10 Data"]
     IC_TELEM["<b><u>IC_TELEM</u></b><br/>Gas_Telemetry_Displays.ic10"]
     SENS_CH["<b>GAS_SENSOR_CHAMBER</b><br/>(Telem d0)"]

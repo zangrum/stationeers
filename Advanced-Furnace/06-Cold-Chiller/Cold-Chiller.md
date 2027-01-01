@@ -63,7 +63,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>Red In -> Blue Out"]
+    XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>Yellow In -> Blue Out"]
     BUS_2["<b>Block 2 Shared Bus [Blue]</b><br/>(Shared with 05-Bus-Storage-Heaters)"]
     IC_COLD["<b><u>IC_COLD</u></b><br/>Cold_Tank_Chiller.ic10 (0 pins)"]
 
@@ -99,4 +99,4 @@ flowchart LR
 | **`COOLER`** | Medium Air Conditioner | `Mode 1`, `Setting 290.0 K` | Auto |
 | **`PUMP_N2_COLD`** | Turbo Volume Pump (`100 L`) | Transfers cooled batch into `N2_COLD` | Auto |
 | **`PA_N2_COLD`** | Pipe Analyzer | Relative mole cap check | **Yes** |
-| **`BPR_N2_COLD`** *(no label)* | Back-Pressure Reg (`45 MPa`) | Safety relief → Safety APC (`Red`) | **Yes (Safety APC)** |
+| **`BPR_N2_COLD`** *(no label)* | Back-Pressure Reg (`45 MPa`) | Safety relief → Safety APC (`Bronze`) | **Yes (Safety APC)** |

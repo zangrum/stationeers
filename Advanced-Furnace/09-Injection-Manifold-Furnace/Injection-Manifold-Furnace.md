@@ -174,7 +174,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>Red In -> Green Out"]
+    XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>Yellow In -> Green Out"]
     BUS_4["<b>Block 4 Shared Bus [Green]</b><br/>Combined Power + IC10 Data"]
     IC_UI["<b>IC_UI</b><br/>AF_UI_Controller.ic10"]
     IC_FURN["<b>IC_FURN</b><br/>AF_Furnace_Controller.ic10"]

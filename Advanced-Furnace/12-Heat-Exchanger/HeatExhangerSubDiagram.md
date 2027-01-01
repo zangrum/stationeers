@@ -194,7 +194,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>Red In -> Purple Out"]
+    XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>Yellow In -> Purple Out"]
     BUS_3["<b>Block 3 Shared Bus [Purple]</b><br/>Combined Power + IC10 Data"]
     ICS["<b>4x IC Housings</b><br/>IC_HX_FLOW / IC_HX_LOAD<br/>IC_HX_ROUTE / IC_HX_RESET (d0=FLOW)"]
     MEMS["<b>2x Logic Memory</b><br/>MEM_HX_STATE / MEM_HX_PROC"]
@@ -216,7 +216,7 @@ flowchart LR
     linkStyle 0,1,2,3,4,5,6 stroke:#9b59b6,stroke-width:3px
 ```
 
-*(Note: `BPR_EXH_HOT` `45 MPa` stays on the dedicated **Safety APC (`Red`)** in [01-Safety-Power](../01-Safety-Power/Safety-Power.md) / [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md), and `PA_RET`/`PUMP_RET` live on **`XFMR_2` (Blue)** in [05-Bus-Storage-Heaters](../05-Bus-Storage-Heaters/Bus-Storage-Heaters.md).)*
+*(Note: `BPR_EXH_HOT` `45 MPa` stays on the dedicated **Safety APC (`Bronze`)** in [01-Safety-Power](../01-Safety-Power/Safety-Power.md) / [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md), and `PA_RET`/`PUMP_RET` live on **`XFMR_2` (Blue)** in [05-Bus-Storage-Heaters](../05-Bus-Storage-Heaters/Bus-Storage-Heaters.md).)*
 
 ---
 

@@ -5,14 +5,14 @@ This project is organized into **12 numbered, standalone subsystems** in recomme
 
 | Build Order | Subsystem Folder | Power / Data Domain | Can Run Without HX? |
 | :-: | :--- | :--- | :---: |
-| **01** | [01-Safety-Power/Safety-Power.md](./01-Safety-Power/Safety-Power.md) | **Red** — Dedicated Always-On Safety APC | **Yes (Build First)** |
+| **01** | [01-Safety-Power/Safety-Power.md](./01-Safety-Power/Safety-Power.md) | **Bronze** — Dedicated Always-On Safety APC | **Yes (Build First)** |
 | **02** | [02-Ice-And-Base-Waste/Ice-And-Base-Waste.md](./02-Ice-And-Base-Waste/Ice-And-Base-Waste.md) | **`XFMR_5` (Yellow)** + White Data | **Yes** |
 | **03** | [03-Filtration-Spine/Filtration-Spine.md](./03-Filtration-Spine/Filtration-Spine.md) | **`XFMR_1` (Orange)** | **Yes** |
 | **04** | [04-Pure-Gas-Storage/Pure-Gas-Storage.md](./04-Pure-Gas-Storage/Pure-Gas-Storage.md) | Multi-domain tank farm | **Yes** |
 | **05** | [05-Bus-Storage-Heaters/Bus-Storage-Heaters.md](./05-Bus-Storage-Heaters/Bus-Storage-Heaters.md) | **`XFMR_2` (Blue)** — `IC_STORAGE_TEMP` | **Yes** |
 | **06** | [06-Cold-Chiller/Cold-Chiller.md](./06-Cold-Chiller/Cold-Chiller.md) | **`XFMR_2` (Blue)** — `IC_COLD` | **Yes** |
-| **07** | [07-Furnace-Chamber/Furnace-Chamber.md](./07-Furnace-Chamber/Furnace-Chamber.md) | **Red** (`VP_CHAMBER`) + **Green** (`AF`/`F_PUMP`) + **Pink** (`GAS_SENSOR_CHAMBER`) | **Yes** |
-| **08** | [08-Exhaust-Waste/Exhaust-Waste.md](./08-Exhaust-Waste/Exhaust-Waste.md) | **Safety APC (`Red`)** — `EXH_HOT` `50,000 L` + `BPR_EXH_HOT` + Drain | **Yes (Permanent Safety)** |
+| **07** | [07-Furnace-Chamber/Furnace-Chamber.md](./07-Furnace-Chamber/Furnace-Chamber.md) | **Bronze** (`VP_CHAMBER`) + **Green** (`AF`/`F_PUMP`) + **Pink** (`GAS_SENSOR_CHAMBER`) | **Yes** |
+| **08** | [08-Exhaust-Waste/Exhaust-Waste.md](./08-Exhaust-Waste/Exhaust-Waste.md) | **Safety APC (`Bronze`)** — `EXH_HOT` `50,000 L` + `BPR_EXH_HOT` + Drain | **Yes (Permanent Safety)** |
 | **09** | [09-Injection-Manifold-Furnace/Injection-Manifold-Furnace.md](./09-Injection-Manifold-Furnace/Injection-Manifold-Furnace.md) | **`XFMR_4` (Green)** + White Data | **Yes (`CH4`/`O2` fallback)** |
 | **10** | [10-Gas-Telemetry/Gas_Telemetry_Displays.md](./10-Gas-Telemetry/Gas_Telemetry_Displays.md) | **`XFMR_6` (Pink)** | **Yes** |
 | **11** | [11-Control-Room/ControlRoom.md](./11-Control-Room/ControlRoom.md) | **Green + Pink** *(kept separate)* | **Yes** |
@@ -26,7 +26,8 @@ This project is organized into **12 numbered, standalone subsystems** in recomme
 
 ## Wiring Rules & Color Standard
 * **Color = Isolation Domain (Not Gas Type):** Every cable inside a single transformer-isolated domain uses one solid color, changing colors **only** across a Transformer firewall or **Data-Only** port:
-  * **Red:** Main Heavy Power Trunk + Always-On **Safety APC** (`01-Safety-Power`). Do not connect IC10 data devices here.
+  * **Yellow (Upstream Battery Trunk):** Main heavy power line coming in from the base battery system feeding the `Input` side of `XFMR_1`–`XFMR_6` and the **Safety APC** input. **Do not connect IC10 data devices here.** *(Advanced Furnace domain colors start at the transformer outputs; keep `XFMR_5`'s downstream Yellow bus strictly isolated from the upstream trunk!)*
+  * **Bronze (Mandatory-On Output):** Always-On **Safety APC** output (`01-Safety-Power` — `BPR_*` relief regulators and `VP_CHAMBER`). *(Note: **`Red`** wire is reserved for base lighting across the base.)*
   * **Orange (`XFMR_1`):** `03-Filtration-Spine` + `VP_*` pumps.
   * **Blue (`XFMR_2`):** `05-Bus-Storage-Heaters` (`IC_STORAGE_TEMP`) + `06-Cold-Chiller` (`IC_COLD`).
   * **Purple (`XFMR_3`):** `12-Heat-Exchanger` (optional / built after Green).
@@ -41,26 +42,26 @@ This project is organized into **12 numbered, standalone subsystems** in recomme
 
 ```mermaid
 flowchart TD
-    MAIN_BUS["<b>Main Heavy Power Trunk [Red]</b><br/>(Station Battery / APC Output)"]
-    SAFETY_APC["<b>01-Safety-Power: Safety APC</b><br/>BPR_EXH_HOT, Storage/Thermal BPR_*, VP_CHAMBER"]
+    MAIN_BUS["<b>Incoming Heavy Power Trunk [Yellow]</b><br/>(Furnace Feed From Base Battery System)"]
+    SAFETY_APC["<b>01-Safety-Power: Safety APC [Bronze Out]</b><br/>BPR_EXH_HOT, Storage/Thermal BPR_*, VP_CHAMBER"]
 
     XFMR_1["<b>XFMR_1 [Orange]</b><br/>03-Filtration-Spine"]
     XFMR_2["<b>XFMR_2 [Blue]</b><br/>05-Bus-Storage-Heaters & 06-Cold-Chiller"]
     XFMR_3["<b>XFMR_3 [Purple]</b><br/>12-Heat-Exchanger (Optional)"]
     XFMR_4["<b>XFMR_4 [Green]</b><br/>09-Injection-Manifold-Furnace"]
-    XFMR_5["<b>XFMR_5 [Yellow]</b><br/>02-Ice-And-Base-Waste"]
+    XFMR_5["<b>XFMR_5 [Yellow Out]</b><br/>02-Ice-And-Base-Waste (Isolated)"]
     XFMR_6["<b>XFMR_6 [Pink]</b><br/>10-Gas-Telemetry"]
 
-    MAIN_BUS -- "Heavy Power [Red]" --> SAFETY_APC
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_1
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_2
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_3
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_4
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_5
-    MAIN_BUS -- "Heavy Power [Red]" --> XFMR_6
+    MAIN_BUS -- "Heavy Power [Yellow]" --> SAFETY_APC
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_1
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_2
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_3
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_4
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_5
+    MAIN_BUS -- "Heavy Power [Yellow]" --> XFMR_6
 
-    style MAIN_BUS fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
-    style SAFETY_APC fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
+    style MAIN_BUS fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
+    style SAFETY_APC fill:#4a3219,stroke:#cd7f32,stroke-width:3px,color:#fff
     style XFMR_1 fill:#3d2817,stroke:#e67e22,stroke-width:3px,color:#fff
     style XFMR_2 fill:#16222f,stroke:#3498db,stroke-width:3px,color:#fff
     style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
@@ -68,7 +69,7 @@ flowchart TD
     style XFMR_5 fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
     style XFMR_6 fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
 
-    linkStyle 0,1,2,3,4,5,6 stroke:#e74c3c,stroke-width:3px
+    linkStyle 0,1,2,3,4,5,6 stroke:#f1c40f,stroke-width:3px
 ```
 
 ---
@@ -103,7 +104,7 @@ flowchart TD
     style S04 fill:#1e2b22,stroke:#2ecc71,stroke-width:2px,color:#fff
     style S06 fill:#16222f,stroke:#3498db,stroke-width:2px,color:#fff
     style S07 fill:#1e242b,stroke:#6c7a89,stroke-width:2px,color:#fff
-    style S08 fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
+    style S08 fill:#4a3219,stroke:#cd7f32,stroke-width:3px,color:#fff
     style S09 fill:#1b3826,stroke:#2ecc71,stroke-width:2px,color:#fff
     style S12 fill:#2b1b36,stroke:#9b59b6,stroke-width:2px,stroke-dasharray:5 5,color:#fff
 

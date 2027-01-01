@@ -7,12 +7,12 @@
 
 ## Architecture & Wiring Diagram
 
-Feed a **dedicated, isolated small Battery / APC** from your **Main Heavy Power Trunk (`Red`)** exclusively for passive safety hardware — never attach furnaces, crushers, filtration units, or LED walls to this APC.
+Feed a **dedicated, isolated small Battery / APC** from your **Main Heavy Power Trunk (`Yellow` — furnace battery bus)**, with **`Bronze`** wiring downstream exclusively for mandatory-on passive safety hardware — never attach furnaces, crushers, filtration units, or LED walls to this APC. *(Note: **`Red`** wire is reserved for base lighting across the base, and Advanced Furnace colors start at the transformer / Safety APC outputs.)*
 
 ```mermaid
 flowchart TD
-    MAIN["<b>Main Heavy Power Trunk [Red]</b>"]
-    APC["<b>Dedicated Safety APC + Battery</b><br/>(Always-On Reserve — No Heavy Loads)"]
+    MAIN["<b>Main Heavy Power Trunk [Yellow]</b><br/>(Furnace Battery System)"]
+    APC["<b>Dedicated Safety APC + Battery</b><br/>(Yellow In -> Bronze Out | No Heavy Loads)"]
 
     BPR_EXH["<b>BPR_EXH_HOT</b> (45 MPa)<br/>Exhaust Tank Relief [08-Exhaust-Waste]"]
     BPR_THERM["<b>BPR_N2_HOT</b> (45 MPa) & <b>BPR_N2_COLD</b> (45 MPa)<br/>Thermal Battery Relief"]
@@ -21,17 +21,18 @@ flowchart TD
     HTR_CRIT["<b>HTR_N2O</b> / <b>HTR_CO2</b><br/>(Keep on XFMR_2 Blue or UPS-backed Feed)"]
     CHAMBER["<b>VP_CHAMBER</b> (Turbo 20-30 L)<br/>+ <b>PR_CHAMBER</b> (100 kPa) / <b>BPR_CHAMBER</b> (105 kPa)"]
 
-    MAIN -- "[Red]" --> APC
-    APC -- "[Red] Always-On" --> BPR_EXH
-    APC -- "[Red] Always-On" --> BPR_THERM
-    APC -- "[Red] Always-On" --> BPR_BUS
-    APC -- "[Red] Always-On" --> BPR_STORE
+    MAIN -- "[Yellow]" --> APC
+    APC -- "[Bronze] Always-On" --> BPR_EXH
+    APC -- "[Bronze] Always-On" --> BPR_THERM
+    APC -- "[Bronze] Always-On" --> BPR_BUS
+    APC -- "[Bronze] Always-On" --> BPR_STORE
     APC -. "Priority Reserve" .-> HTR_CRIT
-    APC -- "[Red] Always-On" --> CHAMBER
+    APC -- "[Bronze] Always-On" --> CHAMBER
 
-    style MAIN fill:#3d1c1c,stroke:#e74c3c,stroke-width:3px,color:#fff
-    style APC fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
-    linkStyle 0,1,2,3,4,6 stroke:#e74c3c,stroke-width:3px
+    style MAIN fill:#3d3518,stroke:#f1c40f,stroke-width:3px,color:#fff
+    style APC fill:#4a3219,stroke:#cd7f32,stroke-width:3px,color:#fff
+    linkStyle 0 stroke:#f1c40f,stroke-width:3px
+    linkStyle 1,2,3,4,6 stroke:#cd7f32,stroke-width:3px
     linkStyle 5 stroke:#3498db,stroke-width:2px,stroke-dasharray:5 5
 ```
 

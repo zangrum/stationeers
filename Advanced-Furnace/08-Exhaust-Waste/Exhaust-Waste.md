@@ -27,23 +27,23 @@ flowchart LR
     OUT_HX(["Future Handoff -> 12-Heat-Exchanger:<br/>PA_EXH_IN [Purple]<br/>(Cap / Shut-Off Until HX Built)"])
 
     %% Power Note
-    APC["<b>Safety APC [Red]</b><br/>(01-Safety-Power)"]
+    APC["<b>Safety APC [Bronze]</b><br/>(01-Safety-Power)"]
 
     IN_EXH -- "[Purple]" --> EXH_HOT
     EXH_HOT -- "[Purple]" --> BPR_EXH
     BPR_EXH -- "[Purple]" --> VENT_EXH
     EXH_HOT -. "Liquefaction Drain" .-> DRAIN_EXH
     EXH_HOT -- "[Purple] (Optional HX Feed)" --> OUT_HX
-    APC -. "Always-On Power [Red]" .-> BPR_EXH
+    APC -. "Always-On Power [Bronze]" .-> BPR_EXH
 
     style IN_EXH fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
     style EXH_HOT fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
-    style BPR_EXH fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
-    style APC fill:#4a1a1a,stroke:#ff5555,stroke-width:2px,color:#fff
+    style BPR_EXH fill:#4a3219,stroke:#cd7f32,stroke-width:3px,color:#fff
+    style APC fill:#4a3219,stroke:#cd7f32,stroke-width:2px,color:#fff
     style OUT_HX fill:#25221e,stroke:#9b59b6,stroke-width:2px,stroke-dasharray:5 5,color:#fff
 
     linkStyle 0,1,2,3,4 stroke:#9b59b6,stroke-width:3px
-    linkStyle 5 stroke:#e74c3c,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 5 stroke:#cd7f32,stroke-width:2px,stroke-dasharray:5 5
 ```
 
 ---
@@ -53,7 +53,7 @@ flowchart LR
 | Component | Kit / Prefab | Setting / Placement | Required Before Green Furnace? | Keep After HX Built? |
 | :--- | :--- | :--- | :---: | :---: |
 | **`EXH_HOT`** | `Kit (Tank Insulated)` (**Large `50,000 L`**) | **Blast-isolate** physically away from IC housings, cables, and control room | **Yes** | **Yes** |
-| **`BPR_EXH_HOT`** | `Kit (Pressure Regulator)` (`StructureBackPressureRegulator`, `-1149857558`) | Back-Pressure Regulator set to **`45,000 kPa` (`45 MPa`)** → **Safety APC (`Red`)** | **Yes** | **Yes (permanent)** |
+| **`BPR_EXH_HOT`** | `Kit (Pressure Regulator)` (`StructureBackPressureRegulator`, `-1149857558`) | Back-Pressure Regulator set to **`45,000 kPa` (`45 MPa`)** → **Safety APC (`Bronze`)** | **Yes** | **Yes (permanent)** |
 | **`VENT_EXH_HOT`** | `Kit (Passive Vent)` | Exterior outlet of `BPR_EXH_HOT` into Luna vacuum | **Yes** | **Yes (permanent)** |
 | **`DRAIN_EXH_HOT`** | `Kit (Liquid Drain)` (`ItemLiquidDrain` → `StructurePassiveLiquidDrain`) | Lowest pipe segment directly off `EXH_HOT` (**zero power, no wires**) | **Yes** | **Yes (permanent)** |
 | **Insulated Exhaust Run** | `Kit (Pipe Insulated)` (`[Purple]`) | From `F_PUMP` output in `07-Furnace-Chamber/` into `EXH_HOT` | **Yes** | **Yes** |
@@ -61,5 +61,5 @@ flowchart LR
 
 ## Wiring Summary
 * **No IC10 chip or Labeller name required** for this standalone safety layer (`EXH_HOT` has no sensors until `PA_EXH_IN` is added for `12-Heat-Exchanger/`).
-* Wire **`BPR_EXH_HOT`** directly to your dedicated **Safety APC (`Red`)** — see [01-Safety-Power](../01-Safety-Power/Safety-Power.md) — **do not** share data wires with `XFMR_4` (Green) or `XFMR_3` (Purple).
+* Wire **`BPR_EXH_HOT`** directly to your dedicated **Safety APC (`Bronze`)** — see [01-Safety-Power](../01-Safety-Power/Safety-Power.md) — **do not** share data wires with `XFMR_4` (Green) or `XFMR_3` (Purple).
 * **Running Green Without HX:** Monitor `EXH_HOT` occasionally via Tablet; once pressure hits `45 MPa`, `BPR_EXH_HOT` automatically bleeds safely outdoors so you can smelt alloys (`Steel` through `Waspaloy`) freely until `12-Heat-Exchanger/` comes online.

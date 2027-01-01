@@ -146,4 +146,4 @@ flowchart LR
 | **`XFMR_4` (Green)** | Duplicate `PA_DISP_HOT`, `PA_DISP_COLD` *(for `IC_FURN` `PR_HOT`/`PR_COLD` gating)* | [09-Injection-Manifold-Furnace](../09-Injection-Manifold-Furnace/Injection-Manifold-Furnace.md) |
 | **`XFMR_5` (Yellow)** | `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2` | [02-Ice-And-Base-Waste](../02-Ice-And-Base-Waste/Ice-And-Base-Waste.md) |
 | **`XFMR_6` (Pink)** | All 9x `PA_DISP_*` + 18 tank-farm LEDs (`9x LED_GAS_*` + `9x LED_PRESS_*`) | [10-Gas-Telemetry](../10-Gas-Telemetry/Gas_Telemetry_Displays.md) |
-| **Safety APC (Red)** | All 7x overfill `BPR_*` regulators *(no Labeller names required)* | [01-Safety-Power](../01-Safety-Power/Safety-Power.md) |
+| **Safety APC (Bronze)** | All 7x overfill `BPR_*` regulators *(no Labeller names required)* | [01-Safety-Power](../01-Safety-Power/Safety-Power.md) |

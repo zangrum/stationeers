@@ -69,7 +69,8 @@ Unlike pipes, wire colors in this build **strictly denote transformer isolation 
 
 | Wire Paint Color | Circuit Type | Isolation Domain / Purpose |
 | :--- | :--- | :--- |
-| **Red** *(Solid)* | **Main Heavy Power Trunk** | Unisolated station power feeding the `Input` side of `XFMR_1`–`XFMR_6` and continuous chamber cooling turbo pump `VP_CHAMBER`. |
+| **Yellow** *(Upstream Heavy Trunk)* | **Incoming Furnace Battery Power** | Unisolated heavy line from the base battery system feeding the `Input` side of `XFMR_1`–`XFMR_6` and the `Safety APC`. *(Advanced Furnace colors start at the transformer outputs — keep strictly separate from `XFMR_5`'s downstream Yellow bus!)* |
+| **Bronze** *(Solid)* | **Mandatory-On Safety APC Output** | Always-on power downstream of `01-Safety-Power` feeding all passive `BPR_*` relief regulators and continuous chamber cooling pump `VP_CHAMBER`. *(`Red` wire is reserved for base lights.)* |
 | **Orange** *(Solid)* | **Combined Power + Data** | **`XFMR_1` Domain:** Powers & connects all 7 Filtration Units and their 7 `VP_*` output Turbo Volume Pumps. |
 | **Blue** *(Solid)* | **Combined Power + Data** | **`XFMR_2` Domain (Zero Screw Pins):** Powers & connects `IC_COLD`, `IC_STORAGE_TEMP`, `COOLER`, `PR_COOLER`, `PUMP_N2_COLD` (Turbo), `HEATER_BUS`, `PA_HTR_N2O`, `HTR_N2O`, `PA_HTR_CO2`, `HTR_CO2`, `PA_COOL_LOOP`, `PA_N2_COLD`, `PA_N2_RAW`, and `PA_MIX_BUS`. |
 | **Purple** *(Solid)* | **Combined Power + Data** | **`XFMR_3` Domain:** Powers & connects `IC_HX`, `IC_HX_RESET` (`d0 = IC_HX`), all 7 analyzers (`PA_EXH_IN`/`OUT`, `PA_N2_RAW_HX`/`BUF`, `PA_N2_OUT`, `PA_N2_HOT`, `PA_MIX_BUS_HX`), 4x Turbo pumps (`PUMP_EXH_IN`/`OUT`, `PUMP_N2_IN`/`OUT`), 4x Digital Valves (`VALVE_EXH_TO_BUS`/`LOOP`, `VALVE_N2_TO_HOT`/`RAW`), `PR_N2_RAW_FILL` (`3,500 kPa`), and `BPR_N2_HOT` (`45 MPa`). |
@@ -169,8 +170,8 @@ None of the `.ic10` scripts turn these devices `On` — switch every item below 
 
 | Domain / Network | Category | Devices That Must Stay Permanently **`On`** | Setpoint / Notes |
 | :--- | :--- | :--- | :--- |
-| **Main Power (`Red` / Chamber)** | Transformers | **`XFMR_1`**, **`XFMR_2`**, **`XFMR_3`**, **`XFMR_4`**, **`XFMR_5`** | Feed all 5 isolated domains. |
-| **Main Power (`Red` / Chamber)** | Chamber Pump & Regulators | **`VP_CHAMBER`** (`Turbo`), **`PR_CHAMBER`**, **`BPR_CHAMBER`** | `20–30 L`, `100 kPa`, `105 kPa`. |
+| **Upstream Trunk (`Yellow`)** | Transformers | **`XFMR_1`**, **`XFMR_2`**, **`XFMR_3`**, **`XFMR_4`**, **`XFMR_5`**, **`XFMR_6`** | Feed all 6 isolated domains *(domain colors start at outputs)*. |
+| **Safety APC (`Bronze`)** | Chamber Pump & Regulators | **`VP_CHAMBER`** (`Turbo`), **`PR_CHAMBER`**, **`BPR_CHAMBER`** | `20–30 L`, `100 kPa`, `105 kPa`. |
 | **Block 1 (`XFMR_1` — Orange)** | Filtration | *(All 7 Filtration Units + 7 `VP_*` pumps self-switch via `Filtration_7Unit.ic10`)* | Make sure each unit's internal IC10 housing is enabled. |
 | **Block 2 (`XFMR_2` — Blue)** | IC Housings | **`IC_COLD`**, **`IC_STORAGE_TEMP`** | Zero screw pins. |
 | **Block 2 (`XFMR_2` — Blue)** | Pipe Analyzers | **`PA_COOL_LOOP`**, **`PA_N2_RAW`**, **`PA_N2_COLD`**, **`PA_MIX_BUS`**, **`PA_HTR_N2O`**, **`PA_HTR_CO2`**, **`PA_RET`** | All 7 analyzers on Blue. |

@@ -49,7 +49,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>Red In -> Yellow Out"]
+    XFMR_5["<b>Transformer 5 (XFMR_5)</b><br/>Yellow Trunk In -> Yellow Out (Isolated)"]
     BUS_5["<b>Block 5 Shared Bus [Yellow]</b><br/>Combined Power + IC10 Data"]
     IC_WASTE["<b>IC_WASTE</b><br/>Bus_Crusher_Waste_Controller.ic10"]
     IC_ICE["<b>IC_ICE</b><br/>Ice_Demand_Controller.ic10"]

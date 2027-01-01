@@ -13,7 +13,7 @@
   * **`PR_CHAMBER`:** Standard Pressure Regulator set to **`100 kPa`** feeding from `N2_CHAMBER` into `P_VENT_IN`.
   * **`BPR_CHAMBER`:** Back-Pressure Regulator set to **`105 kPa`** bleeding expanded warm Nitrogen from `P_VENT_OUT` back into `N2_CHAMBER` (`5 kPa` deadband prevents regulator oscillation).
 * **Continuous Active Heat Rejection (`VP_CHAMBER` + `RAD_CHAMBER`):**
-  * **`VP_CHAMBER`:** **Turbo Volume Pump** (`Kit (Turbo Volume Pump)`, `100 L` max) set to **`20–30 L`** (wired to constant power on **Red**) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (`1x Kit (Medium Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
+  * **`VP_CHAMBER`:** **Turbo Volume Pump** (`Kit (Turbo Volume Pump)`, `100 L` max) set to **`20–30 L`** (wired to constant power on **Bronze**) continuously drawing warm Nitrogen out of `P_VENT_OUT`, pushing it through **`RAD_CHAMBER` (`1x Kit (Medium Radiator)` in Luna's `0 kPa` vacuum)**, and returning chilled `~20 °C` Nitrogen into `P_VENT_IN`.
 * **Chamber Telemetry & Hardening:**
   * **`GAS_SENSOR_CHAMBER`:** Interior Gas Sensor (`Kit (Sensor)`) verifying `100–105 kPa` pressure and `20–40 °C` chamber temperature.
   * **Hardware Hardening:** Mount **`AF` (`Advanced Furnace`)** flush against the welded steel frame wall so ore/ingot chutes exit the cell immediately, and use **`Cable Coil (Heavy)`** exclusively inside the cell.
@@ -35,7 +35,7 @@ flowchart LR
     N2_CHAMBER[("<b>N2_CHAMBER</b><br/>(Insulated Tank [Black] 2-5 MPa @ 20°C)")]
     PR_CHAMBER["<b>PR_CHAMBER</b><br/>(Pressure Reg @ 100 kPa)"]
     BPR_CHAMBER["<b>BPR_CHAMBER</b><br/>(Back-Pressure Reg @ 105 kPa)"]
-    VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Turbo Volume Pump @ 20-30 L | Red Power)"]
+    VP_CHAMBER["<b>VP_CHAMBER</b><br/>(Turbo Volume Pump @ 20-30 L | Bronze Power)"]
     RAD_CHAMBER["<b>RAD_CHAMBER</b><br/>(1x Medium Radiator in Luna Vacuum)"]
 
     %% Links 0-2: Furnace Charge & Exhaust
@@ -77,7 +77,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    APC["<b>Safety APC [Red]</b><br/>(01-Safety-Power)"]
+    APC["<b>Safety APC [Bronze]</b><br/>(01-Safety-Power)"]
     GREEN["<b>XFMR_4 Bus [Green]</b><br/>(09-Injection-Manifold-Furnace)"]
     PINK["<b>XFMR_6 Bus [Pink]</b><br/>(10-Gas-Telemetry)"]
 
@@ -86,16 +86,16 @@ flowchart LR
     AF["<b>AF</b> (Advanced Furnace 2-Port)<br/>Green Power + White Data"]
     SENS["<b>GAS_SENSOR_CHAMBER</b><br/>(Telem d0)"]
 
-    APC -- "Always-On [Red]" --> VP_CH
+    APC -- "Always-On [Bronze]" --> VP_CH
     GREEN -- "Power + Data [Green]" --> F_PUMP
     GREEN -- "Power Port [Green]" --> AF
     GREEN -. "Data-Only Port [White]" .-> AF
     PINK -- "Power + Data [Pink]" --> SENS
 
-    style APC fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
+    style APC fill:#4a3219,stroke:#cd7f32,stroke-width:3px,color:#fff
     style GREEN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
     style PINK fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
-    linkStyle 0 stroke:#e74c3c,stroke-width:3px
+    linkStyle 0 stroke:#cd7f32,stroke-width:3px
     linkStyle 1,2 stroke:#2ecc71,stroke-width:3px
     linkStyle 3 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
     linkStyle 4 stroke:#ff69b4,stroke-width:3px

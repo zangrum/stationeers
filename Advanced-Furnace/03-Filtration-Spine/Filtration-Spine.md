@@ -105,7 +105,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    XFMR_1["<b>Transformer 1 (XFMR_1)</b><br/>Red In -> Orange Out"]
+    XFMR_1["<b>Transformer 1 (XFMR_1)</b><br/>Yellow In -> Orange Out"]
     BUS_1["<b>Block 1 Shared Bus [Orange]</b><br/>Combined Power + IC10 Data"]
 
     F1["<b>Filtration 1: N2</b> + <b>VP_N2</b> Turbo (d0)"]

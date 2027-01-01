@@ -21,7 +21,7 @@ Zero-screw-pin controller (`lbn`/`sbn` only, `bnan`-safe on empty pipes) prevent
 
 ```mermaid
 flowchart LR
-    XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>Red In -> Blue Out"]
+    XFMR_2["<b>Transformer 2 (XFMR_2)</b><br/>Yellow In -> Blue Out"]
     BUS_2["<b>Block 2 Shared Bus [Blue]</b><br/>(Shared with 06-Cold-Chiller)"]
     IC_HTR["<b><u>IC_STORAGE_TEMP</u></b><br/>Storage_Bus_Heaters.ic10 (0 pins)"]
 
