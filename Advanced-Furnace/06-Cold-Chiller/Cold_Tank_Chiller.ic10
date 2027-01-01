@@ -1,4 +1,4 @@
-# Docs: Cooler_BusHeater.md | Network: XFMR_2 (Blue) - Zero Screw Pins
+# Docs: Cold-Chiller.md | Network: XFMR_2 (Blue) - Zero Screw Pins
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_AC HASH("StructureAirConditioner")
 define HASH_PR HASH("StructurePressureRegulator")

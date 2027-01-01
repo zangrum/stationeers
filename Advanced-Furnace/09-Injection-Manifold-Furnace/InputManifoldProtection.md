@@ -1,7 +1,7 @@
 # Furnace Input Manifold Auto-Ignition Guard (`AF_Manifold_Guard.ic10`)
 
 * **Script File:** [AF_Manifold_Guard.ic10](./AF_Manifold_Guard.ic10)
-* **Isolated Network:** Behind `XFMR_4` (`Transformer 4`) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
+* **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green**) — see [Injection-Manifold-Furnace.md](./Injection-Manifold-Furnace.md)
 
 ## Overview & Purpose
 This safety controller prevents accidental premature combustion inside the **Orange Insulated Pipe (`AF_IN`)** before gases enter the **Advanced Furnace**.

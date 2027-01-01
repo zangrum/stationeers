@@ -53,7 +53,7 @@
 - [ ] **1x `Kit (Chute Digital Flip Flop Splitter)`** *(Label `CHUTE_DIV`, wired to `IC_AF_STATUS` `d1` — diverts unloaded ore to output chute on `EXPEL` and reports `Occupied`)*
 - [ ] **~12x `Kit (Chutes)`** *(Airtight ore/ingot chutes exiting welded frame wall + `<u>VEND_ICE</u>` -> `<u>ICE_CRUSHER</u>` feed chute)*
   - [ ] Stack 1 (1–12)
-- [ ] **35x `Kit (Sign)`** *(or **38x** with 3 optional control signs — Control Room rebuild: **27** LED signs + **4** Dial Choice signs [3/sign] + **4** Required Ore signs; see [ControlRoom.md](./ControlRoom.md))*
+- [ ] **35x `Kit (Sign)`** *(or **38x** with 3 optional control signs — Control Room rebuild: **27** LED signs + **4** Dial Choice signs [3/sign] + **4** Required Ore signs; see [11-Control-Room/ControlRoom.md](./11-Control-Room/ControlRoom.md))*
   - [ ] Stack 1 (1–10) | [ ] Stack 2 (11–20) | [ ] Stack 3 (21–30) | [ ] Stack 4 (31–38)
 
 ---
@@ -99,7 +99,7 @@
 - [ ] **1x `Kit (Logic Switch)`** — Place as **Lever** (`SW_EJECT`, wired to `IC_FURN` `d5` on `XFMR_4` **Green**) to dump finished ingots without purging hot furnace gas.
 - [ ] **5x `Kit (Logic Memory)`** — 3x on `XFMR_4` **Green** (`<u>MEM_TGT_TEMP</u>`, `<u>MEM_TGT_PRESS</u>`, `<u>MEM_SEL_RECIPE</u>`) + 2x on `XFMR_5` **Yellow** (`<u>MEM_WASTE_ACTIVE</u>`, `<u>MEM_CRUSHER_BUSY</u>`).
 - [ ] **90x `Kit (Console)`** — Place all **90x as 45x Medium LED Display** (`2x` consoles each -> `StructureConsoleLED1x2Side` / `StructureConsoleLED1x2` / `StructureConsoleLED1x2Back`): **27 in Control Room (`54x`)** — `<u>LED_PREVIEW</u>` (`Mode = 10`), `<u>LED_PREP</u>` (`Mode = 10` + Ready Color), `<u>LED_TEMP</u>` (`Mode = 3` `K` + Tolerance Color), `<u>LED_PRESS</u>` (`Mode = 14` `Pa` + Tolerance Color), `<u>LED_FURN_STATE</u>` (`Mode = 10`), `<u>LED_REAGENTS</u>` (`Mode = 0`), `<u>LED_CHUTE</u>` (`Mode = 10`), `<u>LED_ROOM_PRESS</u>` (`Mode = 14` `Pa`), `<u>LED_ROOM_TEMP</u>` (`Mode = 4` `°C`), `9x` `<u>LED_GAS_*</u>` (`Mode = 13` `mol`), and `9x` `<u>LED_PRESS_*</u>` (`Mode = 14` `Pa`) — plus **18 Tank-Farm Duplicates (`36x`)** (`9x` `<u>LED_GAS_*</u>` + `9x` `<u>LED_PRESS_*</u>`).
-- [ ] **35x `Kit (Sign)`** *(or **38x** with 3 optional control signs)* — Control Room wall signs (Autolathe): **27** LED signs (1 per control-room LED), **4** Dial Choice signs (`0–2`, `3–5`, `6–8`, `9–11`), and **4** paired Required Ore signs *(+3 optional for `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`)* — see [ControlRoom.md](./ControlRoom.md).
+- [ ] **35x `Kit (Sign)`** *(or **38x** with 3 optional control signs)* — Control Room wall signs (Autolathe): **27** LED signs (1 per control-room LED), **4** Dial Choice signs (`0–2`, `3–5`, `6–8`, `9–11`), and **4** paired Required Ore signs *(+3 optional for `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`)* — see [11-Control-Room/ControlRoom.md](./11-Control-Room/ControlRoom.md).
 - [ ] **5x `Kit (Transformer)`** *(Place as Small Transformer)* — `XFMR_1`, `XFMR_2`, `XFMR_4`, `XFMR_5`, and **`XFMR_6` (Pink telemetry)** to create hard data firewalls between IC10 networks.
 - [ ] **10x `Kit (IC Housing)`** — `<u>IC_COLD</u>`, `<u>IC_STORAGE_TEMP</u>`, `<u>IC_GRD</u>`, `<u>IC_UI</u>`, `<u>IC_FURN</u>`, `<u>IC_AF_LED</u>`, `<u>IC_AF_STATUS</u>`, `<u>IC_TELEM</u>`, `<u>IC_WASTE</u>`, and `<u>IC_ICE</u>`.
 - [ ] **17x `Integrated Circuit (IC10)`** — 10x installed in the `Kit (IC Housing)` units above + 7x slotted directly inside the 7 Filtration Units (`Filtration_7Unit.ic10`).
@@ -128,22 +128,20 @@
 
 ---
 
-## 7. Complete Repository File Checklist (All 16 Markdown Files + 15 `.ic10` Scripts)
-*Use this checklist to verify your repository directory contains all 16 current, up-to-date Markdown files (plus all 15 `.ic10` script files).*
+## 7. Complete Repository File Checklist (`Advanced-Furnace/`)
+*Every subsystem lives in its own numbered build-order subdirectory (`01` → `12`) with its own piping diagram, wiring diagram, Labeller checklist, and standalone `.ic10` scripts.*
 
-- [ ] **`README.md`** — Master repository index, pipe/wire color legend, 64-item Labeller reference, and commissioning troubleshooting guide.
-- [ ] **`New-Advanced-Furnace.md`** — Master Overview & Navigation Hub linking the cross-subsystem diagram to all 5 modular subsystem build pages.
-- [ ] **`Subsystem1-FurnaceChamber.md`** — Build diagram & setup for the `100–105 kPa` Actively Cooled Luna Nitrogen Furnace Chamber (`AF`, `F_PUMP`, `N2_CHAMBER`, `PR_CHAMBER`, `BPR_CHAMBER`, `VP_CHAMBER`, `RAD_CHAMBER`, `GAS_SENSOR_CHAMBER`).
-- [ ] **`Subsystem2-FiltrationSpine.md`** — Build diagram & setup for the Refrigerated Ice Feed, Base Waste Recovery (`PA_BASE_WASTE` + `PUMP_BASE_WASTE`) & 7-Gas Filtration Spine (`VEND_ICE`, `ICE_CRUSHER`, `MIX_BUS`, `MIX_BUS_BUF`, `HEATER_BUS`, 3x `PA_MIX_BUS*`, `COND_BUS`, `BPR_BUS`, 7x Filtration Units, `WASTE_BUS`).
-- [ ] **`Subsystem3-PureGasStorage.md`** — Build diagram & setup for Pure Gas Storage, Dedicated Heater Analyzers & Dual `N2_RAW` Reserve Analyzers (`VP_*`, `BPR_*`, `PA_STORE_*`, `PA_HTR_N2O` + `HTR_N2O`, `PA_HTR_CO2` + `HTR_CO2`, 7x tanks, `PA_N2_RAW`, `PA_N2_RAW_HX`).
-- [ ] **`Subsystem4-ThermalConditioning.md`** — Build diagram & setup for Nitrogen Thermal Conditioning (`IC_COLD`, `PA_N2_RAW`, `PA_N2_RAW_HX`, `PR_COOLER`, `COOLER`, `PA_COOL_LOOP`, `PUMP_N2_COLD`, `PA_N2_COLD` @ `9,920 mol`, `N2_COLD`, `BPR_N2_COLD`, `RAD_COOLER`, `PA_N2_HOT` @ `6,040 mol`, `N2_HOT`, `BPR_N2_HOT`).
-- [ ] **`Subsystem5-InjectionManifold.md`** — Build diagram & setup for the `1-Pipe (10 L)` Uniform Metering Stubs, Manifold Safety, Logic Memory Interface, `CHUTE_DIV` diverter & 27-Screen Medium LED Telemetry Wall (`PR_*`, `PA_STUB_*`, `VALVE_*`, `AF_IN`, `PA_AF_IN`, `COND_VALVE`, `DIAL_RECIPE`, `BTN_CONFIRM`, `SW_EJECT`, `CHUTE_DIV`, 3x `MEM_*`, 9x `PA_DISP_*`, 27x Medium LED Displays).
-- [ ] **`New-Advanced-Furnace-Wiring.md`** — Transformer-isolated wiring diagrams (`XFMR_1`–`XFMR_5`), domain-based wire colors, and 64-item Labeller checklist.
-- [ ] **`HeatExhangerSubDiagram.md`** — 3-stage continuous-flow Counterflow HX Mermaid diagram (`HX1 → HX2 → HX3`, `N2_HX_BUF`, `PA_N2_RAW_BUF`, 4x Turbo `4.0`/`4.4 mol/t` pumps, exhaust & `N2` diverters + `RAD_N2_RET`), `HX_Controller.ic10`, and `HX_Reset.ic10`.
-- [ ] **`FiltrationSpineController.md`** — Pinout and `Filtration_7Unit.ic10` script (`On = 1`, `Mode = 1` Active / `0` Idle, Medium `...M` & Heavy `...L` filters) for the 7 Filtration Units.
-- [ ] **`Cooler_BusHeater.md`** — Zero-screw-pin Labeller setup and two-script split (`Cold_Tank_Chiller.ic10` on `IC_COLD` + `Storage_Bus_Heaters.ic10` on `IC_STORAGE_TEMP`).
-- [ ] **`IceDemandController.md`** — Pinouts, Labeller setup (`VEND_ICE`, `ICE_CRUSHER`, `PA_BASE_WASTE`, `PUMP_BASE_WASTE`, `MEM_WASTE_ACTIVE`, `MEM_CRUSHER_BUSY`), `Bus_Crusher_Waste_Controller.ic10`, and `Ice_Demand_Controller.ic10`.
-- [ ] **`InputManifoldProtection.md`** — Pinout and `AF_Manifold_Guard.ic10` auto-ignition protection script.
-- [ ] **`AF_Recipe_Controller.md`** — Furnace Control, Memory, Status Display & Safety Guard reference, `AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Manifold_Guard.ic10`, and non-furnace `Gas_Telemetry_Displays.ic10`.
-- [ ] **`AlloyRecipes.md`** — `F1`-verified alloy smelting windows, controller targets (`0`–`11`), ore ratios, and `± 25 K` / `± 250 kPa` color bands.
-- [ ] **`PreparingForAdvanceFurnace.md`** — Mining stack counts, ingot smelting list, `3×` pipe/cable distance calculations, and printer fabrication queues.
+- [ ] **`Advanced-Furnace.md`** — Master Architecture, Transformer Isolation Overview, Wire Color Standard & Cross-Subsystem Flow.
+- [ ] **`01-Safety-Power/Safety-Power.md`** — Dedicated Always-On Safety APC / Battery for `BPR_EXH_HOT`, storage/thermal `BPR_*`, `VP_CHAMBER`, and priority heaters.
+- [ ] **`02-Ice-And-Base-Waste/`** — `XFMR_5` (**Yellow**) Refrigerated Ice Feed, Crusher & Base Waste Recovery (`Ice-And-Base-Waste.md`, `IceDemandController.md`, `Bus_Crusher_Waste_Controller.ic10`, `Ice_Demand_Controller.ic10`).
+- [ ] **`03-Filtration-Spine/`** — `XFMR_1` (**Orange**) 7-Gas Filtration Spine (`Filtration-Spine.md`, `FiltrationSpineController.md`, `FiltrationSpineController.ic10`).
+- [ ] **`04-Pure-Gas-Storage/Pure-Gas-Storage.md`** — 7 Pure Tanks, `VP_*`, `BPR_*`, `PA_HTR_*`/`HTR_*`, `PA_STORE_*`, and tank-farm wiring domain map.
+- [ ] **`05-Bus-Storage-Heaters/`** — `XFMR_2` (**Blue**) `IC_STORAGE_TEMP` (`Bus-Storage-Heaters.md`, `Storage_Bus_Heaters.ic10`).
+- [ ] **`06-Cold-Chiller/`** — `XFMR_2` (**Blue**) `IC_COLD` (`Cold-Chiller.md`, `Cold_Tank_Chiller.ic10`).
+- [ ] **`07-Furnace-Chamber/Furnace-Chamber.md`** — Welded `100–105 kPa` Luna Nitrogen Furnace Chamber (`AF`, `F_PUMP`, `VP_CHAMBER`, `RAD_CHAMBER`, `GAS_SENSOR_CHAMBER`).
+- [ ] **`08-Exhaust-Waste/Exhaust-Waste.md`** — Permanent standalone `EXH_HOT` (`50,000 L`) + `BPR_EXH_HOT` (`45 MPa`) + `Passive Liquid Drain` (no HX required; kept permanently after HX is built).
+- [ ] **`09-Injection-Manifold-Furnace/`** — `XFMR_4` (**Green**) Injection Manifold, `AF_Recipe_Controller.md`, `AlloyRecipes.md`, `InputManifoldProtection.md`, and all 5 furnace `.ic10` scripts.
+- [ ] **`10-Gas-Telemetry/`** — `XFMR_6` (**Pink**) `IC_TELEM` (`Gas_Telemetry_Displays.md`, `Gas_Telemetry_Displays.ic10`).
+- [ ] **`11-Control-Room/ControlRoom.md`** — Control room rebuild guide with all 27 LEDs, controls, signs for every LED, 4x dial choice signs (3/sign), and 4x required ore signs.
+- [ ] **`12-Heat-Exchanger/`** — Optional `XFMR_3` (**Purple**) 3-tier bucket-brigade Counterflow HX (`HeatExhangerSubDiagram.md`, `HX_*.ic10`, `*.notes`).
+- [ ] **`README.md`**, **`Status.md`**, **`BillOfMaterials.md`**, and **`PreparingForAdvanceFurnace.md`** — Master index, commissioning log, BOM, and mining/prep queues.

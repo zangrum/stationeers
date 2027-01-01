@@ -1,9 +1,9 @@
-# Subsystem 5: Furnace Injection Manifold (`AF_IN`) & Control Telemetry Wall
+# 09 — Furnace Injection Manifold (`AF_IN`) & Green Automation (`XFMR_4` — Green)
 
-* **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** for furnace controls, 7 furnace LEDs, & `PA_DISP_HOT`/`COLD`; **`XFMR_6` Pink** for `IC_TELEM`, storage LEDs, & room gauges)
-* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Contents_Display.ic10`), [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) (`IC_TELEM` on `XFMR_6` Pink), and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
-* **Control Room Rebuild & Sign Guide:** [ControlRoom.md](./ControlRoom.md)
+* **Back to Master Architecture:** [Advanced-Furnace.md](../Advanced-Furnace.md)
+* **Can Run Without HX:** Yes! `IC_FURN` falls back to `CH4`/`O2` combustion whenever `PA_STUB_HOT` is `< 2,000 kPa` or too cold. Just make sure [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md) (`EXH_HOT` `50,000 L` + `BPR_EXH_HOT` + `Passive Liquid Drain`) is connected to `F_PUMP` first!
+* **Automation Scripts:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_UI_Controller.ic10`, `AF_Furnace_Controller.ic10`, `AF_Status_Displays.ic10`, `AF_Contents_Display.ic10`), [AlloyRecipes.md](./AlloyRecipes.md), and [InputManifoldProtection.md](./InputManifoldProtection.md) (`AF_Manifold_Guard.ic10`)
+* **Related Rooms / Domains:** [10-Gas-Telemetry](../10-Gas-Telemetry/Gas_Telemetry_Displays.md) (`XFMR_6` Pink) · [11-Control-Room](../11-Control-Room/ControlRoom.md) (all 27 LEDs & signs)
 
 ## Overview & Hardware Purpose
 * **Uniform `1-Pipe (10 L)` Metering Stubs (`PR_*` Mounted Directly at Manifold):**
@@ -166,3 +166,70 @@ flowchart LR
     linkStyle 27,28,29,30,31,32,33,34,36,37,38,39 stroke:#2ecc71,stroke-width:2px,stroke-dasharray:5 5
     linkStyle 35 stroke:#ff69b4,stroke-width:2px,stroke-dasharray:5 5
 ```
+
+---
+
+## Wiring Diagram (`XFMR_4` — Green + White Data)
+*All 5 furnace IC housings (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`), `DIAL_RECIPE`, `<u>BTN_CONFIRM</u>`, `SW_EJECT` (`Furn d5`), `CHUTE_DIV` (`Status d1`), `PR_HOT`/`PR_COLD` (gated by `IC_FURN`), the 3 Logic Memory chips, all 4 `10 L` stub Pipe Analyzers, **`<u>PA_DISP_HOT</u>` & `<u>PA_DISP_COLD</u>`** (Green copies for `IC_FURN`), and the **7 furnace Medium LED Displays** share the **Green** bus behind `XFMR_4`. Storage & room telemetry live on **`XFMR_6` (Pink)** in [10-Gas-Telemetry](../10-Gas-Telemetry/Gas_Telemetry_Displays.md).*
+
+```mermaid
+flowchart LR
+    XFMR_4["<b>Transformer 4 (XFMR_4)</b><br/>Red In -> Green Out"]
+    BUS_4["<b>Block 4 Shared Bus [Green]</b><br/>Combined Power + IC10 Data"]
+    IC_UI["<b>IC_UI</b><br/>AF_UI_Controller.ic10"]
+    IC_FURN["<b>IC_FURN</b><br/>AF_Furnace_Controller.ic10"]
+    IC_AF_LED["<b>IC_AF_LED</b><br/>AF_Status_Displays.ic10"]
+    IC_AF_STATUS["<b>IC_AF_STATUS</b><br/>AF_Contents_Display.ic10"]
+    IC_GRD["<b>IC_GRD</b><br/>AF_Manifold_Guard.ic10"]
+
+    DIAL["<b>DIAL_RECIPE</b> (UI d0 | Mode 11)"]
+    BTN["<b><u>BTN_CONFIRM</u></b> (StructureLogicButton)"]
+    EJECT["<b>SW_EJECT</b> (Furn d5 | Lever)"]
+    CHUTE["<b>CHUTE_DIV</b> (Status d1 | Flip-Flop)"]
+    MEMS["<b><u>MEM_TGT_TEMP</u> / <u>MEM_TGT_PRESS</u><br/><u>MEM_SEL_RECIPE</u></b>"]
+    PA_GUARD["<b>PA_AF_IN</b> (Grd d0)"]
+    PA_STUBS["<b><u>PA_STUB_O2</u> / <u>CH4</u> / <u>HOT</u> / <u>COLD</u></b>"]
+    PA_PR_GATE["<b><u>PA_DISP_HOT</u> / <u>PA_DISP_COLD</u></b><br/>(Green copies for PR gating)"]
+    VALVES["<b>6x <u>VALVE_*</u></b> + <b><u>F_PUMP</u></b><br/>+ <b><u>PR_HOT</u> / <u>PR_COLD</u></b>"]
+    LEDS_CTRL["<b>7x Furnace Medium LEDs</b><br/>PREVIEW / PREP / TEMP / PRESS<br/>FURN_STATE / REAGENTS / CHUTE"]
+    AF["<b>Advanced Furnace</b> (2-Port)<br/>Green Power + White Data"]
+
+    XFMR_4 -- "Power + Data [Green]" --> BUS_4
+    BUS_4 -- "[Green]" --> IC_UI
+    BUS_4 -- "[Green]" --> IC_FURN
+    BUS_4 -- "[Green]" --> IC_AF_LED
+    BUS_4 -- "[Green]" --> IC_AF_STATUS
+    BUS_4 -- "[Green]" --> IC_GRD
+    BUS_4 -- "[Green]" --> DIAL
+    BUS_4 -- "[Green]" --> BTN
+    BUS_4 -- "[Green]" --> EJECT
+    BUS_4 -- "[Green]" --> CHUTE
+    BUS_4 -- "[Green]" --> MEMS
+    BUS_4 -- "[Green]" --> PA_GUARD
+    BUS_4 -- "[Green]" --> PA_STUBS
+    BUS_4 -- "[Green]" --> PA_PR_GATE
+    BUS_4 -- "[Green]" --> VALVES
+    BUS_4 -- "[Green]" --> LEDS_CTRL
+    BUS_4 -- "Power Port [Green]" --> AF
+    BUS_4 -. "Data-Only Port [White]" .-> AF
+
+    style XFMR_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style BUS_4 fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#2ecc71,stroke-width:3px
+    linkStyle 17 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+```
+
+## Labeller Checklist (`XFMR_4` — Green Domain)
+
+| Exact Labeller Name | Device Type | Script That Targets It |
+| :--- | :--- | :--- |
+| **`BTN_CONFIRM`** | Logic Button (`StructureLogicButton`, `491845673`) | `AF_UI_Controller.ic10` (`lbn`) |
+| **`SW_EJECT`** | Lever (`Kit (Logic Switch)`) | `AF_Furnace_Controller.ic10` (`d5`) |
+| **`CHUTE_DIV`** | Chute Digital Flip Flop Splitter | `AF_Contents_Display.ic10` (`d1`) |
+| **`MEM_TGT_TEMP` / `MEM_TGT_PRESS` / `MEM_SEL_RECIPE`** | 3x Logic Memory | `IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS` |
+| **`LED_PREVIEW` / `LED_PREP`** | 2x Medium LED (`Mode = 10`) | `IC_UI` + `IC_AF_LED` (`LED_PREP` `Color`) |
+| **`LED_TEMP` / `LED_PRESS`** | 2x Medium LED (`Mode = 3` `K` / `Mode = 14` `Pa`) | `IC_AF_LED` |
+| **`LED_FURN_STATE` / `LED_REAGENTS` / `LED_CHUTE`** | 3x Medium LED (`Mode = 10` / `0` / `10`) | `IC_AF_STATUS` |
+| **`PA_STUB_O2` / `CH4` / `HOT` / `COLD`** | 4x Pipe Analyzers (`10 L` stubs) | `IC_FURN` (`lbn`) |
+| **`PA_DISP_HOT` / `PA_DISP_COLD`** *(Green copies)* | 2x Pipe Analyzers | `IC_FURN` (`PR_HOT`/`PR_COLD` temp gating) |
+| **`F_PUMP`** | Turbo Volume Pump (`100 L`) | `IC_FURN` (`sbn`) |

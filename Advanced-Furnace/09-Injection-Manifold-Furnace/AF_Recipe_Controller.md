@@ -5,15 +5,15 @@
 * **Furnace Status & Color Script:** [AF_Status_Displays.ic10](./AF_Status_Displays.ic10) (`IC_AF_LED` — `LED_PREP` Color, `LED_TEMP` & `LED_PRESS` Values/Colors)
 * **Contents & Chute Diverter Script:** [AF_Contents_Display.ic10](./AF_Contents_Display.ic10) (`IC_AF_STATUS` — `CHUTE_DIV` Flip-Flop Control, `LED_FURN_STATE`, `LED_REAGENTS`, `LED_CHUTE`)
 * **Safety Watchdog Script:** [InputManifoldProtection.md](./InputManifoldProtection.md) (`IC_GRD` / `AF_Manifold_Guard.ic10` — Input Manifold Auto-Ignition Lockout)
-* **Isolated Storage & Room Telemetry *(moved to `XFMR_6` Pink)*:** [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) (`IC_TELEM` / [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10))
-* **Control Room Layout & Signs:** [ControlRoom.md](./ControlRoom.md)
-* **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green** domain + **White** Data-Only port for `AF`) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Build Diagram:** [Subsystem 5: Furnace Injection Manifold & Telemetry](./Subsystem5-InjectionManifold.md)
+* **Isolated Storage & Room Telemetry *(moved to `XFMR_6` Pink)*:** [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md) (`IC_TELEM` / [Gas_Telemetry_Displays.ic10](../10-Gas-Telemetry/Gas_Telemetry_Displays.ic10))
+* **Control Room Layout & Signs:** [11-Control-Room/ControlRoom.md](../11-Control-Room/ControlRoom.md)
+* **Isolated Network:** Behind `XFMR_4` (`Transformer 4` — **Green** domain + **White** Data-Only port for `AF`) — see [Injection-Manifold-Furnace.md](./Injection-Manifold-Furnace.md)
+* **Build Diagram:** [09-Injection-Manifold-Furnace](./Injection-Manifold-Furnace.md)
 
 ---
 
 ## Overview & Modular Script Architecture
-The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`, `IC_AF_STATUS`) target all three Medium LED Display variants (`StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, and `StructureConsoleLED1x2Back`) by exact Labeller name (`sbn`), so any mounting orientation works seamlessly. Furnace control is split across **5 single-purpose chips** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`) on **Green**. Non-furnace tank/room telemetry (`IC_TELEM`) lives separately on **`XFMR_6` (Pink)** — see [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md).
+The three display-writing `XFMR_4` (**Green**) controllers (`IC_UI`, `IC_AF_LED`, `IC_AF_STATUS`) target all three Medium LED Display variants (`StructureConsoleLED1x2Side`, `StructureConsoleLED1x2`, and `StructureConsoleLED1x2Back`) by exact Labeller name (`sbn`), so any mounting orientation works seamlessly. Furnace control is split across **5 single-purpose chips** (`IC_UI`, `IC_FURN`, `IC_AF_LED`, `IC_AF_STATUS`, `IC_GRD`) on **Green**. Non-furnace tank/room telemetry (`IC_TELEM`) lives separately on **`XFMR_6` (Pink)** — see [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md).
 
 1. **`AF_UI_Controller.ic10` (`IC_UI` — Operator Controls & Alloy Selection):**
    * Reads **`DIAL_RECIPE`** (`d0`, **`Mode = 11`** for `0`–`11`: `0` = **`EXPEL`**, `1` = **`PURGE`**, `2`–`11` = Alloys including **Astroloy** `10` and **Stellite** `11`; safe boot default = **`1` `PURGE`**) and **`<u>BTN_CONFIRM</u>`** (**Logic Button** `StructureLogicButton` `491845673`, read via `lbn`). No `AF` pin required.
@@ -96,7 +96,7 @@ None of the `XFMR_4` scripts power on these devices automatically — verify the
 * **Manifold Pressure Regulators (4x manual):** `PR_O2`, `PR_CH4`, `PR_H2` (`2,500–5,000 kPa`), `PR_N2O` (`1,200 kPa`) — required to pre-charge the `10 L` stubs `≥ 2,000 kPa`. *(`PR_HOT` and `PR_COLD` are gated automatically by `IC_FURN`.)*
 * **Pipe Analyzers (7x):** `PA_STUB_O2`, `PA_STUB_CH4`, `PA_STUB_HOT`, `PA_STUB_COLD`, `PA_AF_IN`, and the **2x Green copies** of `PA_DISP_HOT` / `PA_DISP_COLD`.
 * **Controlled automatically by scripts (do not need manual `On`):** `AF` (forced `On = 1` by `IC_FURN`), `PR_HOT`/`PR_COLD`, `VALVE_CH4`/`O2`/`N2_HOT`/`N2_COLD`, `F_PUMP`, `CHUTE_DIV`, and all **7** Green furnace Medium LED Displays.
-* **Non-furnace telemetry (`XFMR_6` — Pink):** See [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md) for `IC_TELEM`, `GAS_SENSOR_CHAMBER`, the 9 Pink `PA_DISP_*` analyzers, and all 38 storage/room LEDs.
+* **Non-furnace telemetry (`XFMR_6` — Pink):** See [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md) for `IC_TELEM`, `GAS_SENSOR_CHAMBER`, the 9 Pink `PA_DISP_*` analyzers, and all 38 storage/room LEDs.
 * **Cold-start ore note:** Because `cold_spark` triggers `s furnace Activate 1` while `< 573.15 K` (and `≥ 50 kPa`), drop ores **after** ignition clears cold start (or when `LED_PREP` turns **Green**).
 
 ---
@@ -153,7 +153,7 @@ stateDiagram-v2
 
 ## Segregated `XFMR_4` (Green) Architecture
 
-All 5 furnace controllers remain single-purpose on **Green (`XFMR_4`)** and cleanly separated from non-furnace storage/room telemetry (`IC_TELEM`, moved to **Pink `XFMR_6`** — see [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md)).
+All 5 furnace controllers remain single-purpose on **Green (`XFMR_4`)** and cleanly separated from non-furnace storage/room telemetry (`IC_TELEM`, moved to **Pink `XFMR_6`** — see [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md)).
 
 ### Active Role Split (`XFMR_4` — Green Network)
 

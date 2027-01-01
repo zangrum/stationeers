@@ -1,8 +1,8 @@
 # 7-Gas Filtration Spine Controller (`Filtration_7Unit.ic10`)
 
 * **Script File:** [Filtration_7Unit.ic10](./Filtration_7Unit.ic10) *(same script flashed into all 7 Filtration Units)*
-* **Isolated Network:** Behind `XFMR_1` (`Transformer 1` — **Orange** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Build Diagrams:** [Subsystem 2: Main Gas Filtration Spine](./Subsystem2-FiltrationSpine.md) & [Subsystem 3: Pure Gas Storage](./Subsystem3-PureGasStorage.md)
+* **Isolated Network:** Behind `XFMR_1` (`Transformer 1` — **Orange** domain) — see [Filtration-Spine.md](./Filtration-Spine.md)
+* **Build Diagrams:** [03-Filtration-Spine](./Filtration-Spine.md) & [04-Pure-Gas-Storage](../04-Pure-Gas-Storage/Pure-Gas-Storage.md)
 
 ## Overview & Purpose
 Every Filtration Unit on the parallel `MIX_BUS` runs an identical internal `IC10` chip that:

@@ -2,10 +2,10 @@
 
 Complete standalone build sheet for rebuilding the **furnace control room**: every Medium LED Display, operator control, sign label, **4x Dial Choice signs (3 choices per sign)**, and **4x paired Required Ore signs**.
 
-* **Green Bus (`XFMR_4`):** Furnace Controls, Memory, and **7 Furnace Status LEDs** — see [AF_Recipe_Controller.md](./AF_Recipe_Controller.md)
-* **Pink Bus (`XFMR_6`):** **18 Gas Storage LEDs** + **2 Furnace Chamber LEDs** — see [Gas_Telemetry_Displays.md](./Gas_Telemetry_Displays.md)
-* **Recipe Source (`F1`-Verified):** [AlloyRecipes.md](./AlloyRecipes.md)
-* **Full Wiring Architecture:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
+* **Green Bus (`XFMR_4`):** Furnace Controls, Memory, and **7 Furnace Status LEDs** — see [09-Injection-Manifold-Furnace/AF_Recipe_Controller.md](../09-Injection-Manifold-Furnace/AF_Recipe_Controller.md)
+* **Pink Bus (`XFMR_6`):** **18 Gas Storage LEDs** + **2 Furnace Chamber LEDs** — see [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md)
+* **Recipe Source (`F1`-Verified):** [09-Injection-Manifold-Furnace/AlloyRecipes.md](../09-Injection-Manifold-Furnace/AlloyRecipes.md)
+* **Full Wiring Overview:** [Advanced-Furnace.md](../Advanced-Furnace.md)
 
 > [!CAUTION]
 > **Two Separate Wire Colors Enter This Room — Never Join Them!**

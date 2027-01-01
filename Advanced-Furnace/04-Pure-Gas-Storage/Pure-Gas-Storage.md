@@ -1,8 +1,9 @@
-# Subsystem 3: Pure Gas Storage & Dedicated Heater Analyzers
+# 04 — Pure Gas Storage & Dedicated Heater Analyzers
 
-* **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_1` **Orange** for `VP_*` output pumps; `XFMR_2` **Blue** for `PA_N2_RAW`, `<u>PA_HTR_N2O</u>`, `<u>HTR_N2O</u>`, `<u>PA_HTR_CO2</u>`, `<u>HTR_CO2</u>`; `XFMR_3` **Purple** for `<u>PA_N2_RAW_HX</u>`; `XFMR_5` **Yellow** for `PA_STORE_*` demand sensors)
-* **Automation Scripts:** [FiltrationSpineController.md](./FiltrationSpineController.md) (`Filtration_7Unit.ic10`), [Cooler_BusHeater.md](./Cooler_BusHeater.md) (`Cooler_BusHeater.ic10`), [HeatExhangerSubDiagram.md](./HeatExhangerSubDiagram.md) (`HX_Controller.ic10`), and [IceDemandController.md](./IceDemandController.md) (`Ice_Demand_Controller.ic10`)
+* **Back to Master Architecture:** [Advanced-Furnace.md](../Advanced-Furnace.md)
+* **Upstream:** [03-Filtration-Spine](../03-Filtration-Spine/Filtration-Spine.md) (7x filtered gas outputs)
+* **Downstream:** [05-Bus-Storage-Heaters](../05-Bus-Storage-Heaters/Bus-Storage-Heaters.md), [06-Cold-Chiller](../06-Cold-Chiller/Cold-Chiller.md), [09-Injection-Manifold-Furnace](../09-Injection-Manifold-Furnace/Injection-Manifold-Furnace.md), and optionally [12-Heat-Exchanger](../12-Heat-Exchanger/HeatExhangerSubDiagram.md)
+* **Safety Power (`BPR_*` relief):** [01-Safety-Power](../01-Safety-Power/Safety-Power.md)
 
 ## Overview & Hardware Purpose
 * **High-Flow Turbo Volume Pumps (`VP_*` @ `100 L` on `XFMR_1` Orange):**
@@ -11,7 +12,7 @@
   * **`<u>PA_HTR_N2O</u>` + `<u>HTR_N2O</u>`:** Dedicated Pipe Analyzer and Pipe Heater on the `[Green]` `N2O` storage header keeping `N2O` between **`295–298 K`** (`22–25 °C`) so it never liquefies inside pipes.
   * **`<u>PA_HTR_CO2</u>` + `<u>HTR_CO2</u>`:** Dedicated Pipe Analyzer and Pipe Heater on the `[Grey]` `CO2` storage header keeping `CO2` between **`295–298 K`** (`22–25 °C`) so it never liquefies inside pipes.
 * **Dual Isolated `N2_RAW` Reserve Analyzers (`PA_N2_RAW` on `XFMR_2` Blue + `<u>PA_N2_RAW_HX</u>` on `XFMR_3` Purple):**
-  * Both thermal controllers enforce a **`4,000 kPa` (`4.0 MPa`) `N2_RAW` reserve floor** before drawing fresh Nitrogen into `COOLER_LOOP` or `HX` so your base Nitrogen reserve never starves at cold startup—using two separate Pipe Analyzers so `XFMR_2` (**Blue**) and `XFMR_3` (**Purple**) remain 100% isolated.
+  * Both thermal controllers enforce a **`2,000 kPa` (`2.0 MPa`) `N2_RAW` reserve floor** before drawing fresh Nitrogen into `COOLER_LOOP` or `HX` so your base Nitrogen reserve never starves at cold startup—using two separate Pipe Analyzers so `XFMR_2` (**Blue**) and `XFMR_3` (**Purple**) remain 100% isolated.
 * **Non-Blocking Tank Overfill Relief (`BPR_*` → Exterior Passive Vents):**
   * `BPR_N2`, `BPR_O2`, `BPR_H2`, `BPR_CH4` set to **`40,000 kPa` (`40 MPa`)**; `BPR_CO2` set to **`5,000 kPa` (`5.0 MPa`)**; `BPR_N2O` and `BPR_POL` set to **`1,500 kPa` (`1.5 MPa`)**.
 * **Ice-Demand Storage Analyzers (`PA_STORE_*` on `XFMR_5` Yellow):**
@@ -131,3 +132,18 @@ flowchart LR
     linkStyle 5,14,15,16,23 stroke:#95a5a6,stroke-width:3px
     linkStyle 6,17,24 stroke:#f1c40f,stroke-width:3px
 ```
+
+---
+
+## Wiring Domain Map (Shared Physical Tank Farm)
+*Never join different colored wire buses together at the tank farm — each device connects only to its own transformer domain:*
+
+| Wire Color / Domain | Devices Mounted Here | Reference |
+| :--- | :--- | :--- |
+| **`XFMR_1` (Orange)** | `VP_N2`, `VP_O2`, `VP_H2`, `VP_CH4`, `VP_N2O`, `VP_CO2`, `VP_POL` (`100 L` Turbo) | [03-Filtration-Spine](../03-Filtration-Spine/Filtration-Spine.md) |
+| **`XFMR_2` (Blue)** | `PA_N2_RAW`, `PA_HTR_N2O`, `HTR_N2O`, `PA_HTR_CO2`, `HTR_CO2` | [05-Bus-Storage-Heaters](../05-Bus-Storage-Heaters/Bus-Storage-Heaters.md) / [06-Cold-Chiller](../06-Cold-Chiller/Cold-Chiller.md) |
+| **`XFMR_3` (Purple)** *(optional HX)* | `PA_N2_RAW_HX` | [12-Heat-Exchanger](../12-Heat-Exchanger/HeatExhangerSubDiagram.md) |
+| **`XFMR_4` (Green)** | Duplicate `PA_DISP_HOT`, `PA_DISP_COLD` *(for `IC_FURN` `PR_HOT`/`PR_COLD` gating)* | [09-Injection-Manifold-Furnace](../09-Injection-Manifold-Furnace/Injection-Manifold-Furnace.md) |
+| **`XFMR_5` (Yellow)** | `PA_STORE_N2`, `PA_STORE_O2`, `PA_STORE_CH4`, `PA_STORE_H2` | [02-Ice-And-Base-Waste](../02-Ice-And-Base-Waste/Ice-And-Base-Waste.md) |
+| **`XFMR_6` (Pink)** | All 9x `PA_DISP_*` + 18 tank-farm LEDs (`9x LED_GAS_*` + `9x LED_PRESS_*`) | [10-Gas-Telemetry](../10-Gas-Telemetry/Gas_Telemetry_Displays.md) |
+| **Safety APC (Red)** | All 7x overfill `BPR_*` regulators *(no Labeller names required)* | [01-Safety-Power](../01-Safety-Power/Safety-Power.md) |

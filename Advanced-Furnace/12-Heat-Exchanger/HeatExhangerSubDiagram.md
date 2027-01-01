@@ -1,13 +1,17 @@
-# 3-Tier Bucket-Brigade Counterflow Heat Exchanger (`Batch → HX → Result`)
+# 12 — 3-Tier Bucket-Brigade Counterflow Heat Exchanger (`XFMR_3` — Purple)
 
+* **Back to Master Architecture:** [Advanced-Furnace.md](../Advanced-Furnace.md)
+* **Optional / Built After Green Furnace:** Connect the **`EXH_HOT` handoff port** from [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md) (**keep `BPR_EXH_HOT` `45 MPa` + `Passive Liquid Drain` permanently!**).
 * **Script Files (All on `XFMR_3` Purple):**
   * [HX_Controller.ic10](./HX_Controller.ic10) (`IC_HX_FLOW` — zero screw pins; `4.4 mol/t` 4-pump HX driver + `PR_N2_RAW_FILL`)
   * [HX_Cascade_Load.ic10](./HX_Cascade_Load.ic10) (`IC_HX_LOAD` — zero screw pins; state coordinator, `LOAD_EXH`, `LOAD_N2`, `PROC`)
   * [HX_Cascade_Route.ic10](./HX_Cascade_Route.ic10) (`IC_HX_ROUTE` — zero screw pins; post-pass routing, overflow, `ROUTE`)
   * [HX_Reset.ic10](./HX_Reset.ic10) (`IC_HX_RESET` — `d0 = IC_HX_FLOW`; safe full stop & analyzer restore when `IC_HX_FLOW` is `Off`)
 * **Design Spec:** [HeatExchangeRedesign.notes](./HeatExchangeRedesign.notes) *(standalone `.ic10` scripts; do not embed code here)*
-* **Isolated Network:** Behind `XFMR_3` (`Transformer 3` — **Purple** domain) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Prefab Hashes (`F1`-verified):** [F1-Prefab-Reference.md](../F1-Prefab-Reference.md)
+* **Prefab Hashes (`F1`-verified):** [F1-Prefab-Reference.md](../../F1-Prefab-Reference.md)
+
+> [!NOTE]
+> **Tabled (Diagram Cleanup):** Splitting the full HX Mermaid flowchart below into smaller readable sub-diagrams is tracked in [Status.md](../Status.md).
 
 ## Overview & Design Principle
 Each pass pulls one fixed charge from **`EXH_BATCH`** and one matched **`N2_BATCH`** (`360 L` `StructureInsulatedInLineTankGas1x3`, `-2106658858`), drives **both** streams continuously at **`4.4 mol/tick`** through **`HX1 → HX2 → HX3`** into separate **`EXH_RES`** and **`N2_RES`** (`360 L`) Result tanks, **and only decides tank routing after the pass completes**:
@@ -186,6 +190,36 @@ flowchart LR
 
 ---
 
+## Wiring Diagram (`XFMR_3` — All Purple)
+
+```mermaid
+flowchart LR
+    XFMR_3["<b>Transformer 3 (XFMR_3)</b><br/>Red In -> Purple Out"]
+    BUS_3["<b>Block 3 Shared Bus [Purple]</b><br/>Combined Power + IC10 Data"]
+    ICS["<b>4x IC Housings</b><br/>IC_HX_FLOW / IC_HX_LOAD<br/>IC_HX_ROUTE / IC_HX_RESET (d0=FLOW)"]
+    MEMS["<b>2x Logic Memory</b><br/>MEM_HX_STATE / MEM_HX_PROC"]
+    PAS["<b>11x Pipe Analyzers</b><br/>PA_EXH_IN / BATCH / OUT / RES<br/>PA_N2_RAW_HX / BUF / BATCH / OUT / RES<br/>PA_N2_WARM / HOT"]
+    PUMPS["<b>10x Turbo Volume Pumps</b><br/>PUMP_EXH_LOAD / IN / OUT / ROUTE<br/>PUMP_N2_LOAD / IN / OUT / ROUTE<br/>PUMP_WARM_TO_RAD / HOT_TO_WARM"]
+    VALVES["<b>8x Digital Valves</b><br/>V_SRC_BUF / WARM / HOT<br/>V_EXH_TO_BUS / BATCH<br/>V_DST_RAD / WARM / HOT"]
+    REGS["<b>2x Regulators</b><br/>PR_N2_RAW_FILL (3,500 kPa)<br/>BPR_N2_HOT (45 MPa)"]
+
+    XFMR_3 -- "Power + Data [Purple]" --> BUS_3
+    BUS_3 -- "[Purple]" --> ICS
+    BUS_3 -- "[Purple]" --> MEMS
+    BUS_3 -- "[Purple]" --> PAS
+    BUS_3 -- "[Purple]" --> PUMPS
+    BUS_3 -- "[Purple]" --> VALVES
+    BUS_3 -- "[Purple]" --> REGS
+
+    style XFMR_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
+    style BUS_3 fill:#2b1b36,stroke:#9b59b6,stroke-width:3px,color:#fff
+    linkStyle 0,1,2,3,4,5,6 stroke:#9b59b6,stroke-width:3px
+```
+
+*(Note: `BPR_EXH_HOT` `45 MPa` stays on the dedicated **Safety APC (`Red`)** in [01-Safety-Power](../01-Safety-Power/Safety-Power.md) / [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md), and `PA_RET`/`PUMP_RET` live on **`XFMR_2` (Blue)** in [05-Bus-Storage-Heaters](../05-Bus-Storage-Heaters/Bus-Storage-Heaters.md).)*
+
+---
+
 ## Labeller Checklist (`XFMR_3` — Purple Domain)
 *Zero screw pins on `IC_HX_FLOW`, `IC_HX_LOAD`, and `IC_HX_ROUTE`; only `IC_HX_RESET` uses `d0 = IC_HX_FLOW`.*
 
@@ -198,5 +232,5 @@ flowchart LR
 | **Digital Valves (8x)** | `V_SRC_BUF`, `V_SRC_WARM`, `V_SRC_HOT`, `V_EXH_TO_BUS`, `V_EXH_TO_BATCH`, `V_DST_RAD`, `V_DST_WARM`, `V_DST_HOT` |
 | **Regulators (3x)** | `PR_N2_RAW_FILL` (`3,500 kPa`), `BPR_N2_HOT` (`45,000 kPa` relief), `BPR_EXH_HOT` (`45,000 kPa` → exterior Passive Vent; wire to dedicated safety APC) |
 | **Passive Safety** | `Passive Liquid Drain` (`StructurePassiveLiquidDrain` at bottom of `EXH_HOT`; zero power, no wires) |
-| **Blue Return (`XFMR_2`)** | `PA_RET`, `PUMP_RET` (driven by `IC_STORAGE_TEMP` / [Storage_Bus_Heaters.ic10](./Storage_Bus_Heaters.ic10)) |
+| **Blue Return (`XFMR_2`)** | `PA_RET`, `PUMP_RET` (driven by `IC_STORAGE_TEMP` / [Storage_Bus_Heaters.ic10](../05-Bus-Storage-Heaters/Storage_Bus_Heaters.ic10)) |
 | **Tanks** | `EXH_HOT` (**Large `50,000 L`**, blast-isolated), `N2_HOT`, `N2_WARM`, `N2_BUFF` (Small `6,000 L`) + `EXH_BATCH`, `EXH_RES`, `N2_BATCH`, `N2_RES` (`360 L` `StructureInsulatedInLineTankGas1x3`) + `MIX_BUS` inline tank |

@@ -1,8 +1,8 @@
 # Storage-Balanced Ice Demand, Crusher & Base Waste Controller (`Ice_Demand_Controller.ic10`)
 
 * **Script File:** [Ice_Demand_Controller.ic10](./Ice_Demand_Controller.ic10)
-* **Isolated Network:** Behind `XFMR_5` (`Transformer 5` — **Yellow** domain + **White** Data-Only port for `<u>ICE_CRUSHER</u>`) — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Build Diagram:** [Subsystem 2: Main Gas Filtration Spine & Automated Ice Feed](./Subsystem2-FiltrationSpine.md)
+* **Isolated Network:** Behind `XFMR_5` (`Transformer 5` — **Yellow** domain + **White** Data-Only port for `<u>ICE_CRUSHER</u>`) — see [Ice-And-Base-Waste.md](./Ice-And-Base-Waste.md)
+* **Build Diagram:** [02-Ice-And-Base-Waste](./Ice-And-Base-Waste.md)
 
 ## Overview & Purpose
 This controller manages your **Refrigerated Vending Machine (`<u>VEND_ICE</u>`)**, **Ice Crusher (`<u>ICE_CRUSHER</u>`)**, and **Base Atmospherics Waste Transfer (`<u>PA_BASE_WASTE</u>` + `<u>PUMP_BASE_WASTE</u>`)** on the isolated `XFMR_5` (**Yellow**) network:

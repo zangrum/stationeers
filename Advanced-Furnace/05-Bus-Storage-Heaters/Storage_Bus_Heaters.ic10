@@ -1,4 +1,4 @@
-# Docs: Cooler_BusHeater.md | Housing: IC_STORAGE_TEMP | Network: XFMR_2 (Blue)
+# Docs: Bus-Storage-Heaters.md | Housing: IC_STORAGE_TEMP | Network: XFMR_2 (Blue)
 define HASH_PA HASH("StructurePipeAnalysizer")
 define HASH_HEATER HASH("StructurePipeHeater")
 

@@ -1,8 +1,10 @@
-# Subsystem 1: Actively Cooled `100–105 kPa` Nitrogen Furnace Chamber (Luna)
+# 07 — Actively Cooled `100–105 kPa` Nitrogen Furnace Chamber (Luna)
 
-* **Back to Master Architecture:** [New-Advanced-Furnace.md](./New-Advanced-Furnace.md)
-* **Wiring Reference:** [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md) (`XFMR_4` **Green** + **White** Data for `AF` & `<u>F_PUMP</u>`; **Red** continuous power for `VP_CHAMBER`)
-* **Automation Script:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md) (`AF_Recipe_Controller.ic10`)
+* **Back to Master Architecture:** [Advanced-Furnace.md](../Advanced-Furnace.md)
+* **Exhaust Output:** [08-Exhaust-Waste](../08-Exhaust-Waste/Exhaust-Waste.md) (`EXH_HOT` Large `50,000 L` + `BPR_EXH_HOT` — **works with zero HX built**)
+* **Safety Power (`VP_CHAMBER`):** [01-Safety-Power](../01-Safety-Power/Safety-Power.md)
+* **Furnace Automation:** [09-Injection-Manifold-Furnace/AF_Recipe_Controller.md](../09-Injection-Manifold-Furnace/AF_Recipe_Controller.md)
+* **Chamber Sensor (`XFMR_6` Pink):** [10-Gas-Telemetry/Gas_Telemetry_Displays.md](../10-Gas-Telemetry/Gas_Telemetry_Displays.md)
 
 ## Overview & Hardware Purpose
 * **Why `100 kPa` Cooled Nitrogen Protects Chutes & Wires:** In Luna's `0 kPa` vacuum, convection is zero—so chutes and wires inside the cell cannot shed radiant heat absorbed from the `1,900 K` Advanced Furnace. Pressurizing the welded 1-cell steel frame cavity (`8,000 L`) to **`100 kPa` (`~330 mol`) of continuously cooled Nitrogen (`20–40 °C`)** gives chutes and cables active convective heat transfer into the cool Nitrogen blanket, preventing thermal meltdowns indefinitely.
@@ -67,4 +69,34 @@ flowchart LR
     linkStyle 1,2 stroke:#9b59b6,stroke-width:3px
     linkStyle 3,4,5,6,7,8,9 stroke:#7f8c8d,stroke-width:3px
     linkStyle 10 stroke:#3498db,stroke-width:2px,stroke-dasharray:5 5
+```
+
+---
+
+## Chamber Wiring Diagram (3 Isolated Connections)
+
+```mermaid
+flowchart LR
+    APC["<b>Safety APC [Red]</b><br/>(01-Safety-Power)"]
+    GREEN["<b>XFMR_4 Bus [Green]</b><br/>(09-Injection-Manifold-Furnace)"]
+    PINK["<b>XFMR_6 Bus [Pink]</b><br/>(10-Gas-Telemetry)"]
+
+    VP_CH["<b>VP_CHAMBER</b> (Turbo 20-30 L)<br/>+ <b>PR_CHAMBER</b> / <b>BPR_CHAMBER</b>"]
+    F_PUMP["<b><u>F_PUMP</u></b> (Turbo 100 L)"]
+    AF["<b>AF</b> (Advanced Furnace 2-Port)<br/>Green Power + White Data"]
+    SENS["<b>GAS_SENSOR_CHAMBER</b><br/>(Telem d0)"]
+
+    APC -- "Always-On [Red]" --> VP_CH
+    GREEN -- "Power + Data [Green]" --> F_PUMP
+    GREEN -- "Power Port [Green]" --> AF
+    GREEN -. "Data-Only Port [White]" .-> AF
+    PINK -- "Power + Data [Pink]" --> SENS
+
+    style APC fill:#4a1a1a,stroke:#ff5555,stroke-width:3px,color:#fff
+    style GREEN fill:#1b3826,stroke:#2ecc71,stroke-width:3px,color:#fff
+    style PINK fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
+    linkStyle 0 stroke:#e74c3c,stroke-width:3px
+    linkStyle 1,2 stroke:#2ecc71,stroke-width:3px
+    linkStyle 3 stroke:#ecf0f1,stroke-width:3px,stroke-dasharray:6 4
+    linkStyle 4 stroke:#ff69b4,stroke-width:3px
 ```

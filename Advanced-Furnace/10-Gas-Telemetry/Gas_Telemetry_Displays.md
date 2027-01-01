@@ -1,9 +1,9 @@
-# Gas Storage & Chamber Room Telemetry (`IC_TELEM`)
+# 10 — Gas Storage & Chamber Room Telemetry (`IC_TELEM`, `XFMR_6` — Pink)
 
+* **Back to Master Architecture:** [Advanced-Furnace.md](../Advanced-Furnace.md)
 * **IC10 Script:** [Gas_Telemetry_Displays.ic10](./Gas_Telemetry_Displays.ic10) (`IC_TELEM`)
-* **Isolated Network:** Behind **`XFMR_6` (`Transformer 6` — Pink domain)** — see [New-Advanced-Furnace-Wiring.md](./New-Advanced-Furnace-Wiring.md)
-* **Control Room Layout & Signs:** [ControlRoom.md](./ControlRoom.md)
-* **Related Furnace Controllers *(separate `XFMR_4` Green domain)*:** [AF_Recipe_Controller.md](./AF_Recipe_Controller.md)
+* **Control Room Layout & Signs:** [11-Control-Room/ControlRoom.md](../11-Control-Room/ControlRoom.md)
+* **Related Furnace Controllers *(separate `XFMR_4` Green domain)*:** [09-Injection-Manifold-Furnace/AF_Recipe_Controller.md](../09-Injection-Manifold-Furnace/AF_Recipe_Controller.md)
 
 ---
 
@@ -72,6 +72,34 @@ flowchart LR
 | Nitrous Oxide | `PA_DISP_N2O` | `LED_GAS_N2O` | `LED_PRESS_N2O` |
 | Carbon Dioxide | `PA_DISP_CO2` | `LED_GAS_CO2` | `LED_PRESS_CO2` |
 | Pollutant | `PA_DISP_POL` | `LED_GAS_POL` | `LED_PRESS_POL` |
+
+---
+
+## Wiring Diagram (`XFMR_6` — All Pink)
+
+```mermaid
+flowchart LR
+    XFMR_6["<b>Transformer 6 (XFMR_6)</b><br/>Red In -> Pink Out"]
+    BUS_6["<b>Block 6 Shared Bus [Pink]</b><br/>Combined Power + IC10 Data"]
+    IC_TELEM["<b><u>IC_TELEM</u></b><br/>Gas_Telemetry_Displays.ic10"]
+    SENS_CH["<b>GAS_SENSOR_CHAMBER</b><br/>(Telem d0)"]
+    PA_DISP_6["<b>9x <u>PA_DISP_*</u> Tank Analyzers</b><br/>(Incl. Pink copies of HOT & COLD)"]
+    LEDS_MOL["<b>18x Twin <u>LED_GAS_*</u></b><br/>Mode=13 mol"]
+    LEDS_PRES["<b>18x Twin <u>LED_PRESS_*</u></b><br/>Mode=14 Pa (x1000)"]
+    LEDS_ROOM["<b><u>LED_ROOM_PRESS</u> / <u>LED_ROOM_TEMP</u></b><br/>Mode=14 Pa / Mode=4 C"]
+
+    XFMR_6 -- "Power + Data [Pink]" --> BUS_6
+    BUS_6 -- "[Pink]" --> IC_TELEM
+    BUS_6 -- "[Pink]" --> SENS_CH
+    BUS_6 -- "[Pink]" --> PA_DISP_6
+    BUS_6 -- "[Pink]" --> LEDS_MOL
+    BUS_6 -- "[Pink]" --> LEDS_PRES
+    BUS_6 -- "[Pink]" --> LEDS_ROOM
+
+    style XFMR_6 fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
+    style BUS_6 fill:#3d1e32,stroke:#ff69b4,stroke-width:3px,color:#fff
+    linkStyle 0,1,2,3,4,5,6 stroke:#ff69b4,stroke-width:3px
+```
 
 ---
 
