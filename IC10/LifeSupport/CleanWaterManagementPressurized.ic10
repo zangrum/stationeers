@@ -1,5 +1,6 @@
 # Clean Water Purifier & Ice Crusher Controller (Pressurized Liquid Lines)
-# Uses RatioWater * TotalMoles so Nitrogen pressurant gas does not keep pumps on.
+# Uses Ratio* * TotalMoles so Nitrogen pressurant gas does not keep pumps on.
+# Purifier runs when Charcoal > 0 AND (Polluted Water >= 40 mol OR Liquid >= 80% pipe volume).
 # d0: Water Purifier | d1: Dirty Input Analyzer | d2: Ice Crusher
 # d3: Clean Out Analyzer | d4: Clean Water Pump | d5: Gas Exhaust Pump
 # Network Batch (No Pin): Flashing Light (turns on when Charcoal == 0)
@@ -12,7 +13,8 @@ alias CleanPump d4
 alias GasPump d5
 
 define CRUSHER_TEMP 273.15
-define DIRTY_MIN_MOLES 0.05
+define CHARCOAL_MIN_MOLES 40.0
+define DIRTY_FILL_RATIO 0.80
 define CLEAN_MIN_MOLES 0.15
 define ZERO_PRESS 0.05
 
@@ -20,7 +22,7 @@ alias PipeRatio r0
 alias PipeTotalMoles r1
 alias LiquidMoles r2
 alias CharcoalQty r3
-alias HasDirty r4
+alias HasDirtyBatch r4
 alias HasCharcoal r5
 alias PurifierRun r6
 alias NoCharcoal r7
@@ -30,6 +32,8 @@ alias HasIce r10
 alias HasPress r11
 alias CrusherRun r12
 alias HasCleanLiquid r13
+alias PipeFull r14
+alias Tmp r15
 
 bdns DirtyPipe init_clean
 s DirtyPipe On 1
@@ -46,16 +50,27 @@ move PurifierRun 0
 move CrusherRun 0
 move HasCleanLiquid 0
 
-# 1. Water Purifier: run only when Polluted Water > 0.05 mol AND charcoal > 0
+# 1. Water Purifier: run when Charcoal > 0 AND
+#    (Polluted Water >= 40 mol OR Liquid >= 80% of dirty pipe volume)
 bdns Purifier section_crusher
 bdns DirtyPipe section_crusher
 l PipeRatio DirtyPipe RatioPollutedWater
 l PipeTotalMoles DirtyPipe TotalMoles
 mul LiquidMoles PipeRatio PipeTotalMoles
-sgt HasDirty LiquidMoles DIRTY_MIN_MOLES
+sge HasDirtyBatch LiquidMoles CHARCOAL_MIN_MOLES
+
+# Reuse r0-r2 for VolumeOfLiquid / Volume / 80% threshold
+l PipeRatio DirtyPipe VolumeOfLiquid
+l PipeTotalMoles DirtyPipe Volume
+sgt Tmp PipeTotalMoles 0
+mul LiquidMoles PipeTotalMoles DIRTY_FILL_RATIO
+sge PipeFull PipeRatio LiquidMoles
+and PipeFull PipeFull Tmp
+
+or PurifierRun HasDirtyBatch PipeFull
 ls CharcoalQty Purifier 0 Quantity
 sgt HasCharcoal CharcoalQty 0
-and PurifierRun HasDirty HasCharcoal
+and PurifierRun PurifierRun HasCharcoal
 s Purifier On PurifierRun
 
 seq NoCharcoal CharcoalQty 0
